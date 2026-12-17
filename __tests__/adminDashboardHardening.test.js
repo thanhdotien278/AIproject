@@ -84,4 +84,16 @@ describe('Admin Dashboard Hardening (F1, F2, F3, F4, F6, F10, F11, F12, F31)', (
     expect(dashboardSrc).toContain('openQrcodeLink.href');
     expect(dashboardSrc).not.toContain('Thông Tin Hội Nghị');
   });
+
+  test('scroll lock only triggers for visible admin modal overlays and syncs on resize', () => {
+    expect(layoutSrc).toContain("el.matches('[role=\"dialog\"][aria-modal=\"true\"]')");
+    expect(layoutSrc).toContain("el.classList.contains('fixed')");
+    expect(layoutSrc).toContain("el.classList.contains('inset-0')");
+    expect(layoutSrc).toContain('isElementVisible(el)');
+    expect(layoutSrc).toContain('style.display === \'none\'');
+    expect(layoutSrc).toContain('style.visibility === \'hidden\'');
+    expect(layoutSrc).toContain('el.getBoundingClientRect()');
+    expect(layoutSrc).toContain('Boolean(mobileDrawer && isElementVisible(mobileDrawer))');
+    expect(layoutSrc).toContain("window.addEventListener('resize', syncBodyScrollLock)");
+  });
 });

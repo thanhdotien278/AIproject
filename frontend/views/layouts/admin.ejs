@@ -201,7 +201,12 @@
       const setDrawerOpen = (open) => {
         drawer.classList.toggle('hidden', !open);
         toggleBtn.setAttribute('aria-expanded', String(open));
-        document.body.classList.toggle('overflow-hidden', open);
+        if (window.adminModal?.syncScrollLock) {
+          window.adminModal.syncScrollLock();
+        } else {
+          const visible = open && !drawer.classList.contains('hidden') && window.getComputedStyle(drawer).display !== 'none';
+          document.body.classList.toggle('overflow-hidden', visible);
+        }
         if (open) {
           closeBtn?.focus();
         } else {
@@ -228,7 +233,24 @@
     (function() {
       const openerMap = new WeakMap();
       const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-      const isVisibleDialog = (el) => el && el.matches && el.matches('[role="dialog"]') && el.id !== 'mobile-drawer' && !el.classList.contains('hidden');
+      const isElementVisible = (el) => {
+        if (!el || !el.isConnected) return false;
+        if (el.hasAttribute('hidden') || el.classList.contains('hidden')) return false;
+        if (el.closest('[hidden], .hidden')) return false;
+        const style = window.getComputedStyle(el);
+        if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') return false;
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      };
+      const isVisibleDialog = (el) => Boolean(
+        el
+        && el.matches
+        && el.matches('[role="dialog"][aria-modal="true"]')
+        && el.id !== 'mobile-drawer'
+        && el.classList.contains('fixed')
+        && el.classList.contains('inset-0')
+        && isElementVisible(el)
+      );
 
       const getFocusableElements = (container) => {
         if (!container) return [];
@@ -242,8 +264,8 @@
 
       const hasOpenDialog = () => {
         const mobileDrawer = document.getElementById('mobile-drawer');
-        const drawerOpen = Boolean(mobileDrawer && !mobileDrawer.classList.contains('hidden'));
-        const dialogsOpen = Array.from(document.querySelectorAll('[role="dialog"]:not(.hidden)')).some(isVisibleDialog);
+        const drawerOpen = Boolean(mobileDrawer && isElementVisible(mobileDrawer));
+        const dialogsOpen = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]:not(.hidden)')).some(isVisibleDialog);
         return drawerOpen || dialogsOpen;
       };
 
@@ -300,7 +322,8 @@
 
       window.adminModal = {
         open: openDialog,
-        close: closeDialog
+        close: closeDialog,
+        syncScrollLock: syncBodyScrollLock
       };
 
       const handleAddedNode = (node) => {
@@ -308,7 +331,7 @@
         const dialogs = [];
         if (isVisibleDialog(node)) dialogs.push(node);
         if (node.querySelectorAll) {
-          node.querySelectorAll('[role="dialog"]:not(.hidden)').forEach((d) => {
+          node.querySelectorAll('[role="dialog"][aria-modal="true"]:not(.hidden)').forEach((d) => {
             if (isVisibleDialog(d)) dialogs.push(d);
           });
         }
@@ -328,7 +351,7 @@
           if (m.type === 'childList') {
             m.addedNodes.forEach(handleAddedNode);
             m.removedNodes.forEach((node) => {
-              if (node && node.nodeType === 1 && node.matches && node.matches('[role="dialog"]') && node.id !== 'mobile-drawer') {
+              if (node && node.nodeType === 1 && node.matches && node.matches('[role="dialog"][aria-modal="true"]') && node.id !== 'mobile-drawer') {
                 restoreFocus(node);
               }
             });
@@ -337,7 +360,7 @@
           }
 
           const el = m.target;
-          if (!el || !el.matches || !el.matches('[role="dialog"]') || el.id === 'mobile-drawer') return;
+          if (!el || !el.matches || !el.matches('[role="dialog"][aria-modal="true"]') || el.id === 'mobile-drawer' || !el.classList.contains('fixed') || !el.classList.contains('inset-0')) return;
           if (el.classList.contains('hidden')) {
             restoreFocus(el);
             syncBodyScrollLock();
@@ -353,9 +376,11 @@
         });
       });
       observer.observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+      syncBodyScrollLock();
+      window.addEventListener('resize', syncBodyScrollLock);
 
       document.addEventListener('keydown', (event) => {
-        const openDialogs = Array.from(document.querySelectorAll('[role="dialog"]:not(.hidden)')).filter(isVisibleDialog);
+        const openDialogs = Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]:not(.hidden)')).filter(isVisibleDialog);
         if (openDialogs.length === 0) return;
         const topDialog = openDialogs[openDialogs.length - 1];
 
