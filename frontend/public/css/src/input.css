@@ -47,6 +47,22 @@
   .admin-page-title {
     @apply text-2xl font-bold text-slate-900;
   }
+
+  .conf-section-heading {
+    @apply text-xs font-semibold uppercase tracking-wider text-slate-500;
+  }
+
+  .conf-choice-card {
+    @apply flex items-center gap-2.5 px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 cursor-pointer select-none transition-colors duration-150 hover:border-slate-300 hover:bg-slate-50/70;
+  }
+
+  .conf-choice-card.is-checked {
+    @apply border-blue-600 bg-blue-50/60 text-blue-950 font-medium;
+  }
+
+  .conf-choice-card.is-locked {
+    @apply bg-slate-50 border-slate-200 text-slate-600 cursor-default hover:border-slate-200 hover:bg-slate-50;
+  }
 }
 
 /* Conference-specific styles */

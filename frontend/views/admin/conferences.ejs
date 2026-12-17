@@ -68,291 +68,406 @@
 </div>
 
 <!-- Add/Edit Conference Modal (Initially Hidden) -->
-<div id="conference-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] flex flex-col">
+<div id="conference-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl ring-1 ring-slate-900/10 max-w-4xl w-full max-h-[92vh] sm:max-h-[88vh] flex flex-col overflow-hidden">
     <!-- Modal Header -->
-    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
-      <h3 id="modal-title" class="text-xl font-bold text-gray-800">Chi Tiết Hội Nghị</h3>
-      <button id="close-conference-modal-btn" type="button" data-modal-close aria-label="Đóng" class="text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
-        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <div class="px-5 sm:px-6 py-4 border-b border-slate-200 bg-white flex items-start justify-between gap-4 shrink-0">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span id="conference-modal-mode-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-blue-50 text-blue-700 border-blue-200">
+            Tạo mới
+          </span>
+          <span id="conference-modal-code-badge" class="hidden inline-flex items-center px-2 py-0.5 rounded-md text-xs font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+          </span>
+        </div>
+        <h2 id="modal-title" class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Chi Tiết Hội Nghị</h2>
+        <p id="conference-modal-subtitle" class="text-xs sm:text-sm text-slate-600 mt-0.5">
+          Hoàn tất 3 bước thiết lập cơ bản hoặc thêm tài liệu đính kèm tùy chọn.
+        </p>
+      </div>
+      <button id="close-conference-modal-btn" type="button" data-modal-close aria-label="Đóng" class="h-9 w-9 inline-flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
         </svg>
       </button>
     </div>
 
-    <!-- Modal Tabs -->
-    <div class="px-6 border-b border-gray-200 bg-gray-50 flex gap-2 overflow-x-auto" role="tablist" aria-label="Cấu hình hội nghị">
-      <button type="button" role="tab" id="conf-tab-btn-general" data-tab="general" aria-selected="true" aria-controls="conf-tab-panel-general"
-              class="conf-tab-btn px-3 py-3 text-sm font-semibold border-b-2 border-blue-600 text-blue-600 whitespace-nowrap">
-        1. Thông tin chung &amp; Địa điểm
-      </button>
-      <button type="button" role="tab" id="conf-tab-btn-registration" data-tab="registration" aria-selected="false" aria-controls="conf-tab-panel-registration"
-              class="conf-tab-btn px-3 py-3 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-gray-900 whitespace-nowrap">
-        2. Form đăng ký &amp; Đối tượng
-      </button>
-      <button type="button" role="tab" id="conf-tab-btn-qr" data-tab="qr" aria-selected="false" aria-controls="conf-tab-panel-qr"
-              class="conf-tab-btn px-3 py-3 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-gray-900 whitespace-nowrap">
-        3. Cấu hình QR Check-in
-      </button>
-      <button type="button" role="tab" id="conf-tab-btn-documents" data-tab="documents" aria-selected="false" aria-controls="conf-tab-panel-documents"
-              class="conf-tab-btn px-3 py-3 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-gray-900 whitespace-nowrap">
-        4. Tài liệu đính kèm
-      </button>
-    </div>
+    <!-- Modal 2-Column Body -->
+    <div class="flex-1 min-h-0 flex flex-col md:flex-row">
+      <!-- Navigation Rail (2x2 grid on mobile, vertical rail on desktop) -->
+      <aside class="md:w-64 md:shrink-0 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50/80 p-3 md:p-4 flex flex-col justify-between gap-4 shrink-0">
+        <div class="grid grid-cols-2 md:flex md:flex-col gap-1.5" role="tablist" aria-label="Cấu hình hội nghị">
+          <button type="button" role="tab" id="conf-tab-btn-general" data-tab="general" aria-selected="true" aria-controls="conf-tab-panel-general"
+                  class="conf-tab-btn w-full flex items-start gap-2.5 px-2.5 py-2.5 rounded-xl text-left transition-colors bg-white text-blue-700 shadow-sm ring-1 ring-slate-200/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+            <span class="conf-step-badge w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums bg-blue-600 text-white" data-step-number="1">1</span>
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-sm font-semibold leading-snug">1. Thông tin chung &amp; Địa điểm</span>
+              <span class="hidden md:block text-xs text-slate-500 font-normal mt-0.5">Tên, lịch trình &amp; sức chứa</span>
+            </span>
+          </button>
 
-    <!-- Modal Body - Form -->
-    <form id="conference-form" class="flex-1 overflow-y-auto px-6 py-4" novalidate>
-      <input type="hidden" id="conference-id" name="conferenceId">
+          <button type="button" role="tab" id="conf-tab-btn-registration" data-tab="registration" aria-selected="false" aria-controls="conf-tab-panel-registration"
+                  class="conf-tab-btn w-full flex items-start gap-2.5 px-2.5 py-2.5 rounded-xl text-left transition-colors text-slate-600 hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+            <span class="conf-step-badge w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums bg-slate-100 border border-slate-200 text-slate-400" data-step-number="2">2</span>
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-sm font-medium leading-snug">2. Form đăng ký &amp; Đối tượng</span>
+              <span class="hidden md:block text-xs text-slate-500 font-normal mt-0.5">Đối tượng &amp; trường thông tin</span>
+            </span>
+          </button>
 
-      <!-- Tab 1: General & Location -->
-      <div id="conf-tab-panel-general" data-tab-panel="general" role="tabpanel" aria-labelledby="conf-tab-btn-general" class="space-y-4">
-        <!-- Conference Name -->
-        <div>
-          <label for="conference-name" class="block text-sm font-medium text-gray-700 mb-1">Tên hội nghị <span class="text-red-500">*</span></label>
-          <input type="text" id="conference-name" name="name" class="admin-input" required>
+          <button type="button" role="tab" id="conf-tab-btn-qr" data-tab="qr" aria-selected="false" aria-controls="conf-tab-panel-qr"
+                  class="conf-tab-btn w-full flex items-start gap-2.5 px-2.5 py-2.5 rounded-xl text-left transition-colors text-slate-600 hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+            <span class="conf-step-badge w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums bg-slate-100 border border-slate-200 text-slate-400" data-step-number="3">3</span>
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-sm font-medium leading-snug">3. Cấu hình QR Check-in</span>
+              <span class="hidden md:block text-xs text-slate-500 font-normal mt-0.5">Cửa sổ QR &amp; quy định WiFi</span>
+            </span>
+          </button>
+
+          <button type="button" role="tab" id="conf-tab-btn-documents" data-tab="documents" aria-selected="false" aria-controls="conf-tab-panel-documents"
+                  class="conf-tab-btn w-full flex items-start gap-2.5 px-2.5 py-2.5 rounded-xl text-left transition-colors text-slate-600 hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+            <span class="conf-step-badge w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums bg-slate-100 border border-slate-200 text-slate-400" data-step-number="4">4</span>
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-sm font-medium leading-snug">4. Tài liệu đính kèm (Tùy chọn)</span>
+              <span id="conf-tab-docs-hint" class="hidden md:block text-xs text-slate-500 font-normal mt-0.5">PDF, Word, PPT • &lt; 100MB</span>
+            </span>
+          </button>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Conference Code -->
-          <div>
-            <label for="conference-code" class="block text-sm font-medium text-gray-700 mb-1">Mã hội nghị (4 ký tự) <span class="text-red-500">*</span></label>
-            <input type="text" id="conference-code" name="code" maxlength="4" class="admin-input uppercase" required pattern="[A-Za-z0-9]{4}" title="Chỉ dùng chữ và số, 4 ký tự.">
-            <p id="conference-code-note" class="mt-1 text-xs text-slate-600 hidden">Mã hội nghị không thể thay đổi sau khi tạo</p>
-          </div>
-
-          <!-- Time -->
-          <div>
-            <label for="conference-time" class="block text-sm font-medium text-gray-700 mb-1">Thời gian <span class="text-red-500">*</span></label>
-            <input type="text" id="conference-time" name="time" class="admin-input" placeholder="VD: 09:00 - 17:00" required>
-          </div>
-        </div>
-
-        <!-- Dates -->
-        <div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label for="start-date" class="block text-sm font-medium text-gray-700 mb-1">Ngày bắt đầu <span class="text-red-500">*</span></label>
-              <input type="date" id="start-date" name="startDate" class="admin-input" required>
+        <!-- Live Summary Card (Desktop) -->
+        <div id="conference-live-summary" class="hidden md:block pt-4 border-t border-slate-200/80 space-y-2 text-xs">
+          <p class="conf-section-heading">Tóm tắt nhanh</p>
+          <dl class="space-y-1.5 text-slate-600">
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-slate-500">Mã</dt>
+              <dd id="summary-code" class="font-mono font-semibold text-slate-800 truncate">—</dd>
             </div>
-            <div>
-              <label for="end-date" class="block text-sm font-medium text-gray-700 mb-1">Ngày kết thúc <span class="text-red-500">*</span></label>
-              <input type="date" id="end-date" name="endDate" class="admin-input" required>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-slate-500">Ngày</dt>
+              <dd id="summary-dates" class="font-medium text-slate-800 tabular-nums truncate">Chưa chọn</dd>
             </div>
-          </div>
-          <p id="date-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-slate-500">Đối tượng</dt>
+              <dd id="summary-audience" class="font-medium text-slate-800 tabular-nums">0/5 nhóm</dd>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <dt class="text-slate-500">Tài liệu</dt>
+              <dd id="summary-docs" class="font-medium text-slate-800 tabular-nums">0 tệp</dd>
+            </div>
+          </dl>
         </div>
+      </aside>
 
-        <!-- Location Dropdown + Quick Add -->
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <label for="conference-location-select" class="block text-sm font-medium text-gray-700">Địa điểm <span class="text-red-500">*</span></label>
-            <button type="button" id="toggle-quick-location-btn" class="text-xs font-semibold text-blue-600 hover:text-blue-800">
-              + Thêm địa điểm nhanh
-            </button>
-          </div>
-          <select id="conference-location-select" name="location" class="admin-input" required>
-            <option value="" disabled>Chọn địa điểm...</option>
-            <% if (typeof locations !== 'undefined' && locations.length > 0) { %>
-              <% locations.forEach(loc => { %>
-                <option value="<%= loc._id %>"><%= loc.name %></option>
-              <% }); %>
-            <% } else { %>
-              <option value="" disabled>Không có địa điểm nào</option>
-            <% } %>
-          </select>
+      <!-- Form Workspace -->
+      <form id="conference-form" class="flex-1 min-w-0 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6 bg-white" novalidate>
+        <input type="hidden" id="conference-id" name="conferenceId">
 
-          <!-- Inline Quick Add Location Panel -->
-          <div id="quick-location-panel" class="mt-3 p-3.5 rounded-lg border border-blue-200 bg-blue-50/50 space-y-3 hidden">
-            <p class="text-xs font-semibold text-slate-800">Tạo địa điểm mới tại chỗ</p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <!-- Tab 1: General & Location -->
+        <div id="conf-tab-panel-general" data-tab-panel="general" role="tabpanel" aria-labelledby="conf-tab-btn-general" class="space-y-6">
+          <!-- Group 1: Identity -->
+          <div class="space-y-4">
+            <h3 class="conf-section-heading">Định danh hội nghị</h3>
+            <div>
+              <label for="conference-name" class="block text-sm font-medium text-slate-700 mb-1">Tên hội nghị <span class="text-red-600">*</span></label>
+              <input type="text" id="conference-name" name="name" class="admin-input" placeholder="VD: Hội nghị Khoa học Y dược học Quân sự 2026" required>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="quick-location-name" class="block text-xs font-medium text-gray-700 mb-1">Tên địa điểm <span class="text-red-500">*</span></label>
-                <input type="text" id="quick-location-name" class="admin-input" placeholder="VD: Hội trường A1">
+                <label for="conference-code" class="block text-sm font-medium text-slate-700 mb-1">Mã hội nghị (4 ký tự) <span class="text-red-600">*</span></label>
+                <input type="text" id="conference-code" name="code" maxlength="4" class="admin-input font-mono uppercase tracking-wider" placeholder="VD: YDT1" required pattern="[A-Za-z0-9]{4}" title="Chỉ dùng chữ và số, 4 ký tự.">
+                <p id="conference-code-note" class="mt-1.5 text-xs text-slate-600 hidden">Mã hội nghị cố định sau khi tạo để giữ liên kết QR &amp; dữ liệu.</p>
               </div>
+
               <div>
-                <label for="quick-location-address" class="block text-xs font-medium text-gray-700 mb-1">Địa chỉ <span class="text-red-500">*</span></label>
-                <input type="text" id="quick-location-address" class="admin-input" placeholder="VD: 160 Phùng Hưng, Hà Đông">
+                <label for="conference-time" class="block text-sm font-medium text-slate-700 mb-1">Thời gian <span class="text-red-600">*</span></label>
+                <input type="text" id="conference-time" name="time" class="admin-input tabular-nums" placeholder="VD: 09:00 - 17:00" required>
               </div>
             </div>
-            <p id="quick-location-error" class="text-xs text-red-600 hidden" role="alert"></p>
-            <div class="flex justify-end gap-2">
-              <button type="button" id="cancel-quick-location-btn" class="admin-btn-secondary h-8 px-3 text-xs">
-                Hủy
-              </button>
-              <button type="button" id="save-quick-location-btn" class="admin-btn-primary h-8 px-3 text-xs">
-                Lưu địa điểm
-              </button>
+          </div>
+
+          <!-- Group 2: Schedule & Location -->
+          <div class="pt-5 border-t border-slate-100 space-y-4">
+            <h3 class="conf-section-heading">Lịch trình &amp; Địa điểm</h3>
+            <div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="start-date" class="block text-sm font-medium text-slate-700 mb-1">Ngày bắt đầu <span class="text-red-600">*</span></label>
+                  <input type="date" id="start-date" name="startDate" class="admin-input tabular-nums" required>
+                </div>
+                <div>
+                  <label for="end-date" class="block text-sm font-medium text-slate-700 mb-1">Ngày kết thúc <span class="text-red-600">*</span></label>
+                  <input type="date" id="end-date" name="endDate" class="admin-input tabular-nums" required>
+                </div>
+              </div>
+              <p id="date-error" class="mt-1.5 text-xs text-red-600 hidden" role="alert"></p>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="conference-location-select" class="block text-sm font-medium text-slate-700">Địa điểm <span class="text-red-600">*</span></label>
+                <button type="button" id="toggle-quick-location-btn" class="text-xs font-semibold text-blue-600 hover:text-blue-800 rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+                  + Thêm địa điểm nhanh
+                </button>
+              </div>
+              <select id="conference-location-select" name="location" class="admin-input" required>
+                <option value="" disabled>Chọn địa điểm...</option>
+                <% if (typeof locations !== 'undefined' && locations.length > 0) { %>
+                  <% locations.forEach(loc => { %>
+                    <option value="<%= loc._id %>"><%= loc.name %></option>
+                  <% }); %>
+                <% } else { %>
+                  <option value="" disabled>Không có địa điểm nào</option>
+                <% } %>
+              </select>
+
+              <!-- Inline Quick Add Location Panel -->
+              <div id="quick-location-panel" class="mt-3 p-4 rounded-xl border border-blue-200 bg-blue-50/50 space-y-3 hidden">
+                <p class="text-xs font-semibold text-slate-800">Tạo địa điểm mới tại chỗ</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="quick-location-name" class="block text-xs font-medium text-slate-700 mb-1">Tên địa điểm <span class="text-red-600">*</span></label>
+                    <input type="text" id="quick-location-name" class="admin-input" placeholder="VD: Hội trường A1">
+                  </div>
+                  <div>
+                    <label for="quick-location-address" class="block text-xs font-medium text-slate-700 mb-1">Địa chỉ <span class="text-red-600">*</span></label>
+                    <input type="text" id="quick-location-address" class="admin-input" placeholder="VD: 160 Phùng Hưng, Hà Đông">
+                  </div>
+                </div>
+                <p id="quick-location-error" class="text-xs text-red-600 hidden" role="alert"></p>
+                <div class="flex justify-end gap-2">
+                  <button type="button" id="cancel-quick-location-btn" class="admin-btn-secondary h-8 px-3 text-xs">
+                    Hủy
+                  </button>
+                  <button type="button" id="save-quick-location-btn" class="admin-btn-primary h-8 px-3 text-xs">
+                    Lưu địa điểm
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group 3: Capacity & Description -->
+          <div class="pt-5 border-t border-slate-100 space-y-4">
+            <h3 class="conf-section-heading">Quy mô &amp; Mô tả</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="max-attendees" class="block text-sm font-medium text-slate-700 mb-1">Số người tối đa / sức chứa</label>
+                <input type="number" id="max-attendees" name="maxAttendees" value="100" min="1" class="admin-input tabular-nums">
+              </div>
+
+              <div>
+                <label for="expected-participants" class="block text-sm font-medium text-slate-700 mb-1">Số người tham gia dự kiến</label>
+                <input type="number" id="expected-participants" name="expectedParticipants" value="0" min="0" class="admin-input tabular-nums">
+                <p class="mt-1 text-xs text-slate-600">Dùng khi chưa có danh sách đăng ký online.</p>
+              </div>
+            </div>
+
+            <div>
+              <label for="description" class="block text-sm font-medium text-slate-700 mb-1">Mô tả</label>
+              <textarea id="description" name="description" rows="3" class="admin-input" placeholder="Thông tin giới thiệu ngắn gọn về nội dung, thành phần tham dự..."></textarea>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Max Attendees -->
+        <!-- Tab 2: Registration Form & Target Audience -->
+        <div id="conf-tab-panel-registration" data-tab-panel="registration" role="tabpanel" aria-labelledby="conf-tab-btn-registration" class="space-y-6 hidden">
+          <!-- Target Audience -->
           <div>
-            <label for="max-attendees" class="block text-sm font-medium text-gray-700 mb-1">Số người tối đa / sức chứa</label>
-            <input type="number" id="max-attendees" name="maxAttendees" value="100" min="1" class="admin-input">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-slate-900">Đối tượng tham dự <span class="text-red-600">*</span></span>
+                <span id="target-audience-count" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 tabular-nums">Đã chọn 0/5</span>
+              </div>
+              <button type="button" id="toggle-all-audience-btn" class="text-xs font-semibold text-blue-600 hover:text-blue-800 rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+                Chọn tất cả
+              </button>
+            </div>
+            <p class="text-xs text-slate-600 mb-3">Chọn các đối tượng có thể tham dự hội nghị này.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label for="conf-target-si-quan" class="conf-choice-card">
+                <input type="checkbox" id="conf-target-si-quan" name="targetAudience" value="Sĩ quan" class="form-checkbox h-4 w-4 text-blue-600 rounded border-slate-300 focus:ring-blue-600">
+                <span>Sĩ quan</span>
+              </label>
+              <label for="conf-target-quan-nhan" class="conf-choice-card">
+                <input type="checkbox" id="conf-target-quan-nhan" name="targetAudience" value="Quân nhân chuyên nghiệp" class="form-checkbox h-4 w-4 text-blue-600 rounded border-slate-300 focus:ring-blue-600">
+                <span>Quân nhân chuyên nghiệp</span>
+              </label>
+              <label for="conf-target-vien-chuc" class="conf-choice-card">
+                <input type="checkbox" id="conf-target-vien-chuc" name="targetAudience" value="Viên chức quốc phòng" class="form-checkbox h-4 w-4 text-blue-600 rounded border-slate-300 focus:ring-blue-600">
+                <span>Viên chức quốc phòng</span>
+              </label>
+              <label for="conf-target-ha-si" class="conf-choice-card">
+                <input type="checkbox" id="conf-target-ha-si" name="targetAudience" value="Hạ sĩ quan binh sĩ" class="form-checkbox h-4 w-4 text-blue-600 rounded border-slate-300 focus:ring-blue-600">
+                <span>Hạ sĩ quan binh sĩ</span>
+              </label>
+              <label for="conf-target-hoc-vien" class="conf-choice-card">
+                <input type="checkbox" id="conf-target-hoc-vien" name="targetAudience" value="Học viên" class="form-checkbox h-4 w-4 text-blue-600 rounded border-slate-300 focus:ring-blue-600">
+                <span>Học viên</span>
+              </label>
+            </div>
+            <p id="target-audience-error" class="mt-1.5 text-xs text-red-600 hidden" role="alert"></p>
           </div>
 
-          <!-- Expected Participants -->
-          <div>
-            <label for="expected-participants" class="block text-sm font-medium text-gray-700 mb-1">Số người tham gia dự kiến</label>
-            <input type="number" id="expected-participants" name="expectedParticipants" value="0" min="0" class="admin-input">
-            <p class="mt-1 text-xs text-slate-600">Dùng khi chưa có danh sách đăng ký online.</p>
-          </div>
-        </div>
+          <!-- Registration Fields -->
+          <div class="pt-5 border-t border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-semibold text-slate-900">Trường Thông Tin Đăng Ký</span>
+                <span id="reg-fields-count" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700 tabular-nums">Đã chọn 3/22 trường</span>
+              </div>
+              <button type="button" id="toggle-optional-reg-fields-btn" class="text-xs font-semibold text-blue-600 hover:text-blue-800 rounded px-1.5 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+                Chọn tất cả
+              </button>
+            </div>
+            <p class="text-xs text-slate-600 mb-4">Ba trường cơ bản luôn được thu thập. Chọn thêm các trường cần hiển thị trên biểu mẫu đại biểu.</p>
 
-        <!-- Description -->
-        <div>
-          <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Mô tả</label>
-          <textarea id="description" name="description" rows="3" class="admin-input"></textarea>
-        </div>
-      </div>
-
-      <!-- Tab 2: Registration Form & Target Audience -->
-      <div id="conf-tab-panel-registration" data-tab-panel="registration" role="tabpanel" aria-labelledby="conf-tab-btn-registration" class="space-y-5 hidden">
-        <!-- Target Audience -->
-        <div>
-          <span class="block text-sm font-medium text-gray-700 mb-1">Đối tượng tham dự <span class="text-red-500">*</span></span>
-          <p class="text-xs text-gray-600 mb-2">Chọn các đối tượng có thể tham dự hội nghị này.</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 border border-gray-300 rounded-md p-4">
-            <div class="flex items-center">
-              <input type="checkbox" id="conf-target-si-quan" name="targetAudience" value="Sĩ quan" class="form-checkbox h-4 w-4 text-blue-600">
-              <label for="conf-target-si-quan" class="ml-2 text-sm text-gray-700">Sĩ quan</label>
-            </div>
-            <div class="flex items-center">
-              <input type="checkbox" id="conf-target-quan-nhan" name="targetAudience" value="Quân nhân chuyên nghiệp" class="form-checkbox h-4 w-4 text-blue-600">
-              <label for="conf-target-quan-nhan" class="ml-2 text-sm text-gray-700">Quân nhân chuyên nghiệp</label>
-            </div>
-            <div class="flex items-center">
-              <input type="checkbox" id="conf-target-vien-chuc" name="targetAudience" value="Viên chức quốc phòng" class="form-checkbox h-4 w-4 text-blue-600">
-              <label for="conf-target-vien-chuc" class="ml-2 text-sm text-gray-700">Viên chức quốc phòng</label>
-            </div>
-            <div class="flex items-center">
-              <input type="checkbox" id="conf-target-ha-si" name="targetAudience" value="Hạ sĩ quan binh sĩ" class="form-checkbox h-4 w-4 text-blue-600">
-              <label for="conf-target-ha-si" class="ml-2 text-sm text-gray-700">Hạ sĩ quan binh sĩ</label>
-            </div>
-            <div class="flex items-center">
-              <input type="checkbox" id="conf-target-hoc-vien" name="targetAudience" value="Học viên" class="form-checkbox h-4 w-4 text-blue-600">
-              <label for="conf-target-hoc-vien" class="ml-2 text-sm text-gray-700">Học viên</label>
-            </div>
-          </div>
-          <p id="target-audience-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
-        </div>
-
-        <!-- Registration Fields -->
-        <div>
-          <span class="block text-sm font-medium text-gray-700 mb-2">Trường Thông Tin Đăng Ký</span>
-          <div id="registration-fields-container" class="max-h-72 overflow-y-auto border border-gray-300 rounded-md p-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2.5">
-            <% 
-              const allFields = [
-                { value: 'name', label: 'Họ và tên', required: true },
-                { value: 'email', label: 'Email', required: true },
-                { value: 'phone', label: 'Số điện thoại', required: true },
-                { value: 'workunit', label: 'Đơn vị công tác' },
-                { value: 'rank', label: 'Cấp bậc' },
-                { value: 'academic', label: 'Học hàm/Học vị' },
-                { value: 'position', label: 'Chức vụ' },
-                { value: 'speciality', label: 'Chuyên ngành' },
-                { value: 'address', label: 'Địa chỉ' },
-                { value: 'age', label: 'Tuổi' },
-                { value: 'business', label: 'Lĩnh vực' },
-                { value: 'nationality', label: 'Quốc tịch' },
-                { value: 'role', label: 'Vai trò (Báo cáo viên/Tham dự)' },
-                { value: 'speech', label: 'Có phát biểu' },
-                { value: 'lunch', label: 'Ăn trưa' },
-                { value: 'dinner', label: 'Ăn tối' },
-                { value: 'transport', label: 'Xe đưa đón' },
-                { value: 'qime', label: 'Thời gian tham dự (Qime)' },
-                { value: 'feedback', label: 'Góp ý' },
-                { value: 'questions', label: 'Câu hỏi' },
-                { value: 'source', label: 'Nguồn biết đến' },
-                { value: 'targetAudience', label: 'Đối tượng' }
+            <%
+              const fieldGroups = [
+                {
+                  title: 'Bắt buộc mặc định',
+                  cols: 'grid-cols-1 sm:grid-cols-3',
+                  items: [
+                    { value: 'name', label: 'Họ và tên', required: true },
+                    { value: 'email', label: 'Email', required: true },
+                    { value: 'phone', label: 'Số điện thoại', required: true }
+                  ]
+                },
+                {
+                  title: 'Thông tin đại biểu & đơn vị',
+                  cols: 'grid-cols-1 sm:grid-cols-2',
+                  items: [
+                    { value: 'workunit', label: 'Đơn vị công tác' },
+                    { value: 'rank', label: 'Cấp bậc' },
+                    { value: 'academic', label: 'Học hàm/Học vị' },
+                    { value: 'position', label: 'Chức vụ' },
+                    { value: 'speciality', label: 'Chuyên ngành' },
+                    { value: 'address', label: 'Địa chỉ' },
+                    { value: 'age', label: 'Tuổi' },
+                    { value: 'business', label: 'Lĩnh vực' },
+                    { value: 'nationality', label: 'Quốc tịch' },
+                    { value: 'targetAudience', label: 'Đối tượng' }
+                  ]
+                },
+                {
+                  title: 'Hậu cần & tương tác',
+                  cols: 'grid-cols-1 sm:grid-cols-2',
+                  items: [
+                    { value: 'role', label: 'Vai trò (Báo cáo viên/Tham dự)' },
+                    { value: 'speech', label: 'Có phát biểu' },
+                    { value: 'lunch', label: 'Ăn trưa' },
+                    { value: 'dinner', label: 'Ăn tối' },
+                    { value: 'transport', label: 'Xe đưa đón' },
+                    { value: 'qime', label: 'Thời gian tham dự (Qime)' },
+                    { value: 'feedback', label: 'Góp ý' },
+                    { value: 'questions', label: 'Câu hỏi' },
+                    { value: 'source', label: 'Nguồn biết đến' }
+                  ]
+                }
               ];
             %>
-            <% allFields.forEach(field => { %>
-              <div class="flex items-center">
-                <input 
-                  type="checkbox" 
-                  id="field-<%= field.value %>" 
-                  name="registrationFields" 
-                  value="<%= field.value %>" 
-                  class="form-checkbox h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-                  <%= field.required ? 'checked disabled' : '' %>
-                >
-                <label for="field-<%= field.value %>" class="ml-2 block text-sm text-gray-700 <%= field.required ? 'text-gray-500' : '' %>">
-                  <%= field.label %> <%= field.required ? '(Bắt buộc)' : '' %>
-                </label>
-              </div>
-            <% }); %>
+
+            <div id="registration-fields-container" class="space-y-5">
+              <% fieldGroups.forEach(group => { %>
+                <div>
+                  <p class="conf-section-heading mb-2"><%= group.title %></p>
+                  <div class="grid <%= group.cols %> gap-2">
+                    <% group.items.forEach(field => { %>
+                      <label for="field-<%= field.value %>" class="conf-choice-card <%= field.required ? 'is-locked' : '' %>">
+                        <input
+                          type="checkbox"
+                          id="field-<%= field.value %>"
+                          name="registrationFields"
+                          value="<%= field.value %>"
+                          class="form-checkbox h-4 w-4 text-blue-600 border-slate-300 rounded focus:ring-blue-600 shrink-0"
+                          <%= field.required ? 'checked disabled' : '' %>
+                        >
+                        <span class="min-w-0 flex-1 leading-snug"><%= field.label %></span>
+                        <% if (field.required) { %>
+                          <span class="text-[11px] font-medium text-slate-500 shrink-0">Bắt buộc</span>
+                        <% } %>
+                      </label>
+                    <% }); %>
+                  </div>
+                </div>
+              <% }); %>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Tab 3: QR Check-in Configuration -->
-      <div id="conf-tab-panel-qr" data-tab-panel="qr" role="tabpanel" aria-labelledby="conf-tab-btn-qr" class="hidden">
-        <div class="border border-gray-200 rounded-md p-4 bg-gray-50">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-            <h4 class="text-sm font-semibold text-gray-800">Cấu hình QR Check-in</h4>
-            <button type="button" id="sync-qr-from-schedule-btn" class="admin-btn-secondary h-8 px-3 text-xs">
-              Đồng bộ theo ngày giờ hội nghị
-            </button>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label for="qr-available-from-date" class="block text-sm font-medium text-gray-700 mb-1">Ngày QR khả dụng từ</label>
-              <input type="date" id="qr-available-from-date" name="qrConfig[availableFromDate]" class="admin-input">
-              <p class="mt-1 text-xs text-slate-600">Mặc định trước giờ bắt đầu hội nghị 15 phút.</p>
-            </div>
-            <div>
-              <label for="qr-available-from-time" class="block text-sm font-medium text-gray-700 mb-1">Giờ QR khả dụng từ</label>
-              <input type="time" id="qr-available-from-time" name="qrConfig[availableFromTime]" class="admin-input">
-              <p class="mt-1 text-xs text-slate-600">Định dạng HH:mm.</p>
-            </div>
-            <div>
-              <label for="qr-available-duration-minutes" class="block text-sm font-medium text-gray-700 mb-1">QR khả dụng trong ... phút</label>
-              <input type="number" id="qr-available-duration-minutes" name="qrConfig[availableDurationMinutes]" value="30" min="1" class="admin-input">
-              <p class="mt-1 text-xs text-slate-600">Thời lượng QR Check-in còn khả dụng để điểm danh.</p>
-            </div>
-            <div>
-              <label for="qr-rotation-ttl-seconds" class="block text-sm font-medium text-gray-700 mb-1">QR tự đổi sau mỗi ... giây</label>
-              <input type="number" id="qr-rotation-ttl-seconds" name="qrConfig[rotationTtlSeconds]" value="30" min="1" class="admin-input">
-              <p class="mt-1 text-xs text-slate-600">Tần suất mã QR động được đổi mới.</p>
-            </div>
-          </div>
-
-          <div class="mt-4 pt-4 border-t border-gray-200 space-y-4">
-            <div class="flex items-start gap-2.5">
-              <input type="checkbox" id="qr-require-wifi" name="qrConfig[requireWifi]" value="true" class="form-checkbox h-4 w-4 mt-0.5 text-blue-600 rounded">
+        <!-- Tab 3: QR Check-in Configuration -->
+        <div id="conf-tab-panel-qr" data-tab-panel="qr" role="tabpanel" aria-labelledby="conf-tab-btn-qr" class="space-y-6 hidden">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <label for="qr-require-wifi" class="block text-sm font-medium text-gray-800">Bắt buộc kết nối đúng WiFi hội trường mới được check-in</label>
-                <p class="text-xs text-slate-600">Bật để chặn đăng ký qua 4G/5G. Bỏ tích để đại biểu dùng 4G/5G vẫn đăng ký được.</p>
+                <h3 class="text-sm font-semibold text-slate-900">Cửa sổ thời gian &amp; mã động</h3>
+                <p class="text-xs text-slate-600 mt-0.5">Thiết lập khoảng thời gian đại biểu được phép quét mã điểm danh.</p>
+              </div>
+              <button type="button" id="sync-qr-from-schedule-btn" class="admin-btn-secondary h-8 px-3 text-xs">
+                Đồng bộ theo ngày giờ hội nghị
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="qr-available-from-date" class="block text-sm font-medium text-slate-700 mb-1">Ngày QR khả dụng từ</label>
+                <input type="date" id="qr-available-from-date" name="qrConfig[availableFromDate]" class="admin-input tabular-nums">
+                <p class="mt-1 text-xs text-slate-600">Mặc định trước giờ bắt đầu hội nghị 15 phút.</p>
+              </div>
+              <div>
+                <label for="qr-available-from-time" class="block text-sm font-medium text-slate-700 mb-1">Giờ QR khả dụng từ</label>
+                <input type="time" id="qr-available-from-time" name="qrConfig[availableFromTime]" class="admin-input tabular-nums">
+                <p class="mt-1 text-xs text-slate-600">Định dạng HH:mm.</p>
+              </div>
+              <div>
+                <label for="qr-available-duration-minutes" class="block text-sm font-medium text-slate-700 mb-1">QR khả dụng trong ... phút</label>
+                <input type="number" id="qr-available-duration-minutes" name="qrConfig[availableDurationMinutes]" value="30" min="1" class="admin-input tabular-nums">
+                <p class="mt-1 text-xs text-slate-600">Thời lượng QR Check-in còn khả dụng để điểm danh.</p>
+              </div>
+              <div>
+                <label for="qr-rotation-ttl-seconds" class="block text-sm font-medium text-slate-700 mb-1">QR tự đổi sau mỗi ... giây</label>
+                <input type="number" id="qr-rotation-ttl-seconds" name="qrConfig[rotationTtlSeconds]" value="30" min="1" class="admin-input tabular-nums">
+                <p class="mt-1 text-xs text-slate-600">Tần suất mã QR động được đổi mới.</p>
               </div>
             </div>
+          </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div id="qr-wifi-card" class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-4 transition-colors">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-2.5">
+                <input type="checkbox" id="qr-require-wifi" name="qrConfig[requireWifi]" value="true" class="form-checkbox h-4 w-4 mt-0.5 text-blue-600 rounded border-slate-300 focus:ring-blue-600">
+                <div>
+                  <label for="qr-require-wifi" class="block text-sm font-semibold text-slate-900 cursor-pointer">Bắt buộc kết nối đúng WiFi hội trường mới được check-in</label>
+                  <p class="text-xs text-slate-600 mt-0.5">Bật để chặn đăng ký qua 4G/5G. Bỏ tích để đại biểu dùng 4G/5G vẫn đăng ký được.</p>
+                </div>
+              </div>
+              <span id="qr-wifi-status-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-200/70 text-slate-700 shrink-0">
+                Không bắt buộc
+              </span>
+            </div>
+
+            <div id="qr-wifi-fields-group" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200/80 transition-opacity opacity-65">
               <div>
-                <label for="qr-wifi-name" class="block text-sm font-medium text-gray-700 mb-1">Tên WiFi hội trường</label>
+                <label for="qr-wifi-name" class="block text-sm font-medium text-slate-700 mb-1">Tên WiFi hội trường</label>
                 <input type="text" id="qr-wifi-name" name="qrConfig[wifiName]" placeholder="VD: HVQY-hoinghi" class="admin-input">
                 <p class="mt-1 text-xs text-slate-600">Tên WiFi sẽ hiển thị trong thông báo yêu cầu kết nối khi bị chặn.</p>
               </div>
               <div>
                 <div class="flex items-center justify-between gap-2 mb-1">
-                  <label for="qr-allowed-ips" class="block text-sm font-medium text-gray-700">IP / Dải IP WiFi được phép (tùy chọn)</label>
-                  <button type="button" id="use-current-ip-btn" class="text-xs font-medium text-blue-600 hover:text-blue-800">Lấy IP hiện tại</button>
+                  <label for="qr-allowed-ips" class="block text-sm font-medium text-slate-700">IP / Dải IP WiFi được phép (tùy chọn)</label>
+                  <button type="button" id="use-current-ip-btn" class="text-xs font-semibold text-blue-600 hover:text-blue-800 shrink-0 rounded px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">Lấy IP hiện tại</button>
                 </div>
-                <input type="text" id="qr-allowed-ips" name="qrConfig[allowedIps]" placeholder="VD: 192.168.1.0/24 hoặc IP public WiFi" class="admin-input">
+                <input type="text" id="qr-allowed-ips" name="qrConfig[allowedIps]" placeholder="VD: 192.168.1.0/24 hoặc IP public WiFi" class="admin-input font-mono text-xs sm:text-sm">
                 <p class="mt-1 text-xs text-slate-600">Để trống sẽ dùng dải mạng LAN mặc định. Nếu chạy trên cloud, hãy nối WiFi hội trường và bấm "Lấy IP hiện tại".</p>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Tab 4: Conference Documents -->
-      <div id="conf-tab-panel-documents" data-tab-panel="documents" role="tabpanel" aria-labelledby="conf-tab-btn-documents" class="space-y-4 hidden">
-        <div class="border border-gray-200 rounded-md p-4 bg-gray-50 space-y-4">
+        <!-- Tab 4: Conference Documents -->
+        <div id="conf-tab-panel-documents" data-tab-panel="documents" role="tabpanel" aria-labelledby="conf-tab-btn-documents" class="space-y-5 hidden">
           <div>
-            <h4 class="text-sm font-semibold text-gray-800">Tài liệu đính kèm gửi khách tham quan</h4>
+            <h3 class="text-sm font-semibold text-slate-900">Tài liệu đính kèm gửi khách tham quan</h3>
             <p class="mt-1 text-xs text-slate-600">
               Các tài liệu tải lên tại đây sẽ được đính kèm trực tiếp trong email xác nhận gửi khách tham quan.
               Chỉ hỗ trợ file <strong>PDF, PPT, PPTX, DOC, DOCX</strong> và mỗi file phải có dung lượng <strong>dưới 100MB</strong>.
@@ -361,11 +476,14 @@
 
           <div>
             <label for="conference-documents-input"
-                   class="flex flex-col items-center justify-center w-full p-5 border-2 border-dashed border-blue-300 rounded-lg bg-white hover:bg-blue-50/50 cursor-pointer transition-colors">
-              <svg class="w-8 h-8 text-blue-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-              </svg>
-              <span class="text-sm font-medium text-blue-700">Chọn tài liệu để đính kèm</span>
+                   id="conference-documents-dropzone"
+                   class="flex flex-col items-center justify-center w-full px-5 py-7 border-2 border-dashed border-slate-300 rounded-xl bg-slate-50/70 hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer transition-colors">
+              <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center mb-2.5">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                </svg>
+              </div>
+              <span class="text-sm font-semibold text-slate-800">Kéo thả hoặc bấm để chọn tài liệu</span>
               <span class="mt-1 text-xs text-slate-500">Hỗ trợ nhiều file: .pdf, .ppt, .pptx, .doc, .docx (&lt; 100MB / file)</span>
             </label>
             <input
@@ -379,29 +497,42 @@
             <p id="documents-error" class="mt-2 text-xs text-red-600 hidden" role="alert"></p>
           </div>
 
+          <div id="documents-empty-state" class="rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-4 text-center text-xs text-slate-600">
+            Chưa có tài liệu đính kèm. Bạn có thể lưu hội nghị ngay hoặc tải tài liệu lên sau khi chỉnh sửa.
+          </div>
+
           <div id="existing-documents-section" class="hidden space-y-2">
-            <h5 class="text-xs font-semibold uppercase tracking-wider text-slate-600">Tài liệu đã lưu</h5>
-            <ul id="existing-documents-list" class="divide-y divide-gray-200 bg-white border border-gray-200 rounded-md"></ul>
+            <h4 class="conf-section-heading">Tài liệu đã lưu</h4>
+            <ul id="existing-documents-list" class="divide-y divide-slate-200 bg-white border border-slate-200 rounded-xl overflow-hidden"></ul>
           </div>
 
           <div id="pending-documents-section" class="hidden space-y-2">
-            <h5 class="text-xs font-semibold uppercase tracking-wider text-slate-600">Tài liệu mới chờ tải lên</h5>
-            <ul id="pending-documents-list" class="divide-y divide-gray-200 bg-white border border-gray-200 rounded-md"></ul>
+            <h4 class="conf-section-heading">Tài liệu mới chờ tải lên</h4>
+            <ul id="pending-documents-list" class="divide-y divide-slate-200 bg-white border border-slate-200 rounded-xl overflow-hidden"></ul>
           </div>
         </div>
-      </div>
-    </form>
+      </form>
+    </div>
 
     <!-- Modal Footer -->
-    <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2 sticky bottom-0 bg-gray-50 z-10">
-      <button type="button" id="cancel-conference-btn" class="admin-btn-secondary">Hủy</button>
-      <button type="submit" form="conference-form" id="save-conference-btn" class="admin-btn-primary">Lưu Hội Nghị</button>
+    <div class="px-5 sm:px-6 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/90 shrink-0">
+      <div class="flex items-center gap-2.5">
+        <button type="button" id="prev-conference-step-btn" class="admin-btn-secondary hidden">Quay lại</button>
+        <span id="conference-step-indicator" class="text-xs font-medium text-slate-600 tabular-nums">Bước 1 / 3</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="cancel-conference-btn" class="admin-btn-secondary">Hủy</button>
+        <button type="button" id="optional-documents-step-btn" class="admin-btn-secondary hidden">Tài liệu đính kèm</button>
+        <button type="button" id="next-conference-step-btn" class="admin-btn-primary">Tiếp theo</button>
+        <button type="submit" form="conference-form" id="save-conference-btn" class="admin-btn-primary hidden">Lưu Hội Nghị</button>
+      </div>
     </div>
   </div>
 </div>
 <!-- End Add/Edit Conference Modal -->
 
 <%- contentFor('script') %>
+<script src="/js/conference-wizard.js"></script>
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     const addConferenceBtn = document.getElementById('add-conference-btn');
@@ -421,6 +552,10 @@
     const regFieldsContainer = document.getElementById('registration-fields-container');
     const tabButtons = document.querySelectorAll('.conf-tab-btn');
     const tabPanels = document.querySelectorAll('[data-tab-panel]');
+    const prevStepBtn = document.getElementById('prev-conference-step-btn');
+    const nextStepBtn = document.getElementById('next-conference-step-btn');
+    const optionalDocumentsStepBtn = document.getElementById('optional-documents-step-btn');
+    const stepIndicatorEl = document.getElementById('conference-step-indicator');
     const locationSelect = document.getElementById('conference-location-select');
     const toggleQuickLocationBtn = document.getElementById('toggle-quick-location-btn');
     const quickLocationPanel = document.getElementById('quick-location-panel');
@@ -430,25 +565,118 @@
     const cancelQuickLocationBtn = document.getElementById('cancel-quick-location-btn');
     const saveQuickLocationBtn = document.getElementById('save-quick-location-btn');
 
-    const switchConferenceTab = (tabName) => {
-      tabButtons.forEach((btn) => {
-        const isActive = btn.dataset.tab === tabName;
-        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-        btn.classList.toggle('border-blue-600', isActive);
-        btn.classList.toggle('text-blue-600', isActive);
-        btn.classList.toggle('font-semibold', isActive);
-        btn.classList.toggle('border-transparent', !isActive);
-        btn.classList.toggle('text-gray-600', !isActive);
-        btn.classList.toggle('font-medium', !isActive);
-      });
-      tabPanels.forEach((panel) => {
-        panel.classList.toggle('hidden', panel.dataset.tabPanel !== tabName);
-      });
+    const modalModeBadge = document.getElementById('conference-modal-mode-badge');
+    const modalCodeBadge = document.getElementById('conference-modal-code-badge');
+    const modalSubtitle = document.getElementById('conference-modal-subtitle');
+    const conferenceNameInput = document.getElementById('conference-name');
+    const targetAudienceCountEl = document.getElementById('target-audience-count');
+    const toggleAllAudienceBtn = document.getElementById('toggle-all-audience-btn');
+    const regFieldsCountEl = document.getElementById('reg-fields-count');
+    const toggleOptionalRegFieldsBtn = document.getElementById('toggle-optional-reg-fields-btn');
+    const summaryCodeEl = document.getElementById('summary-code');
+    const summaryDatesEl = document.getElementById('summary-dates');
+    const summaryAudienceEl = document.getElementById('summary-audience');
+    const summaryDocsEl = document.getElementById('summary-docs');
+    const confTabDocsHint = document.getElementById('conf-tab-docs-hint');
+
+    const conferenceWizard = window.__conferenceWizard.createConferenceWizard();
+
+    const setModalModeUI = (isEdit, code = '') => {
+      if (modalModeBadge) {
+        modalModeBadge.textContent = isEdit ? 'Đang chỉnh sửa' : 'Tạo mới';
+        modalModeBadge.className = isEdit
+          ? 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-amber-50 text-amber-800 border-amber-200'
+          : 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-blue-50 text-blue-700 border-blue-200';
+      }
+      if (modalCodeBadge) {
+        const cleanCode = String(code || '').trim().toUpperCase();
+        if (isEdit && cleanCode) {
+          modalCodeBadge.textContent = cleanCode;
+          modalCodeBadge.classList.remove('hidden');
+        } else {
+          modalCodeBadge.textContent = '';
+          modalCodeBadge.classList.add('hidden');
+        }
+      }
+      if (modalSubtitle) {
+        modalSubtitle.textContent = isEdit
+          ? 'Chuyển nhanh giữa 4 mục và bấm Lưu Thay Đổi bất kỳ lúc nào.'
+          : 'Hoàn tất 3 bước thiết lập cơ bản hoặc thêm tài liệu đính kèm tùy chọn.';
+      }
+      if (saveConferenceBtn) {
+        saveConferenceBtn.textContent = isEdit ? 'Lưu Thay Đổi' : 'Lưu Hội Nghị';
+      }
     };
 
-    tabButtons.forEach((btn) => {
-      btn.addEventListener('click', () => switchConferenceTab(btn.dataset.tab));
-    });
+    const formatShortDate = (isoVal) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoVal || ''));
+      return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+    };
+
+    const renderWizardState = ({ resetScroll = false } = {}) => {
+      const state = conferenceWizard.getState();
+
+      tabButtons.forEach((btn) => {
+        const tabName = btn.dataset.tab;
+        const tabIndex = conferenceWizard.getState().steps.indexOf(tabName);
+        const isActive = tabName === state.currentTab;
+        const isUnlocked = conferenceWizard.isTabUnlocked(tabName);
+        const isCompleted = !isActive && isUnlocked && (state.isEditMode || tabIndex < state.maxReachedIndex);
+
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.setAttribute('aria-disabled', isUnlocked ? 'false' : 'true');
+
+        btn.classList.toggle('bg-white', isActive);
+        btn.classList.toggle('text-blue-700', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('ring-1', isActive);
+        btn.classList.toggle('ring-slate-200/80', isActive);
+
+        btn.classList.toggle('text-slate-700', !isActive && isUnlocked);
+        btn.classList.toggle('hover:bg-white/70', !isActive && isUnlocked);
+        btn.classList.toggle('text-slate-400', !isActive && !isUnlocked);
+        btn.classList.toggle('cursor-not-allowed', !isUnlocked);
+        btn.classList.toggle('opacity-70', !isUnlocked);
+
+        const badge = btn.querySelector('.conf-step-badge');
+        if (badge) {
+          const stepNum = badge.dataset.stepNumber || '';
+          badge.className = 'conf-step-badge w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums';
+          if (isActive) {
+            badge.classList.add('bg-blue-600', 'text-white');
+            badge.textContent = stepNum;
+          } else if (isCompleted && !state.isEditMode) {
+            badge.classList.add('bg-emerald-100', 'text-emerald-700');
+            badge.textContent = '✓';
+          } else if (isUnlocked) {
+            badge.classList.add('bg-white', 'border', 'border-slate-300', 'text-slate-700');
+            badge.textContent = stepNum;
+          } else {
+            badge.classList.add('bg-slate-100', 'border', 'border-slate-200', 'text-slate-400');
+            badge.textContent = stepNum;
+          }
+        }
+      });
+
+      tabPanels.forEach((panel) => {
+        panel.classList.toggle('hidden', panel.dataset.tabPanel !== state.currentTab);
+      });
+
+      if (prevStepBtn) prevStepBtn.classList.toggle('hidden', !state.canGoPrev);
+      if (nextStepBtn) nextStepBtn.classList.toggle('hidden', !state.canGoNext);
+      if (optionalDocumentsStepBtn) optionalDocumentsStepBtn.classList.toggle('hidden', !state.canOpenOptionalDocuments);
+      if (saveConferenceBtn) saveConferenceBtn.classList.toggle('hidden', !state.canSave);
+      if (stepIndicatorEl) stepIndicatorEl.textContent = state.stepLabel;
+
+      if (resetScroll && conferenceForm) {
+        conferenceForm.scrollTop = 0;
+      }
+    };
+
+    const resetConferenceWizard = () => {
+      conferenceWizard.reset();
+      renderWizardState({ resetScroll: true });
+    };
 
     const resetQuickLocationPanel = () => {
       if (quickLocationPanel) quickLocationPanel.classList.add('hidden');
@@ -556,11 +784,16 @@
     const conferenceTimeInput = document.getElementById('conference-time');
     const syncQrFromScheduleBtn = document.getElementById('sync-qr-from-schedule-btn');
     const documentsInput = document.getElementById('conference-documents-input');
+    const documentsDropzone = document.getElementById('conference-documents-dropzone');
+    const documentsEmptyState = document.getElementById('documents-empty-state');
     const documentsErrorEl = document.getElementById('documents-error');
     const existingDocumentsSection = document.getElementById('existing-documents-section');
     const existingDocumentsList = document.getElementById('existing-documents-list');
     const pendingDocumentsSection = document.getElementById('pending-documents-section');
     const pendingDocumentsList = document.getElementById('pending-documents-list');
+    const qrWifiCard = document.getElementById('qr-wifi-card');
+    const qrWifiStatusBadge = document.getElementById('qr-wifi-status-badge');
+    const qrWifiFieldsGroup = document.getElementById('qr-wifi-fields-group');
     const MAX_DOCUMENT_SIZE_BYTES = 100 * 1024 * 1024;
     const ALLOWED_DOCUMENT_EXTENSIONS = ['.pdf', '.doc', '.docx', '.ppt', '.pptx'];
     let qrConfigTouched = false;
@@ -569,11 +802,107 @@
     let removedDocumentIds = new Set();
     let pendingDocumentFiles = [];
 
+    const syncChoiceCards = () => {
+      const audienceCheckboxes = Array.from(document.querySelectorAll('input[name="targetAudience"]'));
+      let audienceCheckedCount = 0;
+      audienceCheckboxes.forEach((cb) => {
+        if (cb.checked) audienceCheckedCount += 1;
+        const card = cb.closest('.conf-choice-card');
+        if (card) card.classList.toggle('is-checked', cb.checked);
+      });
+      if (targetAudienceCountEl) {
+        targetAudienceCountEl.textContent = `Đã chọn ${audienceCheckedCount}/${audienceCheckboxes.length}`;
+      }
+      if (toggleAllAudienceBtn) {
+        toggleAllAudienceBtn.textContent = audienceCheckedCount === audienceCheckboxes.length ? 'Bỏ chọn' : 'Chọn tất cả';
+      }
+
+      const regCheckboxes = Array.from(regFieldsContainer.querySelectorAll('input[name="registrationFields"]'));
+      const optionalRegCheckboxes = regCheckboxes.filter((cb) => !cb.disabled);
+      let regCheckedCount = 0;
+      let optionalCheckedCount = 0;
+      regCheckboxes.forEach((cb) => {
+        if (cb.checked) regCheckedCount += 1;
+        if (!cb.disabled && cb.checked) optionalCheckedCount += 1;
+        const card = cb.closest('.conf-choice-card');
+        if (card && !cb.disabled) {
+          card.classList.toggle('is-checked', cb.checked);
+        }
+      });
+      if (regFieldsCountEl) {
+        regFieldsCountEl.textContent = `Đã chọn ${regCheckedCount}/${regCheckboxes.length} trường`;
+      }
+      if (toggleOptionalRegFieldsBtn) {
+        toggleOptionalRegFieldsBtn.textContent = optionalCheckedCount === optionalRegCheckboxes.length ? 'Chỉ giữ mặc định' : 'Chọn tất cả';
+      }
+    };
+
+    const syncWifiCardState = () => {
+      const required = Boolean(qrRequireWifiInput && qrRequireWifiInput.checked);
+      if (qrWifiCard) {
+        qrWifiCard.classList.toggle('border-blue-200', required);
+        qrWifiCard.classList.toggle('bg-blue-50/40', required);
+        qrWifiCard.classList.toggle('border-slate-200', !required);
+        qrWifiCard.classList.toggle('bg-slate-50/50', !required);
+      }
+      if (qrWifiStatusBadge) {
+        qrWifiStatusBadge.textContent = required ? 'Đang bật' : 'Không bắt buộc';
+        qrWifiStatusBadge.className = required
+          ? 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 shrink-0'
+          : 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-200/70 text-slate-700 shrink-0';
+      }
+      if (qrWifiFieldsGroup) {
+        qrWifiFieldsGroup.classList.toggle('opacity-65', !required);
+      }
+    };
+
+    const updateLiveSummary = () => {
+      if (summaryCodeEl) {
+        const codeVal = conferenceCodeInput ? conferenceCodeInput.value.trim().toUpperCase() : '';
+        summaryCodeEl.textContent = codeVal || '—';
+      }
+      if (summaryDatesEl) {
+        const startText = formatShortDate(startDateInput ? startDateInput.value : '');
+        const endText = formatShortDate(endDateInput ? endDateInput.value : '');
+        if (startText && endText) {
+          summaryDatesEl.textContent = startText === endText ? startText : `${startText} → ${endText}`;
+        } else if (startText) {
+          summaryDatesEl.textContent = startText;
+        } else {
+          summaryDatesEl.textContent = 'Chưa chọn';
+        }
+      }
+      if (summaryAudienceEl) {
+        const audienceChecked = document.querySelectorAll('input[name="targetAudience"]:checked').length;
+        const audienceTotal = document.querySelectorAll('input[name="targetAudience"]').length;
+        summaryAudienceEl.textContent = `${audienceChecked}/${audienceTotal} nhóm`;
+      }
+      const activeExistingCount = existingDocuments.filter((d) => !removedDocumentIds.has(String(d._id || ''))).length;
+      const totalDocsCount = activeExistingCount + pendingDocumentFiles.length;
+      if (summaryDocsEl) {
+        summaryDocsEl.textContent = `${totalDocsCount} tệp`;
+      }
+      if (confTabDocsHint) {
+        confTabDocsHint.textContent = totalDocsCount > 0 ? `${totalDocsCount} tài liệu đính kèm` : 'PDF, Word, PPT • < 100MB';
+      }
+    };
+
+    const getFileExtBadge = (filename) => {
+      const match = /\.([a-z0-9]+)$/i.exec(String(filename || ''));
+      return match ? match[1].toUpperCase() : 'FILE';
+    };
+
     const formatFileSize = (bytes) => {
       const num = Number(bytes) || 0;
       if (num >= 1024 * 1024) return `${(num / (1024 * 1024)).toFixed(2)} MB`;
       if (num >= 1024) return `${Math.max(1, Math.round(num / 1024))} KB`;
       return `${num} B`;
+    };
+
+    const syncDocumentsEmptyState = () => {
+      if (!documentsEmptyState) return;
+      const hasAny = existingDocuments.length > 0 || pendingDocumentFiles.length > 0;
+      documentsEmptyState.classList.toggle('hidden', hasAny);
     };
 
     const showDocumentsError = (message) => {
@@ -592,6 +921,8 @@
       existingDocumentsList.textContent = '';
       if (!existingDocuments.length) {
         existingDocumentsSection.classList.add('hidden');
+        syncDocumentsEmptyState();
+        updateLiveSummary();
         return;
       }
       existingDocumentsSection.classList.remove('hidden');
@@ -600,23 +931,32 @@
         const docId = String(doc._id || '');
         const isRemoved = removedDocumentIds.has(docId);
         const li = document.createElement('li');
-        li.className = 'px-3 py-2.5 flex items-center justify-between gap-3 text-sm';
+        li.className = `px-3.5 py-2.5 flex items-center justify-between gap-3 text-sm ${isRemoved ? 'bg-red-50/40' : ''}`;
+
+        const leftWrap = document.createElement('div');
+        leftWrap.className = 'flex items-center gap-3 min-w-0 flex-1';
+
+        const extBadge = document.createElement('span');
+        extBadge.className = 'inline-flex items-center justify-center px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200 shrink-0';
+        extBadge.textContent = getFileExtBadge(doc.originalName || doc.storedName);
 
         const infoDiv = document.createElement('div');
         infoDiv.className = 'min-w-0 flex-1';
 
         const nameEl = document.createElement('p');
-        nameEl.className = `font-medium truncate ${isRemoved ? 'line-through text-slate-400' : 'text-gray-800'}`;
+        nameEl.className = `font-medium truncate ${isRemoved ? 'line-through text-slate-400' : 'text-slate-800'}`;
         nameEl.textContent = doc.originalName || doc.storedName || 'Tài liệu';
 
         const metaEl = document.createElement('p');
-        metaEl.className = 'text-xs text-slate-500';
+        metaEl.className = `text-xs tabular-nums ${isRemoved ? 'text-red-600' : 'text-slate-500'}`;
         metaEl.textContent = isRemoved
           ? `${formatFileSize(doc.size)} • Sẽ xóa khi lưu`
           : formatFileSize(doc.size);
 
         infoDiv.appendChild(nameEl);
         infoDiv.appendChild(metaEl);
+        leftWrap.appendChild(extBadge);
+        leftWrap.appendChild(infoDiv);
 
         const actionsDiv = document.createElement('div');
         actionsDiv.className = 'flex items-center gap-3 shrink-0';
@@ -624,7 +964,7 @@
         if (!isRemoved && currentConferenceId && docId) {
           const downloadLink = document.createElement('a');
           downloadLink.href = `/admin/conferences/${currentConferenceId}/documents/${docId}`;
-          downloadLink.className = 'text-xs font-medium text-blue-600 hover:text-blue-800';
+          downloadLink.className = 'text-xs font-semibold text-blue-600 hover:text-blue-800';
           downloadLink.textContent = 'Tải xuống';
           actionsDiv.appendChild(downloadLink);
         }
@@ -632,8 +972,8 @@
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
         toggleBtn.className = isRemoved
-          ? 'text-xs font-medium text-slate-600 hover:text-slate-900'
-          : 'text-xs font-medium text-red-600 hover:text-red-800';
+          ? 'text-xs font-semibold text-slate-700 hover:text-slate-900'
+          : 'text-xs font-semibold text-red-600 hover:text-red-800';
         toggleBtn.textContent = isRemoved ? 'Hoàn tác' : 'Xóa';
         toggleBtn.addEventListener('click', () => {
           if (isRemoved) {
@@ -645,10 +985,12 @@
         });
         actionsDiv.appendChild(toggleBtn);
 
-        li.appendChild(infoDiv);
+        li.appendChild(leftWrap);
         li.appendChild(actionsDiv);
         existingDocumentsList.appendChild(li);
       });
+      syncDocumentsEmptyState();
+      updateLiveSummary();
     };
 
     const renderPendingDocuments = () => {
@@ -656,41 +998,54 @@
       pendingDocumentsList.textContent = '';
       if (!pendingDocumentFiles.length) {
         pendingDocumentsSection.classList.add('hidden');
+        syncDocumentsEmptyState();
+        updateLiveSummary();
         return;
       }
       pendingDocumentsSection.classList.remove('hidden');
 
       pendingDocumentFiles.forEach((file, index) => {
         const li = document.createElement('li');
-        li.className = 'px-3 py-2.5 flex items-center justify-between gap-3 text-sm';
+        li.className = 'px-3.5 py-2.5 flex items-center justify-between gap-3 text-sm bg-blue-50/30';
+
+        const leftWrap = document.createElement('div');
+        leftWrap.className = 'flex items-center gap-3 min-w-0 flex-1';
+
+        const extBadge = document.createElement('span');
+        extBadge.className = 'inline-flex items-center justify-center px-2 py-1 rounded-md text-[11px] font-mono font-semibold bg-blue-100 text-blue-800 shrink-0';
+        extBadge.textContent = getFileExtBadge(file.name);
 
         const infoDiv = document.createElement('div');
         infoDiv.className = 'min-w-0 flex-1';
 
         const nameEl = document.createElement('p');
-        nameEl.className = 'font-medium text-gray-800 truncate';
+        nameEl.className = 'font-medium text-slate-800 truncate';
         nameEl.textContent = file.name;
 
         const metaEl = document.createElement('p');
-        metaEl.className = 'text-xs text-slate-500';
+        metaEl.className = 'text-xs text-slate-500 tabular-nums';
         metaEl.textContent = `${formatFileSize(file.size)} • Chờ tải lên`;
 
         infoDiv.appendChild(nameEl);
         infoDiv.appendChild(metaEl);
+        leftWrap.appendChild(extBadge);
+        leftWrap.appendChild(infoDiv);
 
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
-        removeBtn.className = 'text-xs font-medium text-red-600 hover:text-red-800 shrink-0';
+        removeBtn.className = 'text-xs font-semibold text-red-600 hover:text-red-800 shrink-0';
         removeBtn.textContent = 'Bỏ chọn';
         removeBtn.addEventListener('click', () => {
           pendingDocumentFiles.splice(index, 1);
           renderPendingDocuments();
         });
 
-        li.appendChild(infoDiv);
+        li.appendChild(leftWrap);
         li.appendChild(removeBtn);
         pendingDocumentsList.appendChild(li);
       });
+      syncDocumentsEmptyState();
+      updateLiveSummary();
     };
 
     const resetDocumentsState = (conferenceId = '', docs = []) => {
@@ -704,38 +1059,107 @@
       renderPendingDocuments();
     };
 
+    const processSelectedDocumentFiles = (fileList) => {
+      const selectedFiles = Array.from(fileList || []);
+      const rejectedMessages = [];
+
+      selectedFiles.forEach((file) => {
+        const lowerName = (file.name || '').toLowerCase();
+        const hasAllowedExt = ALLOWED_DOCUMENT_EXTENSIONS.some(ext => lowerName.endsWith(ext));
+        if (!hasAllowedExt) {
+          rejectedMessages.push(`"${file.name}" không đúng định dạng (chỉ nhận PDF, PPT, PPTX, DOC, DOCX).`);
+          return;
+        }
+        if (file.size <= 0) {
+          rejectedMessages.push(`"${file.name}" bị rỗng.`);
+          return;
+        }
+        if (file.size >= MAX_DOCUMENT_SIZE_BYTES) {
+          rejectedMessages.push(`"${file.name}" vượt quá giới hạn dưới 100MB.`);
+          return;
+        }
+        pendingDocumentFiles.push(file);
+      });
+
+      if (documentsInput) documentsInput.value = '';
+      if (rejectedMessages.length > 0) {
+        showDocumentsError(rejectedMessages.join(' '));
+        notify(rejectedMessages[0], 'error');
+      } else {
+        showDocumentsError('');
+      }
+      renderPendingDocuments();
+    };
+
     if (documentsInput) {
       documentsInput.addEventListener('change', () => {
-        const selectedFiles = Array.from(documentsInput.files || []);
-        const rejectedMessages = [];
-
-        selectedFiles.forEach((file) => {
-          const lowerName = (file.name || '').toLowerCase();
-          const hasAllowedExt = ALLOWED_DOCUMENT_EXTENSIONS.some(ext => lowerName.endsWith(ext));
-          if (!hasAllowedExt) {
-            rejectedMessages.push(`"${file.name}" không đúng định dạng (chỉ nhận PDF, PPT, PPTX, DOC, DOCX).`);
-            return;
-          }
-          if (file.size <= 0) {
-            rejectedMessages.push(`"${file.name}" bị rỗng.`);
-            return;
-          }
-          if (file.size >= MAX_DOCUMENT_SIZE_BYTES) {
-            rejectedMessages.push(`"${file.name}" vượt quá giới hạn dưới 100MB.`);
-            return;
-          }
-          pendingDocumentFiles.push(file);
-        });
-
-        documentsInput.value = '';
-        if (rejectedMessages.length > 0) {
-          showDocumentsError(rejectedMessages.join(' '));
-          notify(rejectedMessages[0], 'error');
-        } else {
-          showDocumentsError('');
-        }
-        renderPendingDocuments();
+        processSelectedDocumentFiles(documentsInput.files);
       });
+    }
+
+    if (documentsDropzone) {
+      ['dragenter', 'dragover'].forEach((evt) => {
+        documentsDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          documentsDropzone.classList.add('border-blue-500', 'bg-blue-50/70');
+        });
+      });
+      ['dragleave', 'drop'].forEach((evt) => {
+        documentsDropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          documentsDropzone.classList.remove('border-blue-500', 'bg-blue-50/70');
+        });
+      });
+      documentsDropzone.addEventListener('drop', (e) => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          processSelectedDocumentFiles(e.dataTransfer.files);
+        }
+      });
+    }
+
+    document.querySelectorAll('input[name="targetAudience"]').forEach((cb) => {
+      cb.addEventListener('change', () => {
+        syncChoiceCards();
+        updateLiveSummary();
+      });
+    });
+
+    if (regFieldsContainer) {
+      regFieldsContainer.querySelectorAll('input[name="registrationFields"]:not(:disabled)').forEach((cb) => {
+        cb.addEventListener('change', syncChoiceCards);
+      });
+    }
+
+    if (toggleAllAudienceBtn) {
+      toggleAllAudienceBtn.addEventListener('click', () => {
+        const audienceCheckboxes = Array.from(document.querySelectorAll('input[name="targetAudience"]'));
+        const shouldSelectAll = audienceCheckboxes.some((cb) => !cb.checked);
+        audienceCheckboxes.forEach((cb) => { cb.checked = shouldSelectAll; });
+        syncChoiceCards();
+        updateLiveSummary();
+      });
+    }
+
+    if (toggleOptionalRegFieldsBtn && regFieldsContainer) {
+      toggleOptionalRegFieldsBtn.addEventListener('click', () => {
+        const optionalCheckboxes = Array.from(regFieldsContainer.querySelectorAll('input[name="registrationFields"]:not(:disabled)'));
+        const shouldSelectAll = optionalCheckboxes.some((cb) => !cb.checked);
+        optionalCheckboxes.forEach((cb) => { cb.checked = shouldSelectAll; });
+        syncChoiceCards();
+      });
+    }
+
+    if (qrRequireWifiInput) {
+      qrRequireWifiInput.addEventListener('change', syncWifiCardState);
+    }
+    if (conferenceCodeInput) {
+      conferenceCodeInput.addEventListener('input', updateLiveSummary);
+    }
+    if (startDateInput) {
+      startDateInput.addEventListener('change', updateLiveSummary);
+    }
+    if (endDateInput) {
+      endDateInput.addEventListener('change', updateLiveSummary);
     }
 
     const syncQrFieldsFromSchedule = () => {
@@ -866,10 +1290,11 @@
     // Function to open the modal for adding
     const openAddModal = () => {
       modalTitle.textContent = 'Thêm Hội Nghị Mới';
+      setModalModeUI(false);
       conferenceForm.reset();
       clearValidationErrors();
       resetQuickLocationPanel();
-      switchConferenceTab('general');
+      resetConferenceWizard();
       conferenceIdField.value = ''; // Clear ID field
       conferenceCodeInput.disabled = false; // Enable code input for new conferences
       if (conferenceCodeNote) conferenceCodeNote.classList.add('hidden');
@@ -888,6 +1313,9 @@
       // Reset target audience checkboxes
       const targetAudienceCheckboxes = document.querySelectorAll('input[name="targetAudience"]');
       targetAudienceCheckboxes.forEach(cb => cb.checked = false);
+      syncChoiceCards();
+      syncWifiCardState();
+      updateLiveSummary();
       conferenceModal.classList.remove('hidden');
     };
 
@@ -921,72 +1349,149 @@
       }
     });
 
+    const validateConferenceStep = (stepName) => {
+      const focusStep = (tabName) => {
+        conferenceWizard.focusInvalidStep(tabName);
+        renderWizardState();
+      };
+
+      if (stepName === 'general') {
+        if (dateErrorEl) {
+          dateErrorEl.textContent = '';
+          dateErrorEl.classList.add('hidden');
+        }
+        const generalRequiredFields = [
+          document.getElementById('conference-name'),
+          conferenceCodeInput,
+          startDateInput,
+          endDateInput,
+          conferenceTimeInput,
+          locationSelect
+        ];
+        for (const field of generalRequiredFields) {
+          if (field && !field.disabled && !field.checkValidity()) {
+            focusStep('general');
+            field.reportValidity();
+            notify('Vui lòng điền đầy đủ thông tin chung và địa điểm.', 'error');
+            return false;
+          }
+        }
+        if (startDateInput.value && endDateInput.value && endDateInput.value < startDateInput.value) {
+          focusStep('general');
+          if (dateErrorEl) {
+            dateErrorEl.textContent = 'Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.';
+            dateErrorEl.classList.remove('hidden');
+          }
+          notify('Vui lòng kiểm tra lại thông tin hội nghị.', 'error');
+          return false;
+        }
+        return true;
+      }
+
+      if (stepName === 'registration') {
+        if (targetAudienceErrorEl) {
+          targetAudienceErrorEl.textContent = '';
+          targetAudienceErrorEl.classList.add('hidden');
+        }
+        const selectedTargetAudience = document.querySelectorAll('input[name="targetAudience"]:checked');
+        if (selectedTargetAudience.length === 0) {
+          focusStep('registration');
+          if (targetAudienceErrorEl) {
+            targetAudienceErrorEl.textContent = 'Vui lòng chọn ít nhất 1 đối tượng tham dự.';
+            targetAudienceErrorEl.classList.remove('hidden');
+          }
+          notify('Vui lòng chọn ít nhất 1 đối tượng tham dự.', 'error');
+          return false;
+        }
+        return true;
+      }
+
+      if (stepName === 'qr') {
+        const qrFields = [qrAvailableDurationMinutesInput, qrRotationTtlSecondsInput];
+        for (const field of qrFields) {
+          if (field && !field.checkValidity()) {
+            focusStep('qr');
+            field.reportValidity();
+            notify('Vui lòng kiểm tra lại cấu hình QR Check-in.', 'error');
+            return false;
+          }
+        }
+        if (qrRequireWifiInput?.checked && !qrWifiNameInput?.value.trim()) {
+          focusStep('qr');
+          qrWifiNameInput?.focus();
+          notify('Vui lòng nhập tên WiFi hội trường khi bật bắt buộc WiFi.', 'error');
+          return false;
+        }
+        return true;
+      }
+
+      return true;
+    };
+
+    const handleNextStep = () => {
+      const result = conferenceWizard.goNext(validateConferenceStep);
+      if (result.ok) {
+        renderWizardState({ resetScroll: true });
+      }
+    };
+
+    if (prevStepBtn) {
+      prevStepBtn.addEventListener('click', () => {
+        const result = conferenceWizard.goPrev();
+        if (result.ok) {
+          renderWizardState({ resetScroll: true });
+        }
+      });
+    }
+
+    if (nextStepBtn) {
+      nextStepBtn.addEventListener('click', handleNextStep);
+    }
+
+    if (optionalDocumentsStepBtn) {
+      optionalDocumentsStepBtn.addEventListener('click', () => {
+        const result = conferenceWizard.goToTab('documents', validateConferenceStep);
+        if (result.ok) {
+          renderWizardState({ resetScroll: true });
+        }
+      });
+    }
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const result = conferenceWizard.goToTab(btn.dataset.tab, validateConferenceStep);
+        if (result.blocked) {
+          notify('Vui lòng hoàn thành bước hiện tại và bấm "Tiếp theo" để đi đủ 3 bước.', 'error');
+          return;
+        }
+        renderWizardState({ resetScroll: result.ok });
+      });
+    });
+
+    renderWizardState();
+
     // Handle Form Submission (using standard form submission for now)
     // We can enhance this with AJAX later if needed for better UX
     conferenceForm.addEventListener('submit', async (e) => {
       e.preventDefault(); // Prevent default submission initially
       clearValidationErrors();
 
-      const generalRequiredFields = [
-        document.getElementById('conference-name'),
-        conferenceCodeInput,
-        startDateInput,
-        endDateInput,
-        document.getElementById('conference-time'),
-        locationSelect
-      ];
-      for (const field of generalRequiredFields) {
-        if (field && !field.disabled && !field.checkValidity()) {
-          switchConferenceTab('general');
-          field.reportValidity();
-          notify('Vui lòng điền đầy đủ thông tin chung và địa điểm.', 'error');
-          return;
-        }
+      if (!conferenceWizard.getState().canSave) {
+        handleNextStep();
+        return;
       }
+
+      if (!validateConferenceStep('general')) return;
+      if (!validateConferenceStep('registration')) return;
+      if (!validateConferenceStep('qr')) return;
 
       // Get selected registration fields
       const selectedFields = Array.from(regFieldsContainer.querySelectorAll('input[name="registrationFields"]:checked'))
                                   .map(cb => cb.value);
-      
+
       // Get selected target audience
       const selectedTargetAudience = Array.from(document.querySelectorAll('input[name="targetAudience"]:checked'))
                                         .map(cb => cb.value);
-
-      if (startDateInput.value && endDateInput.value && endDateInput.value < startDateInput.value) {
-        switchConferenceTab('general');
-        if (dateErrorEl) {
-          dateErrorEl.textContent = 'Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.';
-          dateErrorEl.classList.remove('hidden');
-        }
-        notify('Vui lòng kiểm tra lại thông tin hội nghị.', 'error');
-        return;
-      }
-
-      if (selectedTargetAudience.length === 0) {
-        switchConferenceTab('registration');
-        if (targetAudienceErrorEl) {
-          targetAudienceErrorEl.textContent = 'Vui lòng chọn ít nhất 1 đối tượng tham dự.';
-          targetAudienceErrorEl.classList.remove('hidden');
-        }
-        notify('Vui lòng chọn ít nhất 1 đối tượng tham dự.', 'error');
-        return;
-      }
-
-      const qrFields = [qrAvailableDurationMinutesInput, qrRotationTtlSecondsInput];
-      for (const field of qrFields) {
-        if (field && !field.checkValidity()) {
-          switchConferenceTab('qr');
-          field.reportValidity();
-          notify('Vui lòng kiểm tra lại cấu hình QR Check-in.', 'error');
-          return;
-        }
-      }
-      if (qrRequireWifiInput?.checked && !qrWifiNameInput?.value.trim()) {
-        switchConferenceTab('qr');
-        qrWifiNameInput?.focus();
-        notify('Vui lòng nhập tên WiFi hội trường khi bật bắt buộc WiFi.', 'error');
-        return;
-      }
 
       // Add selected fields to FormData (as multiple entries)
       const formData = new FormData(conferenceForm);
@@ -1036,16 +1541,12 @@
         });
 
         if (response.ok) {
-            // Optionally parse JSON response if backend sends one
-            // const result = await response.json(); 
-            window.location.reload(); // Simple reload on success
-            // Or: add success message display, dynamic table update, close modal
+            window.location.reload();
         } else {
-            // Handle errors - display message from backend if possible
             const errorData = await response.json().catch(() => ({ message: 'Lỗi không xác định' }));
             notify(`Lỗi lưu hội nghị: ${errorData.message || response.statusText}`, 'error');
             saveConferenceBtn.disabled = false;
-            saveConferenceBtn.textContent = 'Lưu Hội Nghị';
+            saveConferenceBtn.textContent = conferenceWizard.getState().isEditMode ? 'Lưu Thay Đổi' : 'Lưu Hội Nghị';
         }
         // --- End AJAX Submission Example ---
 
@@ -1053,7 +1554,7 @@
           console.error('Error submitting conference form:', error);
           notify('Đã xảy ra lỗi khi gửi form.', 'error');
           saveConferenceBtn.disabled = false;
-          saveConferenceBtn.textContent = 'Lưu Hội Nghị';
+          saveConferenceBtn.textContent = conferenceWizard.getState().isEditMode ? 'Lưu Thay Đổi' : 'Lưu Hội Nghị';
       }
     });
 
@@ -1079,8 +1580,11 @@
             // Populate the modal
             clearValidationErrors();
             resetQuickLocationPanel();
-            switchConferenceTab('general');
+            resetConferenceWizard();
+            conferenceWizard.setEditMode(true);
+            renderWizardState({ resetScroll: true });
             modalTitle.textContent = 'Chỉnh Sửa Hội Nghị';
+            setModalModeUI(true, conf.code || '');
             conferenceIdField.value = conf._id;
             document.getElementById('conference-name').value = conf.name || '';
             conferenceCodeInput.value = conf.code || '';
@@ -1101,19 +1605,22 @@
             resetDocumentsState(conf._id, conf.documents || []);
 
             // Reset and check registration field checkboxes
+            const regFieldValues = Array.isArray(conf.registrationFields) ? conf.registrationFields : [];
             const checkboxes = regFieldsContainer.querySelectorAll('input[name="registrationFields"]:not(:disabled)');
             checkboxes.forEach(cb => {
-                cb.checked = conf.registrationFields.includes(cb.value);
+                cb.checked = regFieldValues.includes(cb.value);
             });
 
             // Reset and check target audience checkboxes
+            const targetAudienceValues = Array.isArray(conf.targetAudience) ? conf.targetAudience : [];
             const targetAudienceCheckboxes = document.querySelectorAll('input[name="targetAudience"]');
             targetAudienceCheckboxes.forEach(cb => {
-                cb.checked = conf.targetAudience && conf.targetAudience.includes(cb.value);
+                cb.checked = targetAudienceValues.includes(cb.value);
             });
 
-            // Update form action or handle update logic separately if needed
-            // conferenceForm.action = `/admin/conferences/update/${conf._id}`; 
+            syncChoiceCards();
+            syncWifiCardState();
+            updateLiveSummary();
 
             conferenceModal.classList.remove('hidden');
           } else {
