@@ -99,6 +99,10 @@ describe('attendance QR API window behavior', () => {
     expect(res.body.checkinUrl).toContain('/qr/checkin?token=');
     expect(res.body.token).toBeTruthy();
     expect(QRCode.toBuffer).toHaveBeenCalledTimes(1);
+    expect(QRCode.toBuffer).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({ width: 900 }),
+    );
   });
 
   test('before the window returns not_available_yet and no QR payload', async () => {
@@ -271,5 +275,16 @@ describe('/qrcode page fallback and view behavior', () => {
     expect(src).toContain('data?.message');
     expect(src).toContain('qrCodeElement.style.display = \'none\'');
     expect(src).not.toContain('<img id="qr-code" class="qr-code" src=""');
+  });
+
+  test('qrcode.ejs sizes QR to viewport height and links to /dashboard', () => {
+    const src = fs.readFileSync(path.join(__dirname, '../frontend/views/qrcode.ejs'), 'utf8');
+
+    expect(src).not.toContain('max-width: 400px');
+    expect(src).not.toContain('max-height: 400px');
+    expect(src).toContain('height: 100dvh');
+    expect(src).toContain('min(100cqw, 100cqh)');
+    expect(src).toContain('id="open-dashboard-link"');
+    expect(src).toContain('href="/dashboard"');
   });
 });

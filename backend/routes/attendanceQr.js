@@ -26,21 +26,22 @@ function getLocalIpAddress() {
 }
 
 async function generateQrDataUrl({ url, logoPath }) {
+  const qrSize = 900;
   const qrCodeBuffer = await QRCode.toBuffer(url, {
-    width: 300,
+    width: qrSize,
     margin: 2,
     color: { dark: '#000000', light: '#ffffff' },
   });
 
   try {
-    const logoSize = 60;
+    const logoSize = 180;
     const faviconBuffer = await sharp(logoPath).resize(logoSize, logoSize).png().toBuffer();
     const finalQRCode = await sharp(qrCodeBuffer)
       .composite([
         {
           input: faviconBuffer,
-          top: Math.floor((300 - logoSize) / 2),
-          left: Math.floor((300 - logoSize) / 2),
+          top: Math.floor((qrSize - logoSize) / 2),
+          left: Math.floor((qrSize - logoSize) / 2),
         },
       ])
       .png()

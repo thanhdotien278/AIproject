@@ -76,12 +76,14 @@ describe('Admin Dashboard Hardening (F1, F2, F3, F4, F6, F10, F11, F12, F31)', (
     expect(dashboardSrc).toContain('focus-visible:ring-2');
   });
 
-  test('F9: compact #conference-info strip includes #conf-code, #copy-register-link-btn, and #open-qrcode-link without tall heading', () => {
+  test('F9: compact #conference-info strip includes #conf-code, #copy-register-link-btn, #open-qrcode-link, and #open-dashboard-link without tall heading', () => {
     expect(dashboardSrc).toContain('id="conf-code"');
     expect(dashboardSrc).toContain('id="copy-register-link-btn"');
     expect(dashboardSrc).toContain('id="open-qrcode-link"');
     expect(dashboardSrc).toContain("href=\"/qrcode<%= initialConf && initialConf.code ? '?code=' + encodeURIComponent(initialConf.code) : '' %>\"");
     expect(dashboardSrc).toContain('openQrcodeLink.href');
+    expect(dashboardSrc).toContain('id="open-dashboard-link"');
+    expect(dashboardSrc).toContain('href="/dashboard"');
     expect(dashboardSrc).not.toContain('Thông Tin Hội Nghị');
   });
 

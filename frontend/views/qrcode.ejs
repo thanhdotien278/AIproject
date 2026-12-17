@@ -16,53 +16,120 @@
             justify-content: center;
             align-items: center;
             height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
             background-color: #ffffff;
             font-family: Arial, sans-serif;
         }
 
         .qr-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100vw;
+            height: 100%;
+            padding: 8px 16px;
+            gap: 6px;
             text-align: center;
-            padding: 20px;
+        }
+
+        .qr-title {
+            margin: 0;
+            font-size: clamp(16px, 2.2vh, 22px);
+            line-height: 1.2;
+            font-weight: bold;
+            color: #1f2937;
+            flex-shrink: 0;
+        }
+
+        .qr-stage {
+            flex: 1 1 0;
+            min-height: 0;
+            width: 100%;
+            container-type: size;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .qr-code {
-            max-width: 400px;
-            max-height: 400px;
-            width: 100%;
-            height: auto;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: 100%;
+            width: min(100cqw, 100cqh);
+            height: min(100cqw, 100cqh);
+            aspect-ratio: 1 / 1;
+            object-fit: contain;
             border: 2px solid #e5e7eb;
             border-radius: 8px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
-        .qr-title {
-            margin-bottom: 20px;
-            font-size: 24px;
-            font-weight: bold;
-            color: #1f2937;
+        .qr-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px 14px;
+            flex-shrink: 0;
         }
 
         .qr-subtitle {
-            margin-top: 15px;
-            font-size: 16px;
+            margin: 0;
+            font-size: clamp(13px, 1.6vh, 15px);
             color: #6b7280;
+        }
+
+        .qr-dashboard-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #bfdbfe;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            font-size: clamp(13px, 1.6vh, 14px);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .qr-dashboard-link:hover {
+            background-color: #dbeafe;
         }
 
         @media print {
             body {
                 margin: 0;
                 padding: 0;
+                height: auto;
+                overflow: visible;
             }
 
             .qr-container {
                 padding: 0;
+                width: auto;
+                height: auto;
+            }
+
+            .qr-stage {
+                container-type: normal;
+                flex: none;
             }
 
             .qr-code {
                 border: none;
                 box-shadow: none;
+                width: 80vmin;
+                height: 80vmin;
                 max-width: none;
                 max-height: none;
+            }
+
+            .qr-dashboard-link {
+                display: none;
             }
         }
     </style>
@@ -70,9 +137,14 @@
 <body>
     <div class="qr-container" data-default-code="<%= typeof defaultConferenceCode !== 'undefined' ? defaultConferenceCode : '' %>">
         <h1 class="qr-title">Conference Registration</h1>
-        <img id="qr-code" class="qr-code" alt="Registration QR Code" style="display:none;">
-        <p id="qr-subtitle" class="qr-subtitle" style="display:none;">Mã QR sẽ tự đổi mỗi <span id="qr-ttl">30</span> giây • <span id="qr-countdown">...</span></p>
-        <p id="qr-error" class="qr-subtitle" style="display:none;color:#b91c1c;">Không thể tải mã QR</p>
+        <div class="qr-stage">
+            <img id="qr-code" class="qr-code" alt="Registration QR Code" style="display:none;">
+            <p id="qr-error" class="qr-subtitle" style="display:none;color:#b91c1c;">Không thể tải mã QR</p>
+        </div>
+        <div class="qr-footer">
+            <p id="qr-subtitle" class="qr-subtitle" style="display:none;">Mã QR sẽ tự đổi mỗi <span id="qr-ttl">30</span> giây • <span id="qr-countdown">...</span></p>
+            <a id="open-dashboard-link" class="qr-dashboard-link" href="/dashboard" target="_blank" rel="noopener noreferrer">Xem thống kê hội nghị</a>
+        </div>
     </div>
 
     <script>
