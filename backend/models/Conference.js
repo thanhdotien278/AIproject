@@ -21,7 +21,20 @@ const qrConfigSchema = new mongoose.Schema({
     default: 30,
     min: [1, 'QR rotationTtlSeconds must be a positive number.'],
     cast: 'QR rotationTtlSeconds must be a positive number.'
-  }
+  },
+  requireWifi: {
+    type: Boolean,
+    default: false
+  },
+  wifiName: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  allowedIps: [{
+    type: String,
+    trim: true
+  }]
 }, { _id: false });
 
 const conferenceSchema = new mongoose.Schema({

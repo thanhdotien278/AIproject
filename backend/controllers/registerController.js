@@ -2,6 +2,7 @@ const Participant = require('../models/Participant');
 const Conference = require('../models/Conference');
 const Counter = require('../models/Counter');
 const { validateRegistrationForm } = require('../middleware/registrationValidation');
+const { checkConferenceWifiAccess } = require('../middleware/ipFilter');
 const { getQrAvailabilityState } = require('../services/qrConfigTime');
 const {
   isRegistrationEmailConfigured,
@@ -94,6 +95,11 @@ exports.showRegisterForm = async (req, res) => {
     if (!availability.success || availability.state !== 'available') {
       return renderRegistrationClosed(res, conference, availability);
     }
+
+    const wifiAccess = checkConferenceWifiAccess(req, conference);
+    if (!wifiAccess.allowed) {
+      return res.status(403).send(wifiAccess.html);
+    }
     
     // Format dates for display
     const startDate = new Date(conference.startDate);
@@ -156,6 +162,17 @@ exports.registerParticipant = async (req, res) => {
     const availability = getQrAvailabilityState(conference);
     if (!availability.success || availability.state !== 'available') {
       return jsonRegistrationClosed(res, conference, availability);
+    }
+
+    const wifiAccess = checkConferenceWifiAccess(req, conference);
+    if (!wifiAccess.allowed) {
+      return res.status(403).json({
+        success: false,
+        state: 'wifi_required',
+        message: wifiAccess.message,
+        wifiName: wifiAccess.wifiName,
+        conferenceCode: conference.code,
+      });
     }
     
     // Use the conference code from the found conference

@@ -308,6 +308,32 @@
               <p class="mt-1 text-xs text-slate-600">Tần suất mã QR động được đổi mới.</p>
             </div>
           </div>
+
+          <div class="mt-4 pt-4 border-t border-gray-200 space-y-4">
+            <div class="flex items-start gap-2.5">
+              <input type="checkbox" id="qr-require-wifi" name="qrConfig[requireWifi]" value="true" class="form-checkbox h-4 w-4 mt-0.5 text-blue-600 rounded">
+              <div>
+                <label for="qr-require-wifi" class="block text-sm font-medium text-gray-800">Bắt buộc kết nối đúng WiFi hội trường mới được check-in</label>
+                <p class="text-xs text-slate-600">Bật để chặn đăng ký qua 4G/5G. Bỏ tích để đại biểu dùng 4G/5G vẫn đăng ký được.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="qr-wifi-name" class="block text-sm font-medium text-gray-700 mb-1">Tên WiFi hội trường</label>
+                <input type="text" id="qr-wifi-name" name="qrConfig[wifiName]" placeholder="VD: HVQY-hoinghi" class="admin-input">
+                <p class="mt-1 text-xs text-slate-600">Tên WiFi sẽ hiển thị trong thông báo yêu cầu kết nối khi bị chặn.</p>
+              </div>
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label for="qr-allowed-ips" class="block text-sm font-medium text-gray-700">IP / Dải IP WiFi được phép (tùy chọn)</label>
+                  <button type="button" id="use-current-ip-btn" class="text-xs font-medium text-blue-600 hover:text-blue-800">Lấy IP hiện tại</button>
+                </div>
+                <input type="text" id="qr-allowed-ips" name="qrConfig[allowedIps]" placeholder="VD: 192.168.1.0/24 hoặc IP public WiFi" class="admin-input">
+                <p class="mt-1 text-xs text-slate-600">Để trống sẽ dùng dải mạng LAN mặc định. Nếu chạy trên cloud, hãy nối WiFi hội trường và bấm "Lấy IP hiện tại".</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </form>
@@ -469,6 +495,10 @@
     const qrAvailableFromTimeInput = document.getElementById('qr-available-from-time');
     const qrAvailableDurationMinutesInput = document.getElementById('qr-available-duration-minutes');
     const qrRotationTtlSecondsInput = document.getElementById('qr-rotation-ttl-seconds');
+    const qrRequireWifiInput = document.getElementById('qr-require-wifi');
+    const qrWifiNameInput = document.getElementById('qr-wifi-name');
+    const qrAllowedIpsInput = document.getElementById('qr-allowed-ips');
+    const useCurrentIpBtn = document.getElementById('use-current-ip-btn');
     const conferenceTimeInput = document.getElementById('conference-time');
     const syncQrFromScheduleBtn = document.getElementById('sync-qr-from-schedule-btn');
     let qrConfigTouched = false;
@@ -534,6 +564,31 @@
         notify('Đã đồng bộ cấu hình QR theo ngày giờ hội nghị.', 'success');
       });
     }
+    if (useCurrentIpBtn && qrAllowedIpsInput) {
+      useCurrentIpBtn.addEventListener('click', async () => {
+        useCurrentIpBtn.disabled = true;
+        try {
+          const res = await fetch('/admin/api/client-ip');
+          const data = await res.json();
+          if (!res.ok || !data?.success || !data.ip) {
+            throw new Error(data?.message || 'Không lấy được IP hiện tại.');
+          }
+          const existing = qrAllowedIpsInput.value
+            .split(/[\s,;]+/)
+            .map((item) => item.trim())
+            .filter(Boolean);
+          if (!existing.includes(data.ip)) {
+            existing.push(data.ip);
+          }
+          qrAllowedIpsInput.value = existing.join(', ');
+          notify(`Đã thêm IP hiện tại: ${data.ip}`, 'success');
+        } catch (error) {
+          notify(error.message || 'Không lấy được IP hiện tại.', 'error');
+        } finally {
+          useCurrentIpBtn.disabled = false;
+        }
+      });
+    }
 
     const getVietnamDateTimeParts = (dateValue) => {
       if (!dateValue) return '';
@@ -566,6 +621,11 @@
       qrAvailableFromTimeInput.value = qrConfig.availableFromAt ? formatVietnamTimePart(qrConfig.availableFromAt) : (qrConfig.availableFromTime || '');
       qrAvailableDurationMinutesInput.value = qrConfig.availableDurationMinutes || 30;
       qrRotationTtlSecondsInput.value = qrConfig.rotationTtlSeconds || 30;
+      if (qrRequireWifiInput) qrRequireWifiInput.checked = Boolean(qrConfig.requireWifi);
+      if (qrWifiNameInput) qrWifiNameInput.value = qrConfig.wifiName || '';
+      if (qrAllowedIpsInput) {
+        qrAllowedIpsInput.value = Array.isArray(qrConfig.allowedIps) ? qrConfig.allowedIps.join(', ') : '';
+      }
     };
 
     // Function to open the modal for adding
@@ -685,9 +745,16 @@
           return;
         }
       }
-      
+      if (qrRequireWifiInput?.checked && !qrWifiNameInput?.value.trim()) {
+        switchConferenceTab('qr');
+        qrWifiNameInput?.focus();
+        notify('Vui lòng nhập tên WiFi hội trường khi bật bắt buộc WiFi.', 'error');
+        return;
+      }
+
       // Add selected fields to FormData (as multiple entries)
       const formData = new FormData(conferenceForm);
+      formData.set('qrConfig[requireWifi]', qrRequireWifiInput?.checked ? 'true' : 'false');
       
       // Clear existing registrationFields and targetAudience from formData if any
       formData.delete('registrationFields'); 

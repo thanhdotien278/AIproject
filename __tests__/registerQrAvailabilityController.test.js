@@ -50,6 +50,7 @@ describe('register QR availability gating', () => {
       status: jest.fn().mockReturnThis(),
       render: jest.fn(),
       json: jest.fn(),
+      send: jest.fn(),
     };
   }
 
@@ -162,5 +163,94 @@ describe('register QR availability gating', () => {
       redirectUrl: '/thankyou',
     }));
     expect(res.json.mock.calls[0][0].redirectUrl).not.toBe('/');
+  });
+
+  test('GET /register blocks external 5G IP when requireWifi is true and allows when false', async () => {
+    jest.useFakeTimers().setSystemTime(vietnamTime(2026, 7, 1, 9, 10));
+    const { controller, Conference } = loadController();
+    const blockedConf = buildConference({
+      qrConfig: {
+        availableFromAt: vietnamTime(2026, 7, 1, 9, 0),
+        availableDurationMinutes: 30,
+        rotationTtlSeconds: 30,
+        requireWifi: true,
+        wifiName: 'HVQY-HoiTruong',
+      },
+    });
+    Conference.findOne.mockReturnValue({
+      populate: jest.fn().mockResolvedValue(blockedConf),
+    });
+
+    const blockedRes = mockResponse();
+    await controller.showRegisterForm({
+      params: {},
+      query: { code: 'conf' },
+      body: {},
+      headers: { 'x-forwarded-for': '203.0.113.99' },
+    }, blockedRes);
+
+    expect(blockedRes.status).toHaveBeenCalledWith(403);
+    expect(blockedRes.send).toHaveBeenCalledWith(expect.stringContaining('HVQY-HoiTruong'));
+    expect(blockedRes.render).not.toHaveBeenCalledWith('register', expect.anything());
+
+    const openConf = buildConference({
+      qrConfig: {
+        availableFromAt: vietnamTime(2026, 7, 1, 9, 0),
+        availableDurationMinutes: 30,
+        rotationTtlSeconds: 30,
+        requireWifi: false,
+        wifiName: 'HVQY-HoiTruong',
+      },
+    });
+    Conference.findOne.mockReturnValue({
+      populate: jest.fn().mockResolvedValue(openConf),
+    });
+    const openRes = mockResponse();
+    await controller.showRegisterForm({
+      params: {},
+      query: { code: 'conf' },
+      body: {},
+      headers: { 'x-forwarded-for': '203.0.113.99' },
+    }, openRes);
+
+    expect(openRes.render).toHaveBeenCalledWith('register', expect.objectContaining({
+      conference: openConf,
+    }));
+  });
+
+  test('POST /register blocks external 5G IP with wifi_required when requireWifi is true', async () => {
+    jest.useFakeTimers().setSystemTime(vietnamTime(2026, 7, 1, 9, 10));
+    const { controller, Conference, Participant } = loadController();
+    Conference.findOne.mockResolvedValue(buildConference({
+      qrConfig: {
+        availableFromAt: vietnamTime(2026, 7, 1, 9, 0),
+        availableDurationMinutes: 30,
+        rotationTtlSeconds: 30,
+        requireWifi: true,
+        wifiName: 'HVQY-HoiTruong',
+      },
+    }));
+    const res = mockResponse();
+
+    await controller.registerParticipant({
+      params: {},
+      query: {},
+      headers: { 'x-forwarded-for': '203.0.113.99' },
+      body: {
+        conferenceCode: 'conf',
+        name: 'Nguyen Van A',
+        email: 'a@example.com',
+        phone: '0900000000',
+      },
+    }, res);
+
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({
+      success: false,
+      state: 'wifi_required',
+      wifiName: 'HVQY-HoiTruong',
+      conferenceCode: 'CONF',
+    }));
+    expect(Participant).not.toHaveBeenCalled();
   });
 });

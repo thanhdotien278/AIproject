@@ -56,6 +56,7 @@ router.delete('/api/users/:id', adminController.isAuthenticated, adminController
 
 // API route to get single conference details (for editing)
 router.get('/api/conferences/:id', adminController.isAuthenticated, adminController.getConferenceDetails);
+router.get('/api/client-ip', adminController.isAuthenticated, adminController.getClientIp);
 
 // API route to get dashboard data
 router.get('/api/dashboard-data', adminController.isAuthenticated, adminController.getDashboardData);

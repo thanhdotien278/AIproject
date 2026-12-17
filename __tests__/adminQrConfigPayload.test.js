@@ -127,4 +127,32 @@ describe('admin conference QR config payload', () => {
 
     expect(resolved).toBe(incomingQrConfig);
   });
+
+  test('normalizes requireWifi, wifiName, and allowedIps including clearing values', () => {
+    const enabled = _normalizeQrConfig({
+      qrConfig: {
+        requireWifi: 'true',
+        wifiName: '  HVQY-HoiTruong  ',
+        allowedIps: '192.168.1.0/24, 203.0.113.5',
+      },
+    });
+    expect(enabled).toEqual({
+      requireWifi: true,
+      wifiName: 'HVQY-HoiTruong',
+      allowedIps: ['192.168.1.0/24', '203.0.113.5'],
+    });
+
+    const disabled = _normalizeQrConfig({
+      qrConfig: {
+        requireWifi: 'false',
+        wifiName: '',
+        allowedIps: '',
+      },
+    });
+    expect(disabled).toEqual({
+      requireWifi: false,
+      wifiName: '',
+      allowedIps: [],
+    });
+  });
 });

@@ -225,4 +225,41 @@ describe('IP Filtering Middleware Tests', () => {
       expect(mockNext).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('Conference WiFi Access Policy', () => {
+    test('allows external 5G IP when requireWifi is false', () => {
+      const req = createMockRequest('203.0.113.50');
+      const result = ipFilter.checkConferenceWifiAccess(req, {
+        qrConfig: { requireWifi: false, wifiName: 'HVQY-Hall' },
+      });
+
+      expect(result).toEqual({ allowed: true });
+    });
+
+    test('blocks external 5G IP when requireWifi is true and renders escaped wifiName', () => {
+      const req = createMockRequest('203.0.113.50');
+      const result = ipFilter.checkConferenceWifiAccess(req, {
+        qrConfig: { requireWifi: true, wifiName: 'Hall <WiFi>' },
+      });
+
+      expect(result.allowed).toBe(false);
+      expect(result.wifiName).toBe('Hall <WiFi>');
+      expect(result.message).toContain('Hall <WiFi>');
+      expect(result.html).toContain('Hall &lt;WiFi&gt;');
+    });
+
+    test('uses custom allowedIps when provided and falls back to DEFAULT_ALLOWED when empty', () => {
+      const customConf = {
+        qrConfig: { requireWifi: true, wifiName: 'Hall-5G-Blocked', allowedIps: ['198.51.100.10'] },
+      };
+      expect(ipFilter.checkConferenceWifiAccess(createMockRequest('198.51.100.10'), customConf).allowed).toBe(true);
+      expect(ipFilter.checkConferenceWifiAccess(createMockRequest('192.168.1.20'), customConf).allowed).toBe(false);
+
+      const defaultConf = {
+        qrConfig: { requireWifi: true, wifiName: 'Hall-LAN', allowedIps: [] },
+      };
+      expect(ipFilter.checkConferenceWifiAccess(createMockRequest('192.168.1.20'), defaultConf).allowed).toBe(true);
+      expect(ipFilter.checkConferenceWifiAccess(createMockRequest('203.0.113.50'), defaultConf).allowed).toBe(false);
+    });
+  });
 });

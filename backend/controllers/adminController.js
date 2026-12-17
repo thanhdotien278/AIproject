@@ -7,6 +7,7 @@ const fs = require('fs');
 const Location = require('../models/Location');
 const mongoose = require('mongoose');
 const { deriveScheduleQrWindow, parseVietnamDateTimeInput } = require('../services/qrConfigTime');
+const { extractClientIp } = require('../middleware/ipFilter');
 const {
   isRegistrationEmailConfigured,
   sendRegistrationConfirmationEmail
@@ -25,10 +26,33 @@ function parseExpectedParticipants(value) {
   return { value: parsed };
 }
 
+function parseBooleanFlag(value) {
+  if (value === undefined) return undefined;
+  if (typeof value === 'boolean') return value;
+  const normalized = String(value).trim().toLowerCase();
+  if (['true', '1', 'on', 'yes'].includes(normalized)) return true;
+  if (['false', '0', 'off', 'no', ''].includes(normalized)) return false;
+  return undefined;
+}
+
+function parseAllowedIps(value) {
+  if (value === undefined) return undefined;
+  if (Array.isArray(value)) {
+    return value.map(item => String(item || '').trim()).filter(Boolean);
+  }
+  return String(value || '')
+    .split(/[\s,;]+/)
+    .map(item => item.trim())
+    .filter(Boolean);
+}
+
 function normalizeQrConfig(body) {
   const source = body.qrConfig || {};
   const availableFromDate = source.availableFromDate ?? body['qrConfig[availableFromDate]'];
   const availableFromTime = source.availableFromTime ?? body['qrConfig[availableFromTime]'];
+  const rawRequireWifi = source.requireWifi ?? body['qrConfig[requireWifi]'];
+  const rawWifiName = source.wifiName ?? body['qrConfig[wifiName]'];
+  const rawAllowedIps = source.allowedIps ?? body['qrConfig[allowedIps]'];
   const qrConfig = {
     availableFromAt: source.availableFromAt ?? body['qrConfig[availableFromAt]'],
     availableDurationMinutes: source.availableDurationMinutes ?? body['qrConfig[availableDurationMinutes]'],
@@ -42,6 +66,17 @@ function normalizeQrConfig(body) {
   Object.keys(qrConfig).forEach(key => {
     if (qrConfig[key] === undefined || qrConfig[key] === '') delete qrConfig[key];
   });
+
+  const requireWifi = parseBooleanFlag(rawRequireWifi);
+  if (requireWifi !== undefined) {
+    qrConfig.requireWifi = requireWifi;
+  }
+  if (rawWifiName !== undefined) {
+    qrConfig.wifiName = String(rawWifiName).trim();
+  }
+  if (rawAllowedIps !== undefined) {
+    qrConfig.allowedIps = parseAllowedIps(rawAllowedIps);
+  }
 
   return Object.keys(qrConfig).length ? qrConfig : undefined;
 }
@@ -99,6 +134,13 @@ exports.isAuthenticated = (req, res, next) => {
     return next();
   }
   res.redirect('/admin/login');
+};
+
+exports.getClientIp = (req, res) => {
+  return res.json({
+    success: true,
+    ip: extractClientIp(req) || '',
+  });
 };
 
 // Show login page

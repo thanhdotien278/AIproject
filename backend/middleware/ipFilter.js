@@ -77,7 +77,17 @@ function isIpAllowed(clientIp, allowedList) {
   });
 }
 
-function renderDeniedHtml() {
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderDeniedHtml(wifiName = 'HVQY-hoinghi') {
+  const displayWifiName = String(wifiName || '').trim() || 'HVQY-hoinghi';
   return `
     <!DOCTYPE html>
     <html lang="vi">
@@ -118,7 +128,7 @@ function renderDeniedHtml() {
     <body>
       <div class="message-container">
         <h1>Truy cập bị từ chối</h1>
-        <p>Chỉ truy cập được khi có mặt tại hội trường.<br>Xin hãy kết nối wifi <strong>HVQY-hoinghi</strong>!</p>
+        <p>Chỉ truy cập được khi có mặt tại hội trường.<br>Xin hãy kết nối wifi <strong>${escapeHtml(displayWifiName)}</strong>!</p>
       </div>
     </body>
     </html>
@@ -151,10 +161,38 @@ function createIpFilter(options = {}) {
   };
 }
 
+function checkConferenceWifiAccess(req, conference) {
+  const qrConfig = conference?.qrConfig || {};
+  if (!qrConfig.requireWifi) {
+    return { allowed: true };
+  }
+
+  const customAllowed = Array.isArray(qrConfig.allowedIps)
+    ? qrConfig.allowedIps.map(item => String(item || '').trim()).filter(Boolean)
+    : [];
+  const allowedList = customAllowed.length > 0 ? customAllowed : DEFAULT_ALLOWED;
+  const clientIp = extractClientIp(req);
+
+  if (isIpAllowed(clientIp, allowedList)) {
+    return { allowed: true, clientIp };
+  }
+
+  const wifiName = String(qrConfig.wifiName || '').trim() || 'WiFi hội trường';
+  return {
+    allowed: false,
+    clientIp,
+    wifiName,
+    message: `Chỉ check-in được khi kết nối WiFi "${wifiName}". Không dùng 4G/5G.`,
+    html: renderDeniedHtml(wifiName),
+  };
+}
+
 const ipFilter = createIpFilter();
 ipFilter.createIpFilter = createIpFilter;
 ipFilter.extractClientIp = extractClientIp;
 ipFilter.isIpAllowed = isIpAllowed;
+ipFilter.checkConferenceWifiAccess = checkConferenceWifiAccess;
+ipFilter.renderDeniedHtml = renderDeniedHtml;
 ipFilter._testOnly = { normalizeIp, cidrContains, ipv4ToInt, isIpv4, DEFAULT_ALLOWED };
 
 module.exports = ipFilter;
