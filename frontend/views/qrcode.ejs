@@ -102,6 +102,20 @@
               countdownTimer = 0;
             }
 
+            function formatVnDateTime(iso) {
+              const d = new Date(iso);
+              if (!Number.isFinite(d.getTime())) return '';
+              return new Intl.DateTimeFormat('vi-VN', {
+                timeZone: 'Asia/Ho_Chi_Minh',
+                hour: '2-digit',
+                minute: '2-digit',
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour12: false
+              }).format(d);
+            }
+
             function showError(message) {
               if (qrCodeElement) {
                 qrCodeElement.style.display = 'none';
@@ -133,7 +147,15 @@
                 const res = await fetch(qrCodeUrl, { cache: 'no-store' });
                 const data = await res.json().catch(() => null);
                 if (!res.ok || !data?.success || !data?.qrCodeDataUrl) {
-                  showError(data?.message || 'Không thể tải mã QR');
+                  let reason = data?.message || 'Không thể tải mã QR';
+                  if ((data?.state === 'window_closed' || data?.state === 'not_available_yet') && data?.availableFromAt && data?.availableUntilAt) {
+                    const fromText = formatVnDateTime(data.availableFromAt);
+                    const untilText = formatVnDateTime(data.availableUntilAt);
+                    if (fromText && untilText) {
+                      reason += ` (Khung QR: ${fromText} – ${untilText})`;
+                    }
+                  }
+                  showError(reason);
                   if (data?.state === 'not_available_yet' && Number(data.openAt) > 0 && Number(data.serverNow) > 0) {
                     const delay = Math.max(1000, Math.min(Number(data.openAt) - Number(data.serverNow) + 200, 30000));
                     refreshTimer = window.setTimeout(refreshQr, delay);

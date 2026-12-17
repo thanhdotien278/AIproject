@@ -280,7 +280,12 @@
       <!-- Tab 3: QR Check-in Configuration -->
       <div id="conf-tab-panel-qr" data-tab-panel="qr" role="tabpanel" aria-labelledby="conf-tab-btn-qr" class="hidden">
         <div class="border border-gray-200 rounded-md p-4 bg-gray-50">
-          <h4 class="text-sm font-semibold text-gray-800 mb-3">Cấu hình QR Check-in</h4>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h4 class="text-sm font-semibold text-gray-800">Cấu hình QR Check-in</h4>
+            <button type="button" id="sync-qr-from-schedule-btn" class="admin-btn-secondary h-8 px-3 text-xs">
+              Đồng bộ theo ngày giờ hội nghị
+            </button>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label for="qr-available-from-date" class="block text-sm font-medium text-gray-700 mb-1">Ngày QR khả dụng từ</label>
@@ -464,6 +469,71 @@
     const qrAvailableFromTimeInput = document.getElementById('qr-available-from-time');
     const qrAvailableDurationMinutesInput = document.getElementById('qr-available-duration-minutes');
     const qrRotationTtlSecondsInput = document.getElementById('qr-rotation-ttl-seconds');
+    const conferenceTimeInput = document.getElementById('conference-time');
+    const syncQrFromScheduleBtn = document.getElementById('sync-qr-from-schedule-btn');
+    let qrConfigTouched = false;
+
+    const syncQrFieldsFromSchedule = () => {
+      const startVal = startDateInput ? startDateInput.value : '';
+      const endVal = endDateInput && endDateInput.value ? endDateInput.value : startVal;
+      const timeVal = conferenceTimeInput ? conferenceTimeInput.value : '';
+      const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startVal);
+      if (!dateMatch) return;
+
+      const timeMatches = Array.from(String(timeVal || '').matchAll(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g));
+      if (!timeMatches.length) return;
+
+      const startMinutes = Number(timeMatches[0][1]) * 60 + Number(timeMatches[0][2]);
+      const fromUtcMs = Date.UTC(Number(dateMatch[1]), Number(dateMatch[2]) - 1, Number(dateMatch[3]), 0, startMinutes - 15);
+      const fromDate = new Date(fromUtcMs);
+      const pad2 = (n) => String(n).padStart(2, '0');
+
+      qrAvailableFromDateInput.value = `${fromDate.getUTCFullYear()}-${pad2(fromDate.getUTCMonth() + 1)}-${pad2(fromDate.getUTCDate())}`;
+      qrAvailableFromTimeInput.value = `${pad2(fromDate.getUTCHours())}:${pad2(fromDate.getUTCMinutes())}`;
+
+      if (timeMatches.length >= 2) {
+        const endDateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(endVal) || dateMatch;
+        const endMinutes = Number(timeMatches[1][1]) * 60 + Number(timeMatches[1][2]);
+        const untilUtcMs = Date.UTC(Number(endDateMatch[1]), Number(endDateMatch[2]) - 1, Number(endDateMatch[3]), 0, endMinutes);
+        const diffMinutes = Math.round((untilUtcMs - fromUtcMs) / 60000);
+        if (diffMinutes > 0) {
+          qrAvailableDurationMinutesInput.value = diffMinutes;
+        }
+      }
+    };
+
+    [qrAvailableFromDateInput, qrAvailableFromTimeInput, qrAvailableDurationMinutesInput].forEach((input) => {
+      if (input) {
+        input.addEventListener('input', () => { qrConfigTouched = true; });
+        input.addEventListener('change', () => { qrConfigTouched = true; });
+      }
+    });
+
+    if (startDateInput) {
+      startDateInput.addEventListener('change', () => {
+        if (!qrConfigTouched) syncQrFieldsFromSchedule();
+      });
+    }
+    if (endDateInput) {
+      endDateInput.addEventListener('change', () => {
+        if (!qrConfigTouched) syncQrFieldsFromSchedule();
+      });
+    }
+    if (conferenceTimeInput) {
+      conferenceTimeInput.addEventListener('input', () => {
+        if (!qrConfigTouched) syncQrFieldsFromSchedule();
+      });
+      conferenceTimeInput.addEventListener('change', () => {
+        if (!qrConfigTouched) syncQrFieldsFromSchedule();
+      });
+    }
+    if (syncQrFromScheduleBtn) {
+      syncQrFromScheduleBtn.addEventListener('click', () => {
+        syncQrFieldsFromSchedule();
+        qrConfigTouched = false;
+        notify('Đã đồng bộ cấu hình QR theo ngày giờ hội nghị.', 'success');
+      });
+    }
 
     const getVietnamDateTimeParts = (dateValue) => {
       if (!dateValue) return '';
@@ -512,6 +582,7 @@
       document.getElementById('max-attendees').value = 100;
       document.getElementById('expected-participants').value = 0;
       setQrConfigFields();
+      qrConfigTouched = false;
       // Clear location selection (set to default disabled option)
       document.getElementById('conference-location-select').selectedIndex = 0;
       // Reset registration field checkboxes (except required ones)
@@ -715,6 +786,7 @@
             document.getElementById('expected-participants').value = conf.expectedParticipants || 0;
             document.getElementById('description').value = conf.description || '';
             setQrConfigFields(conf.qrConfig, conf);
+            qrConfigTouched = false;
 
             // Reset and check registration field checkboxes
             const checkboxes = regFieldsContainer.querySelectorAll('input[name="registrationFields"]:not(:disabled)');

@@ -1,4 +1,6 @@
 const {
+  defaultAvailableFromAt,
+  deriveScheduleQrWindow,
   getQrAvailabilityState,
   getQrAvailabilityWindow,
   parseVietnamDateTimeInput,
@@ -91,5 +93,17 @@ describe('QR availability state helper', () => {
   test('parses admin Vietnam local date and time into a Date', () => {
     expect(parseVietnamDateTimeInput('2026-07-01', '07:45').toISOString())
       .toBe(vietnamTime(2026, 7, 1, 7, 45).toISOString());
+  });
+
+  test('supports single-digit hour and multi-day conference window in deriveScheduleQrWindow', () => {
+    const startDate = new Date('2026-12-16T00:00:00.000Z');
+    const endDate = new Date('2026-12-17T00:00:00.000Z');
+
+    expect(defaultAvailableFromAt(startDate, '7:30-22:00').toISOString())
+      .toBe(vietnamTime(2026, 12, 16, 7, 15).toISOString());
+
+    const derived = deriveScheduleQrWindow(startDate, endDate, '7:30-22:00');
+    expect(derived.availableFromAt.toISOString()).toBe(vietnamTime(2026, 12, 16, 7, 15).toISOString());
+    expect(derived.availableDurationMinutes).toBe(2325);
   });
 });

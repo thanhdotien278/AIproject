@@ -1,4 +1,5 @@
-const FIRST_HH_MM_PATTERN = /\b([01]\d|2[0-3]):([0-5]\d)\b/;
+const FIRST_HH_MM_PATTERN = /\b([01]?\d|2[0-3]):([0-5]\d)\b/;
+const ALL_HH_MM_PATTERN = /\b([01]?\d|2[0-3]):([0-5]\d)\b/g;
 const HH_MM_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
 const DATE_INPUT_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
@@ -30,6 +31,33 @@ function defaultAvailableFromAt(startDate, conferenceTime) {
   const startMinutes = parseTimeMinutes(conferenceTime, FIRST_HH_MM_PATTERN);
   if (!parts || startMinutes === null) return null;
   return vietnamDateTimeToDate(parts, startMinutes - 15);
+}
+
+function deriveScheduleQrWindow(startDate, endDate, conferenceTime) {
+  const startParts = getConferenceDateParts(startDate);
+  if (!startParts) return null;
+
+  const matches = Array.from(String(conferenceTime || '').matchAll(ALL_HH_MM_PATTERN));
+  if (!matches.length) return null;
+
+  const startMinutes = Number(matches[0][1]) * 60 + Number(matches[0][2]);
+  const availableFromAt = vietnamDateTimeToDate(startParts, startMinutes - 15);
+  let availableDurationMinutes = DEFAULT_QR_DURATION_MINUTES;
+
+  if (matches.length >= 2) {
+    const endMinutes = Number(matches[1][1]) * 60 + Number(matches[1][2]);
+    const endParts = getConferenceDateParts(endDate) || startParts;
+    const availableUntilAt = vietnamDateTimeToDate(endParts, endMinutes);
+    const diffMinutes = Math.round((availableUntilAt.getTime() - availableFromAt.getTime()) / 60000);
+    if (diffMinutes > 0) {
+      availableDurationMinutes = diffMinutes;
+    }
+  }
+
+  return {
+    availableFromAt,
+    availableDurationMinutes,
+  };
 }
 
 function dateFromLegacyAvailableFromTime(startDate, availableFromTime) {
@@ -136,6 +164,7 @@ module.exports = {
   DEFAULT_QR_ROTATION_TTL_SECONDS,
   defaultAvailableFromAt,
   deriveAvailableFromAt,
+  deriveScheduleQrWindow,
   getQrAvailabilityState,
   getQrAvailabilityWindow,
   parseVietnamDateTimeInput,

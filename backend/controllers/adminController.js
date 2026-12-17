@@ -6,7 +6,7 @@ const path = require('path');
 const fs = require('fs');
 const Location = require('../models/Location');
 const mongoose = require('mongoose');
-const { parseVietnamDateTimeInput } = require('../services/qrConfigTime');
+const { deriveScheduleQrWindow, parseVietnamDateTimeInput } = require('../services/qrConfigTime');
 const {
   isRegistrationEmailConfigured,
   sendRegistrationConfirmationEmail
@@ -46,7 +46,51 @@ function normalizeQrConfig(body) {
   return Object.keys(qrConfig).length ? qrConfig : undefined;
 }
 
+function resolveUpdatedQrConfig(existingConference, nextSchedule, incomingQrConfig) {
+  const prevStartMs = existingConference.startDate ? new Date(existingConference.startDate).getTime() : NaN;
+  const prevEndMs = existingConference.endDate ? new Date(existingConference.endDate).getTime() : NaN;
+  const prevTime = String(existingConference.time || '').trim();
+
+  const nextStartMs = nextSchedule.startDate ? new Date(nextSchedule.startDate).getTime() : NaN;
+  const nextEndMs = nextSchedule.endDate ? new Date(nextSchedule.endDate).getTime() : NaN;
+  const nextTime = String(nextSchedule.time || '').trim();
+
+  const scheduleChanged = prevStartMs !== nextStartMs || prevEndMs !== nextEndMs || prevTime !== nextTime;
+  const prevQrFromMs = existingConference.qrConfig?.availableFromAt
+    ? new Date(existingConference.qrConfig.availableFromAt).getTime()
+    : NaN;
+  const prevQrDuration = Number(existingConference.qrConfig?.availableDurationMinutes);
+
+  const incomingQrFromMs = incomingQrConfig?.availableFromAt
+    ? new Date(incomingQrConfig.availableFromAt).getTime()
+    : NaN;
+  const incomingQrDuration = incomingQrConfig?.availableDurationMinutes !== undefined
+    ? Number(incomingQrConfig.availableDurationMinutes)
+    : NaN;
+
+  const qrFromUnchanged = Number.isFinite(prevQrFromMs) && incomingQrFromMs === prevQrFromMs;
+  const qrDurationUnchanged = !Number.isFinite(incomingQrDuration) || incomingQrDuration === prevQrDuration;
+
+  if (scheduleChanged && (incomingQrConfig === undefined || qrFromUnchanged)) {
+    const derived = deriveScheduleQrWindow(nextSchedule.startDate, nextSchedule.endDate, nextSchedule.time);
+    if (derived) {
+      const existingQrObj = existingConference.qrConfig?.toObject
+        ? existingConference.qrConfig.toObject()
+        : (existingConference.qrConfig || {});
+      const merged = incomingQrConfig ? { ...existingQrObj, ...incomingQrConfig } : { ...existingQrObj };
+      merged.availableFromAt = derived.availableFromAt;
+      if (qrDurationUnchanged) {
+        merged.availableDurationMinutes = derived.availableDurationMinutes;
+      }
+      return merged;
+    }
+  }
+
+  return incomingQrConfig;
+}
+
 exports._normalizeQrConfig = normalizeQrConfig;
+exports._resolveUpdatedQrConfig = resolveUpdatedQrConfig;
 
 // Auth middleware
 exports.isAuthenticated = (req, res, next) => {
@@ -955,6 +999,17 @@ exports.updateConference = async (req, res) => {
       targetAudience = [];
     }
 
+    const incomingQrConfig = normalizeQrConfig(req.body);
+    const resolvedQrConfig = resolveUpdatedQrConfig(
+      conference,
+      {
+        startDate: req.body.startDate || conference.startDate,
+        endDate: req.body.endDate || conference.endDate,
+        time: req.body.time || conference.time,
+      },
+      incomingQrConfig,
+    );
+
     // Update conference properties (cannot update code)
     conference.name = req.body.name || conference.name;
     conference.startDate = req.body.startDate || conference.startDate;
@@ -974,9 +1029,8 @@ exports.updateConference = async (req, res) => {
     conference.description = req.body.description || conference.description;
     conference.targetAudience = targetAudience; // Update target audience
     conference.registrationFields = registrationFields; // Update the fields
-    const qrConfig = normalizeQrConfig(req.body);
-    if (qrConfig !== undefined) {
-      conference.qrConfig = qrConfig;
+    if (resolvedQrConfig !== undefined) {
+      conference.qrConfig = resolvedQrConfig;
     }
 
     // Save the updated conference
