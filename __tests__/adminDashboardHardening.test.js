@@ -80,7 +80,8 @@ describe('Admin Dashboard Hardening (F1, F2, F3, F4, F6, F10, F11, F12, F31)', (
     expect(dashboardSrc).toContain('id="conf-code"');
     expect(dashboardSrc).toContain('id="copy-register-link-btn"');
     expect(dashboardSrc).toContain('id="open-qrcode-link"');
-    expect(dashboardSrc).toContain('href="/qrcode"');
+    expect(dashboardSrc).toContain("href=\"/qrcode<%= initialConf && initialConf.code ? '?code=' + encodeURIComponent(initialConf.code) : '' %>\"");
+    expect(dashboardSrc).toContain('openQrcodeLink.href');
     expect(dashboardSrc).not.toContain('Thông Tin Hội Nghị');
   });
 });

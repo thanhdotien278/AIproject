@@ -112,7 +112,7 @@
         Sao chép link ĐK
       </button>
       <a id="open-qrcode-link"
-         href="/qrcode"
+         href="/qrcode<%= initialConf && initialConf.code ? '?code=' + encodeURIComponent(initialConf.code) : '' %>"
          target="_blank"
          rel="noopener noreferrer"
          class="inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-cyan-200 bg-cyan-50 text-xs font-semibold text-cyan-800 hover:bg-cyan-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-1">
@@ -656,6 +656,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const confDatesEl = document.getElementById('conf-dates');
     const conferenceInfoDiv = document.getElementById('conference-info');
     const copyRegisterLinkBtn = document.getElementById('copy-register-link-btn');
+    const openQrcodeLink = document.getElementById('open-qrcode-link');
 
     const newConferenceBtn = document.getElementById('new-conference-btn');
     const exportExcelBtn = document.querySelector('a[href^="/admin/export"]');
@@ -902,10 +903,16 @@ document.addEventListener('DOMContentLoaded', function() {
             if (confTimeEl) confTimeEl.textContent = conference.time || '-';
             if (confDatesEl) confDatesEl.textContent = formatConferenceDates(conference.startDate, conference.endDate);
             if (copyRegisterLinkBtn) copyRegisterLinkBtn.dataset.code = conference.code || '';
+            if (openQrcodeLink) {
+                openQrcodeLink.href = conference.code
+                    ? `/qrcode?code=${encodeURIComponent(conference.code)}`
+                    : '/qrcode';
+            }
             if (conferenceInfoDiv) conferenceInfoDiv.classList.remove('hidden');
             updateConferenceStatusUI(Boolean(conference.isActive), true);
         } else {
             if (copyRegisterLinkBtn) copyRegisterLinkBtn.dataset.code = '';
+            if (openQrcodeLink) openQrcodeLink.href = '/qrcode';
             if (conferenceInfoDiv) conferenceInfoDiv.classList.add('hidden');
         }
     }

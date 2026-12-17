@@ -148,4 +148,27 @@ router.get('/qr/checkin', requireValidAttendanceQrToken, (req, res) => {
   return res.redirect(302, `/register${codeParam}`);
 });
 
+// GET /qrcode(?code=CONF)
+router.get('/qrcode', async (req, res) => {
+  const queryCode = String(req.query.code || '').trim();
+  let defaultConferenceCode = '';
+
+  if (!queryCode || queryCode.toUpperCase() === 'ALL') {
+    try {
+      const activeConference = await Conference.findOne(
+        { isActive: true },
+        'code',
+        { sort: { createdAt: -1 } },
+      );
+      if (activeConference?.code) {
+        defaultConferenceCode = activeConference.code;
+      }
+    } catch (error) {
+      console.error('Error loading active conference for /qrcode:', error);
+    }
+  }
+
+  return res.render('qrcode', { defaultConferenceCode });
+});
+
 module.exports = router;

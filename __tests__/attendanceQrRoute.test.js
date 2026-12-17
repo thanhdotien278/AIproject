@@ -10,11 +10,15 @@ jest.mock('sharp', () => jest.fn(() => {
   throw new Error('skip logo overlay');
 }));
 
+const fs = require('fs');
+const path = require('path');
 const Conference = require('../backend/models/Conference');
 const QRCode = require('qrcode');
 const router = require('../backend/routes/attendanceQr');
 
 const attendanceQrHandler = router.stack.find(layer => layer.route?.path === '/api/attendance-qr')
+  .route.stack[0].handle;
+const qrPageHandler = router.stack.find(layer => layer.route?.path === '/qrcode')
   .route.stack[0].handle;
 
 function vietnamTimeMs(year, month, day, hour, minute, second = 0) {
@@ -198,5 +202,74 @@ describe('attendance QR API window behavior', () => {
         process.env.NODE_ENV = originalNodeEnv;
       }
     }
+  });
+});
+
+describe('/qrcode page fallback and view behavior', () => {
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  async function invokeQrPage(query = {}) {
+    const req = { query };
+    const res = {
+      render: jest.fn((view, locals) => {
+        res.rendered = { view, locals };
+        return res;
+      }),
+    };
+    await qrPageHandler(req, res);
+    return res;
+  }
+
+  test('falls back to the active conference code when query code is missing or ALL', async () => {
+    Conference.findOne.mockResolvedValue({ code: 'QR01' });
+
+    const missingCodeRes = await invokeQrPage({});
+    expect(Conference.findOne).toHaveBeenCalledWith(
+      { isActive: true },
+      'code',
+      { sort: { createdAt: -1 } },
+    );
+    expect(missingCodeRes.rendered).toEqual({
+      view: 'qrcode',
+      locals: { defaultConferenceCode: 'QR01' },
+    });
+
+    const allCodeRes = await invokeQrPage({ code: 'all' });
+    expect(allCodeRes.rendered).toEqual({
+      view: 'qrcode',
+      locals: { defaultConferenceCode: 'QR01' },
+    });
+  });
+
+  test('skips active conference lookup when query code is provided', async () => {
+    const res = await invokeQrPage({ code: 'CUSTOM' });
+
+    expect(Conference.findOne).not.toHaveBeenCalled();
+    expect(res.rendered).toEqual({
+      view: 'qrcode',
+      locals: { defaultConferenceCode: '' },
+    });
+  });
+
+  test('renders empty defaultConferenceCode when no conference is active', async () => {
+    Conference.findOne.mockResolvedValue(null);
+
+    const res = await invokeQrPage({});
+
+    expect(res.rendered).toEqual({
+      view: 'qrcode',
+      locals: { defaultConferenceCode: '' },
+    });
+  });
+
+  test('qrcode.ejs uses data-default-code, displays API message, and hides broken image', () => {
+    const src = fs.readFileSync(path.join(__dirname, '../frontend/views/qrcode.ejs'), 'utf8');
+
+    expect(src).toContain('data-default-code=');
+    expect(src).toContain('data?.message');
+    expect(src).toContain('qrCodeElement.style.display = \'none\'');
+    expect(src).not.toContain('<img id="qr-code" class="qr-code" src=""');
   });
 });

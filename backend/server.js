@@ -179,11 +179,6 @@ app.get('/api/qrcode', async (req, res) => {
   }
 });
 
-// Route for printable QR code page
-app.get('/qrcode', async (req, res) => {
-  res.render('qrcode');
-});
-
 // Home route
 app.get('/', async (req, res) => {
   try {
