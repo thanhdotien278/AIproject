@@ -22,10 +22,10 @@
               "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"phone\": \"1234567890\",\n  \"organization\": \"Example Corp\",\n  \"attendanceType\": \"Offline\",\n  \"questions\": \"Any special dietary requirements?\"\n}"
             },
             "url": {
-              "raw": "http://localhost:3000/register",
+              "raw": "http://localhost:3100/register",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "3000",
+              "port": "3100",
               "path": ["register"]
             },
             "description": "Register a new participant for the conference"
@@ -51,10 +51,10 @@
               "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
             },
             "url": {
-              "raw": "http://localhost:3000/admin/login",
+              "raw": "http://localhost:3100/admin/login",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "3000",
+              "port": "3100",
               "path": ["admin", "login"]
             },
             "description": "Login to the admin dashboard"
@@ -75,10 +75,10 @@
               "raw": "{}"
             },
             "url": {
-              "raw": "http://localhost:3000/admin/send-email/:participantId",
+              "raw": "http://localhost:3100/admin/send-email/:participantId",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "3000",
+              "port": "3100",
               "path": ["admin", "send-email", ":participantId"],
               "variable": [
                 {
@@ -106,10 +106,10 @@
               "raw": "{}"
             },
             "url": {
-              "raw": "http://localhost:3000/admin/send-bulk-emails",
+              "raw": "http://localhost:3100/admin/send-bulk-emails",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "3000",
+              "port": "3100",
               "path": ["admin", "send-bulk-emails"]
             },
             "description": "Send confirmation emails to all participants who haven't received one yet"
@@ -121,10 +121,10 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:3000/admin/export",
+              "raw": "http://localhost:3100/admin/export",
               "protocol": "http",
               "host": ["localhost"],
-              "port": "3000",
+              "port": "3100",
               "path": ["admin", "export"]
             },
             "description": "Export all participant data to an Excel file"

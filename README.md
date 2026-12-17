@@ -33,7 +33,7 @@ A mobile-friendly conference registration website built with Node.js, Express, M
 3. Create a `.env` file in the root directory with the following variables:
    ```
    # Server Configuration
-   PORT=3000
+   PORT=3100
    NODE_ENV=development
 
    # MongoDB Connection
@@ -87,9 +87,9 @@ npm start
 
 ## Usage
 
-- Access the website: `http://localhost:3000`
-- Registration page: `http://localhost:3000/register`
-- Admin login: `http://localhost:3000/admin/login`
+- Access the website: `http://localhost:3100`
+- Registration page: `http://localhost:3100/register`
+- Admin login: `http://localhost:3100/admin/login`
   - Default credentials: admin / admin123 (unless changed in .env)
 
 ## Admin Features

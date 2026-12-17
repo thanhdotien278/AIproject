@@ -36,7 +36,7 @@ const io = new Server(server, {
 
 global.io = io;
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3100;
 
 // Middleware
 app.use(cors());
@@ -121,7 +121,7 @@ app.get('/api/qrcode', async (req, res) => {
 
     // Build the registration URL using dynamic IP detection
     const ip = getLocalIpAddress();
-    let registrationUrl = `http://${ip}:3000/register`;
+    let registrationUrl = `http://${ip}:${PORT}/register`;
 
     // Add the conference code if provided
     if (code) {

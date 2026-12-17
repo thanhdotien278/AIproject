@@ -104,7 +104,7 @@ router.get('/api/attendance-qr', async (req, res) => {
     // Use BASE_URL from env if available, otherwise construct from request
     let baseUrl = process.env.BASE_URL;
     if (!baseUrl) {
-      const port = process.env.PORT || 3000;
+      const port = process.env.PORT || 3100;
       // In production/cloud, req.get('host') is usually the domain name
       // In local dev, we might still want to try to find the local IP if accessing from mobile on same wifi
       if (process.env.NODE_ENV === 'production') {

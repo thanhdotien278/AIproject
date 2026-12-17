@@ -84,7 +84,7 @@ Known mismatch: the dashboard UI includes attendance buttons, but there is no ma
 
 The public React dashboard is served at `/dashboard/`.
 
-1. `App.jsx` sets `apiBaseUrl` to `http://localhost:3000` in Vite dev and empty string in production.
+1. `App.jsx` sets `apiBaseUrl` to `http://localhost:3100` in Vite dev and empty string in production.
 2. `RealTimeConferenceAnalyticsDashboard` fetches `/api/conferences`.
 3. It fetches `/api/stats?conferenceCode=...`.
 4. It opens a Socket.IO connection and listens for `statsUpdated`.

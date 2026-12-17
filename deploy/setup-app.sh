@@ -69,7 +69,7 @@ if [ ! -f ".env" ]; then
     else
         print_error ".env file not found and no template available!"
         print_status "Please create a .env file with the following variables:"
-        echo "PORT=3000"
+        echo "PORT=3100"
         echo "NODE_ENV=production"
         echo "MONGODB_URI=mongodb://localhost:27017/conference-registration"
         echo "SESSION_SECRET=your-super-secret-session-key"
@@ -105,7 +105,7 @@ APP_PID=$!
 sleep 5
 
 # Test if app is responding
-if curl -f http://localhost:3000 > /dev/null 2>&1; then
+if curl -f http://localhost:3100 > /dev/null 2>&1; then
     print_status "✅ Application is responding correctly!"
     kill $APP_PID 2>/dev/null || true
 else

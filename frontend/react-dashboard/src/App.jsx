@@ -1,7 +1,7 @@
 import React from 'react';
 import RealTimeConferenceAnalyticsDashboard from '../../components/RealTimeConferenceAnalyticsDashboard.jsx';
 
-const apiBaseUrl = import.meta.env.DEV ? 'http://localhost:3000' : '';
+const apiBaseUrl = import.meta.env.DEV ? 'http://localhost:3100' : '';
 
 export default function App() {
   return (

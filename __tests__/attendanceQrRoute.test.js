@@ -40,7 +40,7 @@ async function invokeAttendanceQr(query = { code: 'QR01' }) {
   const req = {
     query,
     protocol: 'http',
-    get: jest.fn(() => 'localhost:3000'),
+    get: jest.fn(() => 'localhost:3100'),
   };
   const res = {
     statusCode: 200,
@@ -172,5 +172,31 @@ describe('attendance QR API window behavior', () => {
     });
     expect(res.body).not.toHaveProperty('qrCodeDataUrl');
     expect(QRCode.toBuffer).not.toHaveBeenCalled();
+  });
+
+  test('defaults check-in URL port to 3100 when BASE_URL and PORT are unset', async () => {
+    const originalPort = process.env.PORT;
+    const originalNodeEnv = process.env.NODE_ENV;
+    delete process.env.BASE_URL;
+    delete process.env.PORT;
+    process.env.NODE_ENV = 'development';
+
+    try {
+      const res = await invokeAttendanceQr();
+
+      expect(res.statusCode).toBe(200);
+      expect(res.body.checkinUrl).toMatch(/^http:\/\/[^/]+:3100\/qr\/checkin\?token=/);
+    } finally {
+      if (originalPort === undefined) {
+        delete process.env.PORT;
+      } else {
+        process.env.PORT = originalPort;
+      }
+      if (originalNodeEnv === undefined) {
+        delete process.env.NODE_ENV;
+      } else {
+        process.env.NODE_ENV = originalNodeEnv;
+      }
+    }
   });
 });

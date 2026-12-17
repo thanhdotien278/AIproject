@@ -8,11 +8,11 @@ module.exports = {
     node_args: '--max-old-space-size=1024',
     env: {
       NODE_ENV: 'development',
-      PORT: 3000
+      PORT: 3100
     },
     env_production: {
       NODE_ENV: 'production',
-      PORT: 3000
+      PORT: 3100
     },
     error_file: '/var/log/pm2/conference-registration-error.log',
     out_file: '/var/log/pm2/conference-registration-out.log',

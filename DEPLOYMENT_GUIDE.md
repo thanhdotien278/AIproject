@@ -151,7 +151,7 @@ npm start
 
 Open another terminal and test:
 ```bash
-curl http://localhost:3000
+curl http://localhost:3100
 ```
 
 If it works, stop the application (Ctrl+C) and proceed to PM2 setup.
