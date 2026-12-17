@@ -1,13 +1,16 @@
 const Participant = require('../models/Participant');
 const User = require('../models/User');
 const Conference = require('../models/Conference');
-const nodemailer = require('nodemailer');
 const XLSX = require('xlsx');
 const path = require('path');
 const fs = require('fs');
 const Location = require('../models/Location');
 const mongoose = require('mongoose');
 const { parseVietnamDateTimeInput } = require('../services/qrConfigTime');
+const {
+  isRegistrationEmailConfigured,
+  sendRegistrationConfirmationEmail
+} = require('../services/registrationEmail');
 
 function parseExpectedParticipants(value) {
   if (value === undefined || value === null || String(value).trim() === '') {
@@ -45,18 +48,10 @@ function normalizeQrConfig(body) {
 
 exports._normalizeQrConfig = normalizeQrConfig;
 
-// Configure nodemailer
-const transporter = nodemailer.createTransport({
-  service: process.env.EMAIL_SERVICE || 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
-  }
-});
-
 // Auth middleware
 exports.isAuthenticated = (req, res, next) => {
   if (req.session.isAuthenticated) {
+    res.locals.username = req.session.username || '';
     return next();
   }
   res.redirect('/admin/login');
@@ -106,9 +101,12 @@ exports.logout = (req, res) => {
 // Show dashboard
 exports.showDashboard = async (req, res) => {
   try {
-    // Fetch participants and conferences from database
-    const participants = await Participant.find().sort({ registrationDate: -1 });
+    // Fetch conferences and default to the active conference (or first available)
     const conferences = await Conference.find().populate('location').sort({ createdAt: -1 });
+    const selectedConference = conferences.find(c => c.isActive) || conferences[0] || null;
+    const selectedConferenceCode = selectedConference ? selectedConference.code : null;
+    const participantQuery = selectedConferenceCode ? { conferenceCode: selectedConferenceCode } : {};
+    const participants = await Participant.find(participantQuery).sort({ registrationDate: -1 });
 
     // Calculate participant statistics
     const totalParticipants = participants.length;
@@ -140,6 +138,7 @@ exports.showDashboard = async (req, res) => {
     res.render('admin/dashboard', {
       participants,
       conferences,
+      selectedConferenceCode,
       username: req.session.username,
       layout: 'layouts/admin',
       currentPath: '/admin/dashboard',
@@ -237,99 +236,76 @@ exports.sendEmail = async (req, res) => {
 
     const participant = await Participant.findById(participantId);
     if (!participant) {
-      return res.status(404).json({ success: false, message: 'Participant not found' });
+      return res.status(404).json({ success: false, message: 'Không tìm thấy thông tin đại biểu.' });
+    }
+
+    const conference = await Conference.findOne({ code: participant.conferenceCode });
+    if (!conference) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy thông tin hội nghị của đại biểu này.' });
     }
 
     // Check if email configuration exists
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    if (!isRegistrationEmailConfigured()) {
       return res.status(400).json({
         success: false,
-        message: 'Email not configured. Please set EMAIL_USER and EMAIL_PASS in .env'
+        message: 'Hệ thống chưa cấu hình máy chủ gửi email. Vui lòng kiểm tra mục Cài Đặt hoặc liên hệ quản trị kỹ thuật.'
       });
     }
 
-    // Create email content
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: participant.email,
-      subject: 'Conference Registration Confirmation',
-      html: `
-        <h1>Registration Confirmation</h1>
-        <p>Dear ${participant.name},</p>
-        <p>Thank you for registering for our conference!</p>
-        <p><strong>Registration Details:</strong></p>
-        <ul>
-          <li>Name: ${participant.name}</li>
-          <li>Email: ${participant.email}</li>
-          <li>Phone: ${participant.phone || 'Not provided'}</li>
-          <li>Organization: ${participant.organization || 'Not provided'}</li>
-          <li>Attendance Type: ${participant.attendanceType}</li>
-        </ul>
-        <p>We look forward to seeing you at the event!</p>
-        <p>Best regards,<br>Conference Team</p>
-      `
-    };
-
     // Send email
-    await transporter.sendMail(mailOptions);
+    await sendRegistrationConfirmationEmail(participant, conference);
 
     // Update participant record
     participant.emailSent = true;
     await participant.save();
 
-    res.status(200).json({ success: true, message: 'Email sent successfully' });
+    res.status(200).json({ success: true, message: 'Đã gửi email xác nhận thành công.' });
   } catch (error) {
     console.error('Error sending email:', error);
-    res.status(500).json({ success: false, message: 'Error sending email' });
+    res.status(500).json({ success: false, message: 'Không thể gửi email xác nhận. Vui lòng thử lại hoặc kiểm tra cấu hình máy chủ thư.' });
   }
 };
 
 // Send emails to all participants
 exports.sendBulkEmails = async (req, res) => {
   try {
-    const participants = await Participant.find({ emailSent: false });
+    const query = { emailSent: false };
+    const conferenceCode = req.body?.conferenceCode;
+    if (conferenceCode && conferenceCode !== 'all') {
+      query.conferenceCode = conferenceCode;
+    }
+    const participants = await Participant.find(query);
 
     if (participants.length === 0) {
       return res.status(200).json({
         success: true,
-        message: 'No pending emails to send'
+        message: 'Không có đại biểu nào đang chờ gửi email.'
       });
     }
 
     // Check if email configuration exists
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    if (!isRegistrationEmailConfigured()) {
       return res.status(400).json({
         success: false,
-        message: 'Email not configured. Please set EMAIL_USER and EMAIL_PASS in .env'
+        message: 'Hệ thống chưa cấu hình máy chủ gửi email. Vui lòng kiểm tra mục Cài Đặt hoặc liên hệ quản trị kỹ thuật.'
       });
     }
 
     // Send emails to each participant
     let successCount = 0;
+    const conferencesByCode = {};
     for (const participant of participants) {
       try {
-        const mailOptions = {
-          from: process.env.EMAIL_USER,
-          to: participant.email,
-          subject: 'Conference Registration Confirmation',
-          html: `
-            <h1>Registration Confirmation</h1>
-            <p>Dear ${participant.name},</p>
-            <p>Thank you for registering for our conference!</p>
-            <p><strong>Registration Details:</strong></p>
-            <ul>
-              <li>Name: ${participant.name}</li>
-              <li>Email: ${participant.email}</li>
-              <li>Phone: ${participant.phone || 'Not provided'}</li>
-              <li>Organization: ${participant.organization || 'Not provided'}</li>
-              <li>Attendance Type: ${participant.attendanceType}</li>
-            </ul>
-            <p>We look forward to seeing you at the event!</p>
-            <p>Best regards,<br>Conference Team</p>
-          `
-        };
+        if (!conferencesByCode[participant.conferenceCode]) {
+          conferencesByCode[participant.conferenceCode] = await Conference.findOne({ code: participant.conferenceCode });
+        }
+        const conference = conferencesByCode[participant.conferenceCode];
+        if (!conference) {
+          console.error(`Conference not found for ${participant.email}`);
+          continue;
+        }
 
-        await transporter.sendMail(mailOptions);
+        await sendRegistrationConfirmationEmail(participant, conference);
 
         // Update participant record
         participant.emailSent = true;
@@ -344,11 +320,11 @@ exports.sendBulkEmails = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: `Successfully sent ${successCount} of ${participants.length} emails`
+      message: `Đã gửi thành công ${successCount}/${participants.length} email xác nhận.`
     });
   } catch (error) {
     console.error('Error sending bulk emails:', error);
-    res.status(500).json({ success: false, message: 'Error sending bulk emails' });
+    res.status(500).json({ success: false, message: 'Đã xảy ra lỗi khi gửi email hàng loạt. Vui lòng thử lại sau.' });
   }
 };
 
@@ -1146,8 +1122,7 @@ exports.getDashboardData = async (req, res) => {
     console.error('Error fetching API dashboard data:', error);
     res.status(500).json({
       success: false,
-      message: 'Error fetching dashboard data from API',
-      error: error.message
+      message: 'Không thể tải dữ liệu bảng điều khiển. Vui lòng thử lại.'
     });
   }
 };
@@ -1160,7 +1135,7 @@ exports.activateConference = async (req, res) => {
     if (!conferenceCode) {
       return res.status(400).json({
         success: false,
-        message: 'Conference code is required'
+        message: 'Thiếu mã hội nghị.'
       });
     }
 
@@ -1173,7 +1148,7 @@ exports.activateConference = async (req, res) => {
     if (!conference) {
       return res.status(404).json({
         success: false,
-        message: 'Conference not found'
+        message: 'Không tìm thấy hội nghị.'
       });
     }
 
@@ -1182,13 +1157,13 @@ exports.activateConference = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: `Conference "${conference.name}" has been activated successfully`
+      message: `Đã mở đăng ký cho hội nghị "${conference.name}" thành công.`
     });
   } catch (error) {
     console.error('Error activating conference:', error);
     res.status(500).json({
       success: false,
-      message: 'Error activating conference: ' + (error.message || 'Unknown error')
+      message: 'Không thể mở đăng ký cho hội nghị. Vui lòng thử lại.'
     });
   }
 };
@@ -1201,7 +1176,7 @@ exports.deactivateConference = async (req, res) => {
     if (!conferenceCode) {
       return res.status(400).json({
         success: false,
-        message: 'Conference code is required'
+        message: 'Thiếu mã hội nghị.'
       });
     }
 
@@ -1211,14 +1186,14 @@ exports.deactivateConference = async (req, res) => {
     if (!conference) {
       return res.status(404).json({
         success: false,
-        message: 'Conference not found'
+        message: 'Không tìm thấy hội nghị.'
       });
     }
 
     if (!conference.isActive) {
       return res.status(400).json({
         success: false,
-        message: 'Conference is already inactive'
+        message: 'Hội nghị này hiện đã đóng đăng ký.'
       });
     }
 
@@ -1227,13 +1202,13 @@ exports.deactivateConference = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: `Conference "${conference.name}" has been deactivated successfully`
+      message: `Đã đóng đăng ký cho hội nghị "${conference.name}" thành công.`
     });
   } catch (error) {
     console.error('Error deactivating conference:', error);
     res.status(500).json({
       success: false,
-      message: 'Error deactivating conference: ' + (error.message || 'Unknown error')
+      message: 'Không thể đóng đăng ký cho hội nghị. Vui lòng thử lại.'
     });
   }
 };
@@ -1246,7 +1221,7 @@ exports.getParticipantDetails = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid participant ID'
+        message: 'Mã đại biểu không hợp lệ.'
       });
     }
 
@@ -1254,7 +1229,7 @@ exports.getParticipantDetails = async (req, res) => {
     if (!participant) {
       return res.status(404).json({
         success: false,
-        message: 'Participant not found'
+        message: 'Không tìm thấy thông tin đại biểu.'
       });
     }
 
@@ -1266,7 +1241,7 @@ exports.getParticipantDetails = async (req, res) => {
     console.error('Error fetching participant details:', error);
     res.status(500).json({
       success: false,
-      message: 'Error fetching participant details'
+      message: 'Không thể tải thông tin chi tiết đại biểu. Vui lòng thử lại.'
     });
   }
 };
@@ -1279,7 +1254,7 @@ exports.updateParticipant = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid participant ID'
+        message: 'Mã đại biểu không hợp lệ.'
       });
     }
 
@@ -1288,7 +1263,7 @@ exports.updateParticipant = async (req, res) => {
     if (!participant) {
       return res.status(404).json({
         success: false,
-        message: 'Participant not found'
+        message: 'Không tìm thấy thông tin đại biểu.'
       });
     }
 
@@ -1316,14 +1291,14 @@ exports.updateParticipant = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Participant updated successfully',
+      message: 'Đã cập nhật thông tin đại biểu thành công.',
       participant: updatedParticipant
     });
   } catch (error) {
     console.error('Error updating participant:', error);
     res.status(500).json({
       success: false,
-      message: 'Error updating participant: ' + (error.message || 'Unknown error')
+      message: 'Không thể cập nhật thông tin đại biểu. Vui lòng kiểm tra lại dữ liệu và thử lại.'
     });
   }
 };
@@ -1336,7 +1311,7 @@ exports.deleteParticipant = async (req, res) => {
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
-        message: 'Invalid participant ID'
+        message: 'Mã đại biểu không hợp lệ.'
       });
     }
 
@@ -1344,7 +1319,7 @@ exports.deleteParticipant = async (req, res) => {
     if (!participant) {
       return res.status(404).json({
         success: false,
-        message: 'Participant not found'
+        message: 'Không tìm thấy thông tin đại biểu.'
       });
     }
 
@@ -1353,13 +1328,13 @@ exports.deleteParticipant = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Participant deleted successfully'
+      message: 'Đã xóa đại biểu thành công.'
     });
   } catch (error) {
     console.error('Error deleting participant:', error);
     res.status(500).json({
       success: false,
-      message: 'Error deleting participant: ' + (error.message || 'Unknown error')
+      message: 'Không thể xóa đại biểu. Vui lòng thử lại.'
     });
   }
 };

@@ -147,7 +147,7 @@
   </div>
 
   <!-- Shared Admin Toast Container -->
-  <div id="admin-toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none" aria-live="polite" aria-atomic="true"></div>
+  <div id="admin-toast-container" class="fixed top-4 left-4 right-4 sm:left-auto z-[60] flex flex-col gap-2 sm:w-full sm:max-w-sm pointer-events-none" aria-live="polite" aria-atomic="true"></div>
 
   <!-- JavaScript -->
   <script>
@@ -220,6 +220,178 @@
       document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && !drawer.classList.contains('hidden')) {
           setDrawerOpen(false);
+        }
+      });
+    })();
+
+    // Shared Admin Modal behavior (Escape, backdrop click, focus entry, focus trap, scroll lock, restore focus)
+    (function() {
+      const openerMap = new WeakMap();
+      const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      const isVisibleDialog = (el) => el && el.matches && el.matches('[role="dialog"]') && el.id !== 'mobile-drawer' && !el.classList.contains('hidden');
+
+      const getFocusableElements = (container) => {
+        if (!container) return [];
+        return Array.from(container.querySelectorAll(focusableSelector)).filter((el) => {
+          if (el.hasAttribute('disabled')) return false;
+          if (el.closest('[hidden], .hidden')) return false;
+          const style = window.getComputedStyle(el);
+          return style.display !== 'none' && style.visibility !== 'hidden';
+        });
+      };
+
+      const hasOpenDialog = () => {
+        const mobileDrawer = document.getElementById('mobile-drawer');
+        const drawerOpen = Boolean(mobileDrawer && !mobileDrawer.classList.contains('hidden'));
+        const dialogsOpen = Array.from(document.querySelectorAll('[role="dialog"]:not(.hidden)')).some(isVisibleDialog);
+        return drawerOpen || dialogsOpen;
+      };
+
+      const syncBodyScrollLock = () => {
+        document.body.classList.toggle('overflow-hidden', hasOpenDialog());
+      };
+
+      const focusDialog = (dialog) => {
+        if (!dialog) return;
+        const focusables = getFocusableElements(dialog);
+        if (focusables.length > 0) {
+          focusables[0].focus();
+        } else {
+          if (!dialog.hasAttribute('tabindex')) dialog.setAttribute('tabindex', '-1');
+          dialog.focus();
+        }
+      };
+
+      const restoreFocus = (dialog) => {
+        const opener = openerMap.get(dialog);
+        if (opener && opener.isConnected && typeof opener.focus === 'function') {
+          opener.focus();
+        }
+        openerMap.delete(dialog);
+      };
+
+      const openDialog = (dialog, triggerEl) => {
+        if (!dialog) return;
+        if (!openerMap.has(dialog)) {
+          openerMap.set(dialog, triggerEl || document.activeElement);
+        }
+        dialog.classList.remove('hidden');
+        syncBodyScrollLock();
+        focusDialog(dialog);
+      };
+
+      const closeDialog = (dialog) => {
+        if (!dialog || dialog.classList.contains('hidden')) return;
+        dialog.classList.add('hidden');
+        restoreFocus(dialog);
+        syncBodyScrollLock();
+      };
+
+      const dismissDialog = (dialog) => {
+        if (!dialog || dialog.classList.contains('hidden')) return;
+        const closeTrigger = dialog.querySelector('[data-modal-close], [aria-label="Đóng"]');
+        if (closeTrigger && !closeTrigger.disabled) {
+          closeTrigger.click();
+        }
+        if (!dialog.classList.contains('hidden')) {
+          closeDialog(dialog);
+        }
+      };
+
+      window.adminModal = {
+        open: openDialog,
+        close: closeDialog
+      };
+
+      const handleAddedNode = (node) => {
+        if (!node || node.nodeType !== 1) return;
+        const dialogs = [];
+        if (isVisibleDialog(node)) dialogs.push(node);
+        if (node.querySelectorAll) {
+          node.querySelectorAll('[role="dialog"]:not(.hidden)').forEach((d) => {
+            if (isVisibleDialog(d)) dialogs.push(d);
+          });
+        }
+        dialogs.forEach((dialog) => {
+          if (!openerMap.has(dialog)) {
+            openerMap.set(dialog, document.activeElement);
+          }
+          syncBodyScrollLock();
+          if (!dialog.contains(document.activeElement)) {
+            focusDialog(dialog);
+          }
+        });
+      };
+
+      const observer = new MutationObserver((mutations) => {
+        mutations.forEach((m) => {
+          if (m.type === 'childList') {
+            m.addedNodes.forEach(handleAddedNode);
+            m.removedNodes.forEach((node) => {
+              if (node && node.nodeType === 1 && node.matches && node.matches('[role="dialog"]') && node.id !== 'mobile-drawer') {
+                restoreFocus(node);
+              }
+            });
+            syncBodyScrollLock();
+            return;
+          }
+
+          const el = m.target;
+          if (!el || !el.matches || !el.matches('[role="dialog"]') || el.id === 'mobile-drawer') return;
+          if (el.classList.contains('hidden')) {
+            restoreFocus(el);
+            syncBodyScrollLock();
+          } else {
+            if (!openerMap.has(el)) {
+              openerMap.set(el, document.activeElement);
+            }
+            syncBodyScrollLock();
+            if (!el.contains(document.activeElement)) {
+              focusDialog(el);
+            }
+          }
+        });
+      });
+      observer.observe(document.body, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+
+      document.addEventListener('keydown', (event) => {
+        const openDialogs = Array.from(document.querySelectorAll('[role="dialog"]:not(.hidden)')).filter(isVisibleDialog);
+        if (openDialogs.length === 0) return;
+        const topDialog = openDialogs[openDialogs.length - 1];
+
+        if (event.key === 'Escape') {
+          if (topDialog.dataset.staticBackdrop !== 'true') {
+            dismissDialog(topDialog);
+          }
+          return;
+        }
+
+        if (event.key === 'Tab') {
+          const focusables = getFocusableElements(topDialog);
+          if (focusables.length === 0) {
+            event.preventDefault();
+            if (!topDialog.hasAttribute('tabindex')) topDialog.setAttribute('tabindex', '-1');
+            topDialog.focus();
+            return;
+          }
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (event.shiftKey) {
+            if (document.activeElement === first || !topDialog.contains(document.activeElement)) {
+              event.preventDefault();
+              last.focus();
+            }
+          } else if (document.activeElement === last || !topDialog.contains(document.activeElement)) {
+            event.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      document.addEventListener('click', (event) => {
+        const target = event.target;
+        if (isVisibleDialog(target) && target.dataset.staticBackdrop !== 'true') {
+          dismissDialog(target);
         }
       });
     })();

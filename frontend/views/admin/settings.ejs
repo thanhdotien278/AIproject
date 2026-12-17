@@ -1,7 +1,7 @@
 <%- contentFor('body') %>
 
 <div class="w-full">
-  <h1 class="text-2xl font-bold text-gray-800 mb-8">Cài Đặt Hệ Thống</h1>
+  <h1 class="admin-page-title mb-8">Cài Đặt Hệ Thống</h1>
   
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
     <!-- User Settings -->
@@ -11,17 +11,17 @@
       <form id="settings-form" class="space-y-6">
         <div>
           <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Họ và tên</label>
-          <input type="text" id="fullName" name="fullName" value="<%= fullName %>" autocomplete="name" class="form-input w-full rounded-md">
+          <input type="text" id="fullName" name="fullName" value="<%= fullName %>" autocomplete="name" class="admin-input">
         </div>
         
         <div>
           <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-          <input type="email" id="email" name="email" value="<%= email %>" autocomplete="email" class="form-input w-full rounded-md">
+          <input type="email" id="email" name="email" value="<%= email %>" autocomplete="email" class="admin-input">
         </div>
         
         <div>
           <label for="bio" class="block text-sm font-medium text-gray-700 mb-1">Giới thiệu</label>
-          <textarea id="bio" name="bio" rows="3" class="form-input w-full rounded-md"><%= bio %></textarea>
+          <textarea id="bio" name="bio" rows="3" class="admin-input"><%= bio %></textarea>
         </div>
         
         <div class="pt-4 border-t border-gray-200">
@@ -30,25 +30,25 @@
           <div class="space-y-4">
             <div>
               <label for="currentPassword" class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu hiện tại</label>
-              <input type="password" id="currentPassword" name="currentPassword" autocomplete="current-password" class="form-input w-full rounded-md">
+              <input type="password" id="currentPassword" name="currentPassword" autocomplete="current-password" class="admin-input">
               <p id="currentPassword-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
             </div>
             
             <div>
               <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu mới</label>
-              <input type="password" id="password" name="password" autocomplete="new-password" class="form-input w-full rounded-md">
+              <input type="password" id="password" name="password" autocomplete="new-password" class="admin-input">
             </div>
             
             <div>
               <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Xác nhận mật khẩu mới</label>
-              <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" class="form-input w-full rounded-md">
+              <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" class="admin-input">
               <p id="confirmPassword-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
             </div>
           </div>
         </div>
         
         <div>
-          <button type="submit" id="save-settings-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white">Lưu Thay Đổi</button>
+          <button type="submit" id="save-settings-btn" class="admin-btn-primary">Lưu Thay Đổi</button>
         </div>
       </form>
     </div>
@@ -57,7 +57,7 @@
     <div class="bg-white rounded-lg shadow p-6">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <h2 class="text-xl font-semibold text-gray-800">Địa Điểm Tổ Chức Hội Nghị</h2>
-        <button type="button" id="add-location-btn" class="btn bg-emerald-700 hover:bg-emerald-800 text-white flex items-center self-start sm:self-auto">
+        <button type="button" id="add-location-btn" class="admin-btn-success self-start sm:self-auto">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
           </svg>
@@ -65,7 +65,7 @@
         </button>
       </div>
       
-      <div id="locations-container" class="space-y-4" aria-busy="true">
+      <div id="locations-container" class="divide-y divide-slate-200" aria-busy="true">
         <!-- Skeleton cards while loading -->
         <div class="animate-pulse space-y-3" aria-label="Đang tải danh sách địa điểm">
           <div class="bg-slate-100 rounded-lg p-4 border border-slate-200">
@@ -91,7 +91,7 @@
   <div class="bg-white rounded-lg w-full max-w-md mx-4">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
       <h3 id="location-modal-title" class="text-lg font-semibold text-gray-800">Thêm Địa Điểm</h3>
-      <button type="button" id="close-location-modal" aria-label="Đóng hộp thoại" class="text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+      <button type="button" id="close-location-modal" data-modal-close aria-label="Đóng" class="text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
@@ -104,25 +104,25 @@
       <div class="space-y-4">
         <div>
           <label for="location-name" class="block text-sm font-medium text-gray-700 mb-1">Tên địa điểm <span class="text-red-500">*</span></label>
-          <input type="text" id="location-name" name="name" class="form-input w-full rounded-md" required>
+          <input type="text" id="location-name" name="name" class="admin-input" required>
           <p id="location-name-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
         </div>
         
         <div>
           <label for="location-address" class="block text-sm font-medium text-gray-700 mb-1">Địa chỉ</label>
-          <input type="text" id="location-address" name="address" class="form-input w-full rounded-md">
+          <input type="text" id="location-address" name="address" class="admin-input">
         </div>
         
         <div>
           <label for="location-capacity" class="block text-sm font-medium text-gray-700 mb-1">Sức chứa</label>
-          <input type="number" id="location-capacity" name="capacity" min="0" class="form-input w-full rounded-md">
+          <input type="number" id="location-capacity" name="capacity" min="0" class="admin-input">
         </div>
       </div>
     </form>
     
-    <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
-      <button type="button" id="cancel-location-btn" class="btn border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 mr-2">Hủy</button>
-      <button type="button" id="save-location-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white">Lưu</button>
+    <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
+      <button type="button" id="cancel-location-btn" class="admin-btn-secondary">Hủy</button>
+      <button type="submit" form="location-form" id="save-location-btn" class="admin-btn-primary">Lưu</button>
     </div>
   </div>
 </div>
@@ -130,17 +130,22 @@
 <!-- Confirmation Modal -->
 <div id="confirm-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
   <div class="bg-white rounded-lg w-full max-w-md mx-4">
-    <div class="px-6 py-4 border-b border-gray-200">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
       <h3 id="confirm-modal-title" class="text-lg font-semibold text-gray-800">Xác Nhận Xóa</h3>
+      <button type="button" id="close-confirm-modal" data-modal-close aria-label="Đóng" class="text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+      </button>
     </div>
     
     <div class="px-6 py-4">
       <p id="confirm-message" class="text-sm text-gray-700">Bạn có chắc chắn muốn xóa địa điểm này? Hành động này không thể hoàn tác.</p>
     </div>
     
-    <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
-      <button type="button" id="cancel-confirm-btn" class="btn border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 mr-2">Hủy</button>
-      <button type="button" id="confirm-action-btn" class="btn bg-red-600 hover:bg-red-700 text-white">Xóa</button>
+    <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
+      <button type="button" id="cancel-confirm-btn" class="admin-btn-secondary">Hủy</button>
+      <button type="button" id="confirm-action-btn" class="admin-btn-danger">Xóa</button>
     </div>
   </div>
 </div>
@@ -165,6 +170,7 @@
     const locationForm = document.getElementById('location-form');
     const locationsContainer = document.getElementById('locations-container');
     const confirmModal = document.getElementById('confirm-modal');
+    const closeConfirmModal = document.getElementById('close-confirm-modal');
     const cancelConfirmBtn = document.getElementById('cancel-confirm-btn');
     const confirmActionBtn = document.getElementById('confirm-action-btn');
     const confirmMessage = document.getElementById('confirm-message');
@@ -296,8 +302,8 @@
         locationsContainer.innerHTML = `
           <div class="text-center py-8 px-4 border border-dashed border-gray-300 rounded-lg">
             <p class="text-base font-medium text-gray-800">Chưa có địa điểm nào được thêm.</p>
-            <p class="text-sm text-gray-500 mt-1">Thêm địa điểm tổ chức để sử dụng khi tạo hội nghị mới.</p>
-            <button type="button" id="empty-add-location-btn" class="mt-4 inline-flex items-center px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium">
+            <p class="text-sm text-slate-600 mt-1">Thêm địa điểm tổ chức để sử dụng khi tạo hội nghị mới.</p>
+            <button type="button" id="empty-add-location-btn" class="mt-4 admin-btn-success">
               Thêm Địa Điểm
             </button>
           </div>
@@ -311,14 +317,14 @@
       
       locations.forEach(location => {
         html += `
-          <div class="bg-gray-50 rounded-lg p-4 border border-gray-200" data-id="${location._id}">
-            <div class="flex justify-between">
-              <div>
-                <h3 class="font-medium text-gray-800">${location.name}</h3>
-                ${location.address ? `<p class="text-sm text-gray-600">${location.address}</p>` : ''}
-                ${location.capacity ? `<p class="text-sm text-gray-600">Sức chứa: ${location.capacity}</p>` : ''}
+          <div class="py-3.5 first:pt-0 last:pb-0" data-id="${location._id}">
+            <div class="flex justify-between items-start gap-3">
+              <div class="min-w-0">
+                <h3 class="font-medium text-slate-900">${location.name}</h3>
+                ${location.address ? `<p class="text-sm text-slate-600">${location.address}</p>` : ''}
+                ${location.capacity ? `<p class="text-sm text-slate-600 tabular-nums">Sức chứa: ${location.capacity}</p>` : ''}
               </div>
-              <div class="flex space-x-2">
+              <div class="flex space-x-2 shrink-0">
                 <button type="button" class="edit-location-btn text-blue-600 hover:text-blue-800 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="Sửa địa điểm">
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -412,27 +418,18 @@
     });
     
     // Close confirm modal
-    cancelConfirmBtn.addEventListener('click', function() {
-      confirmModal.classList.add('hidden');
-      deleteLocationId = null;
-    });
-    confirmModal.addEventListener('click', (e) => {
-      if (e.target === confirmModal) {
-        confirmModal.classList.add('hidden');
-        deleteLocationId = null;
-      }
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape') return;
-      if (!locationModal.classList.contains('hidden')) locationModal.classList.add('hidden');
-      if (!confirmModal.classList.contains('hidden')) {
-        confirmModal.classList.add('hidden');
-        deleteLocationId = null;
+    [closeConfirmModal, cancelConfirmBtn].forEach(el => {
+      if (el) {
+        el.addEventListener('click', function() {
+          confirmModal.classList.add('hidden');
+          deleteLocationId = null;
+        });
       }
     });
     
     // Save location
-    saveLocationBtn.addEventListener('click', async function() {
+    locationForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
       clearInlineErrors();
       const formData = new FormData(locationForm);
       const locationData = {};
