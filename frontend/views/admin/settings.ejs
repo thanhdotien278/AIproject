@@ -11,12 +11,12 @@
       <form id="settings-form" class="space-y-6">
         <div>
           <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-          <input type="text" id="fullName" name="fullName" value="<%= fullName %>" class="form-input w-full rounded-md">
+          <input type="text" id="fullName" name="fullName" value="<%= fullName %>" autocomplete="name" class="form-input w-full rounded-md">
         </div>
         
         <div>
           <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-          <input type="email" id="email" name="email" value="<%= email %>" class="form-input w-full rounded-md">
+          <input type="email" id="email" name="email" value="<%= email %>" autocomplete="email" class="form-input w-full rounded-md">
         </div>
         
         <div>
@@ -30,17 +30,19 @@
           <div class="space-y-4">
             <div>
               <label for="currentPassword" class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
-              <input type="password" id="currentPassword" name="currentPassword" class="form-input w-full rounded-md">
+              <input type="password" id="currentPassword" name="currentPassword" autocomplete="current-password" class="form-input w-full rounded-md">
+              <p id="currentPassword-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
             </div>
             
             <div>
               <label for="password" class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
-              <input type="password" id="password" name="password" class="form-input w-full rounded-md">
+              <input type="password" id="password" name="password" autocomplete="new-password" class="form-input w-full rounded-md">
             </div>
             
             <div>
               <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
-              <input type="password" id="confirmPassword" name="confirmPassword" class="form-input w-full rounded-md">
+              <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" class="form-input w-full rounded-md">
+              <p id="confirmPassword-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
             </div>
           </div>
         </div>
@@ -74,11 +76,11 @@
 </div>
 
 <!-- Add/Edit Location Modal -->
-<div id="location-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden">
+<div id="location-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="location-modal-title">
   <div class="bg-white rounded-lg w-full max-w-md mx-4">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
       <h3 id="location-modal-title" class="text-lg font-semibold text-gray-800">Add Location</h3>
-      <button id="close-location-modal" class="text-gray-500 hover:text-gray-700">
+      <button type="button" id="close-location-modal" aria-label="Đóng hộp thoại" class="text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
@@ -92,6 +94,7 @@
         <div>
           <label for="location-name" class="block text-sm font-medium text-gray-700 mb-1">Location Name <span class="text-red-500">*</span></label>
           <input type="text" id="location-name" name="name" class="form-input w-full rounded-md" required>
+          <p id="location-name-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
         </div>
         
         <div>
@@ -114,10 +117,10 @@
 </div>
 
 <!-- Confirmation Modal -->
-<div id="confirm-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden">
+<div id="confirm-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
   <div class="bg-white rounded-lg w-full max-w-md mx-4">
     <div class="px-6 py-4 border-b border-gray-200">
-      <h3 class="text-lg font-semibold text-gray-800">Confirm Delete</h3>
+      <h3 id="confirm-modal-title" class="text-lg font-semibold text-gray-800">Confirm Delete</h3>
     </div>
     
     <div class="px-6 py-4">
@@ -156,6 +159,18 @@
     const alertContainer = document.getElementById('alert-container');
     const alertBox = document.getElementById('alert-box');
     const alertMessage = document.getElementById('alert-message');
+    const currentPasswordError = document.getElementById('currentPassword-error');
+    const confirmPasswordError = document.getElementById('confirmPassword-error');
+    const locationNameError = document.getElementById('location-name-error');
+
+    function clearInlineErrors() {
+      [currentPasswordError, confirmPasswordError, locationNameError].forEach(el => {
+        if (el) {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+      });
+    }
     
     let deleteLocationId = null;
     
@@ -165,6 +180,7 @@
     // Settings form submission
     settingsForm.addEventListener('submit', async function(e) {
       e.preventDefault();
+      clearInlineErrors();
       
       // Get form data
       const formData = new FormData(settingsForm);
@@ -177,11 +193,19 @@
       // Validate passwords
       if (settingsData.password || settingsData.currentPassword) {
         if (!settingsData.currentPassword) {
+          if (currentPasswordError) {
+            currentPasswordError.textContent = 'Vui lòng nhập mật khẩu hiện tại.';
+            currentPasswordError.classList.remove('hidden');
+          }
           showAlert('Please enter your current password', 'error');
           return;
         }
         
         if (settingsData.password !== settingsData.confirmPassword) {
+          if (confirmPasswordError) {
+            confirmPasswordError.textContent = 'Mật khẩu mới xác nhận không khớp.';
+            confirmPasswordError.classList.remove('hidden');
+          }
           showAlert('New passwords do not match', 'error');
           return;
         }
@@ -265,13 +289,13 @@
                 ${location.capacity ? `<p class="text-sm text-gray-600">Capacity: ${location.capacity}</p>` : ''}
               </div>
               <div class="flex space-x-2">
-                <button class="edit-location-btn text-blue-600 hover:text-blue-800">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <button type="button" class="edit-location-btn text-blue-600 hover:text-blue-800 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="Sửa địa điểm">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
                 </button>
-                <button class="delete-location-btn text-red-600 hover:text-red-800">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <button type="button" class="delete-location-btn text-red-600 hover:text-red-800 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="Xóa địa điểm">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                   </svg>
                 </button>
@@ -311,6 +335,7 @@
     
     // Open location modal for adding/editing
     function openLocationModal(location = null) {
+      clearInlineErrors();
       const modalTitle = document.getElementById('location-modal-title');
       const locationId = document.getElementById('location-id');
       const locationName = document.getElementById('location-name');
@@ -361,6 +386,7 @@
     
     // Save location
     saveLocationBtn.addEventListener('click', async function() {
+      clearInlineErrors();
       // Get form data
       const formData = new FormData(locationForm);
       const locationData = {};
@@ -371,6 +397,10 @@
       
       // Validate name
       if (!locationData.name.trim()) {
+        if (locationNameError) {
+          locationNameError.textContent = 'Vui lòng nhập tên địa điểm.';
+          locationNameError.classList.remove('hidden');
+        }
         showAlert('Location name is required', 'error');
         return;
       }
@@ -442,6 +472,10 @@
     
     // Helper function to show alert
     function showAlert(message, type) {
+      if (typeof window.showAdminToast === 'function') {
+        window.showAdminToast(message, type);
+        return;
+      }
       alertMessage.textContent = message;
       alertBox.className = 'px-4 py-3 rounded-lg shadow-lg';
       

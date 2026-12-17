@@ -17,7 +17,10 @@ router.post('/add', speakerController.uploadAvatar, speakerController.createSpea
 // POST /admin/speakers/update/:id - Update an existing speaker
 router.post('/update/:id', speakerController.uploadAvatar, speakerController.updateSpeaker);
 
-// GET /admin/speakers/delete/:id - Delete a speaker (Consider using POST or DELETE for semantic correctness)
+// POST /admin/speakers/delete/:id - Delete a speaker
+router.post('/delete/:id', speakerController.deleteSpeaker);
+
+// GET /admin/speakers/delete/:id - Delete a speaker (legacy compatibility)
 router.get('/delete/:id', speakerController.deleteSpeaker);
 
 module.exports = router; 

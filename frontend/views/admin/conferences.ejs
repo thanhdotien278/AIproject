@@ -55,12 +55,12 @@
 </div>
 
 <!-- Add/Edit Conference Modal (Initially Hidden) -->
-<div id="conference-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden">
+<div id="conference-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="bg-white rounded-lg shadow-xl max-w-3xl w-full mx-4 max-h-[90vh] flex flex-col">
     <!-- Modal Header -->
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
       <h3 id="modal-title" class="text-xl font-bold text-gray-800">Conference Details</h3>
-      <button id="close-conference-modal-btn" type="button" class="text-gray-400 hover:text-gray-600">
+      <button id="close-conference-modal-btn" type="button" aria-label="Đóng hộp thoại" class="text-gray-400 hover:text-gray-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
         <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
         </svg>
@@ -80,19 +80,23 @@
         <!-- Conference Code -->
         <div>
           <label for="conference-code" class="block text-sm font-medium text-gray-700 mb-1">Mã hội nghị (4 ký tự) <span class="text-red-500">*</span></label>
-          <input type="text" id="conference-code" name="code" maxlength="4" class="form-input w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 uppercase" required pattern="[A-Za-z0-9]{4}" title="Chỉ dùng chữ và số, 4 ký tự.">
+          <input type="text" id="conference-code" name="code" maxlength="4" class="form-input w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 uppercase disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed" required pattern="[A-Za-z0-9]{4}" title="Chỉ dùng chữ và số, 4 ký tự.">
+          <p id="conference-code-note" class="mt-1 text-xs text-slate-500 hidden">Mã hội nghị không thể thay đổi sau khi tạo</p>
         </div>
 
         <!-- Dates -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label for="start-date" class="block text-sm font-medium text-gray-700 mb-1">Ngày bắt đầu <span class="text-red-500">*</span></label>
-            <input type="date" id="start-date" name="startDate" class="form-input w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+        <div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="start-date" class="block text-sm font-medium text-gray-700 mb-1">Ngày bắt đầu <span class="text-red-500">*</span></label>
+              <input type="date" id="start-date" name="startDate" class="form-input w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+            </div>
+            <div>
+              <label for="end-date" class="block text-sm font-medium text-gray-700 mb-1">Ngày kết thúc <span class="text-red-500">*</span></label>
+              <input type="date" id="end-date" name="endDate" class="form-input w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
+            </div>
           </div>
-          <div>
-            <label for="end-date" class="block text-sm font-medium text-gray-700 mb-1">Ngày kết thúc <span class="text-red-500">*</span></label>
-            <input type="date" id="end-date" name="endDate" class="form-input w-full border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500" required>
-          </div>
+          <p id="date-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
         </div>
 
         <!-- Time -->
@@ -164,7 +168,7 @@
 
         <!-- Target Audience -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Đối tượng tham dự <span class="text-red-500">*</span></label>
+          <span class="block text-sm font-medium text-gray-700 mb-2">Đối tượng tham dự <span class="text-red-500">*</span></span>
           <p class="text-sm text-gray-600 mb-2">Chọn các đối tượng có thể tham dự hội nghị này.</p>
           <div class="grid grid-cols-1 gap-2 border border-gray-300 rounded-md p-4">
             <div class="flex items-center">
@@ -188,11 +192,12 @@
               <label for="conf-target-hoc-vien" class="ml-2 text-sm text-gray-700">Học viên</label>
             </div>
           </div>
+          <p id="target-audience-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
         </div>
 
         <!-- Registration Fields -->
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Trường Thông Tin Đăng Ký</label>
+          <span class="block text-sm font-medium text-gray-700 mb-2">Trường Thông Tin Đăng Ký</span>
           <div id="registration-fields-container" class="max-h-60 overflow-y-auto border border-gray-300 rounded-md p-4 grid grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2">
             <% 
               const allFields = [
@@ -261,7 +266,27 @@
     const modalTitle = document.getElementById('modal-title');
     const saveConferenceBtn = document.getElementById('save-conference-btn');
     const conferenceCodeInput = document.getElementById('conference-code');
+    const conferenceCodeNote = document.getElementById('conference-code-note');
+    const startDateInput = document.getElementById('start-date');
+    const endDateInput = document.getElementById('end-date');
+    const dateErrorEl = document.getElementById('date-error');
+    const targetAudienceErrorEl = document.getElementById('target-audience-error');
     const regFieldsContainer = document.getElementById('registration-fields-container');
+
+    const notify = (message, type = 'error') => {
+      if (typeof window.showAdminToast === 'function') {
+        window.showAdminToast(message, type);
+      }
+    };
+
+    const clearValidationErrors = () => {
+      [dateErrorEl, targetAudienceErrorEl].forEach(el => {
+        if (el) {
+          el.textContent = '';
+          el.classList.add('hidden');
+        }
+      });
+    };
     const qrAvailableFromDateInput = document.getElementById('qr-available-from-date');
     const qrAvailableFromTimeInput = document.getElementById('qr-available-from-time');
     const qrAvailableDurationMinutesInput = document.getElementById('qr-available-duration-minutes');
@@ -304,8 +329,10 @@
     const openAddModal = () => {
       modalTitle.textContent = 'Thêm Hội Nghị Mới';
       conferenceForm.reset();
+      clearValidationErrors();
       conferenceIdField.value = ''; // Clear ID field
       conferenceCodeInput.disabled = false; // Enable code input for new conferences
+      if (conferenceCodeNote) conferenceCodeNote.classList.add('hidden');
       conferenceForm.action = '/admin/conferences/create'; // Set form action for create
       document.getElementById('max-attendees').value = 100;
       document.getElementById('expected-participants').value = 0;
@@ -342,6 +369,7 @@
     // We can enhance this with AJAX later if needed for better UX
     conferenceForm.addEventListener('submit', async (e) => {
       e.preventDefault(); // Prevent default submission initially
+      clearValidationErrors();
 
       // Get selected registration fields
       const selectedFields = Array.from(regFieldsContainer.querySelectorAll('input[name="registrationFields"]:checked'))
@@ -350,6 +378,28 @@
       // Get selected target audience
       const selectedTargetAudience = Array.from(document.querySelectorAll('input[name="targetAudience"]:checked'))
                                         .map(cb => cb.value);
+
+      let hasValidationError = false;
+      if (startDateInput.value && endDateInput.value && endDateInput.value < startDateInput.value) {
+        if (dateErrorEl) {
+          dateErrorEl.textContent = 'Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.';
+          dateErrorEl.classList.remove('hidden');
+        }
+        hasValidationError = true;
+      }
+
+      if (selectedTargetAudience.length === 0) {
+        if (targetAudienceErrorEl) {
+          targetAudienceErrorEl.textContent = 'Vui lòng chọn ít nhất 1 đối tượng tham dự.';
+          targetAudienceErrorEl.classList.remove('hidden');
+        }
+        hasValidationError = true;
+      }
+
+      if (hasValidationError) {
+        notify('Vui lòng kiểm tra lại thông tin hội nghị.', 'error');
+        return;
+      }
       
       // Add selected fields to FormData (as multiple entries)
       const formData = new FormData(conferenceForm);
@@ -397,7 +447,7 @@
         } else {
             // Handle errors - display message from backend if possible
             const errorData = await response.json().catch(() => ({ message: 'Lỗi không xác định' }));
-            alert(`Lỗi lưu hội nghị: ${errorData.message || response.statusText}`);
+            notify(`Lỗi lưu hội nghị: ${errorData.message || response.statusText}`, 'error');
             saveConferenceBtn.disabled = false;
             saveConferenceBtn.textContent = 'Lưu Hội Nghị';
         }
@@ -405,7 +455,7 @@
 
       } catch (error) {
           console.error('Error submitting conference form:', error);
-          alert('Đã xảy ra lỗi khi gửi form.');
+          notify('Đã xảy ra lỗi khi gửi form.', 'error');
           saveConferenceBtn.disabled = false;
           saveConferenceBtn.textContent = 'Lưu Hội Nghị';
       }
@@ -431,11 +481,13 @@
             console.log('Fetched conference data:', conf);
 
             // Populate the modal
+            clearValidationErrors();
             modalTitle.textContent = 'Chỉnh Sửa Hội Nghị';
             conferenceIdField.value = conf._id;
             document.getElementById('conference-name').value = conf.name || '';
             conferenceCodeInput.value = conf.code || '';
             conferenceCodeInput.disabled = true; // Disable code editing
+            if (conferenceCodeNote) conferenceCodeNote.classList.remove('hidden');
             
             // Format dates (YYYY-MM-DD)
             document.getElementById('start-date').value = conf.startDate ? new Date(conf.startDate).toISOString().split('T')[0] : '';
@@ -469,7 +521,7 @@
           }
         } catch (error) {
           console.error('Error fetching conference for edit:', error);
-          alert(`Lỗi tải dữ liệu hội nghị: ${error.message}`);
+          notify(`Lỗi tải dữ liệu hội nghị: ${error.message}`, 'error');
         }
       });
     });
@@ -506,11 +558,15 @@
             }
           } catch (error) {
             console.error('Error deleting conference:', error);
-            alert(`Lỗi xóa hội nghị: ${error.message}`);
+            notify(`Lỗi xóa hội nghị: ${error.message}`, 'error');
           }
         }
       });
     });
+
+    if (new URLSearchParams(window.location.search).get('action') === 'new') {
+      openAddModal();
+    }
 
   });
 </script>

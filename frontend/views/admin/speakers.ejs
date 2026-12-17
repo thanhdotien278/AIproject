@@ -17,13 +17,13 @@
     <table class="min-w-full divide-y divide-gray-200">
       <thead class="bg-gray-100">
         <tr>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avatar</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Speaker ID</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Full Name</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mobile</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Speech Title</th>
-          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avatar</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Speaker ID</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Full Name</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mobile</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Speech Title</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
         </tr>
       </thead>
       <tbody class="bg-white divide-y divide-gray-200">
@@ -60,7 +60,7 @@
                         data-avatarurl="<%= speaker.avatarUrl %>">
                   Edit
                 </button>
-                <a href="/admin/speakers/delete/<%= speaker._id %>" class="text-red-600 hover:text-red-900" onclick="return confirm('Are you sure you want to delete this speaker?');">Delete</a>
+                <button type="button" class="deleteSpeakerBtn text-red-600 hover:text-red-900" data-id="<%= speaker._id %>" data-name="<%= speaker.fullName %>">Delete</button>
               </td>
             </tr>
           <% }) %>
@@ -75,7 +75,7 @@
 </div>
 
 <!-- Speaker Modal -->
-<div id="speakerModal" class="fixed z-50 inset-0 overflow-y-auto hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+<div id="speakerModal" class="fixed z-50 inset-0 overflow-y-auto hidden" aria-labelledby="modalTitle" role="dialog" aria-modal="true">
   <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
     <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
     <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
@@ -93,15 +93,15 @@
                 </div>
                 <div>
                   <label for="fullName" class="block text-sm font-medium text-gray-700">Full Name <span class="text-red-500">*</span></label>
-                  <input type="text" name="fullName" id="fullName" required class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <input type="text" name="fullName" id="fullName" autocomplete="name" required class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
                 </div>
                 <div>
                   <label for="email" class="block text-sm font-medium text-gray-700">Email <span class="text-red-500">*</span></label>
-                  <input type="email" name="email" id="email" required class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <input type="email" name="email" id="email" autocomplete="email" required class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
                 </div>
                 <div>
                   <label for="mobile" class="block text-sm font-medium text-gray-700">Mobile</label>
-                  <input type="tel" name="mobile" id="mobile" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <input type="tel" name="mobile" id="mobile" autocomplete="tel" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
                 </div>
                 <div>
                   <label for="birthday" class="block text-sm font-medium text-gray-700">Birthday</label>
@@ -155,6 +155,30 @@
         </div>
       </form>
     </div>
+  </div>
+</div>
+
+<!-- Delete Speaker Confirmation Modal -->
+<div id="deleteSpeakerModal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="deleteSpeakerModalTitle">
+  <div class="bg-white rounded-lg max-w-md w-full mx-4 shadow-xl">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+      <h3 class="text-lg font-semibold text-gray-800" id="deleteSpeakerModalTitle">Xác nhận xóa diễn giả</h3>
+      <button type="button" id="closeDeleteSpeakerModal" aria-label="Đóng hộp thoại" class="text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+      </button>
+    </div>
+    <form id="deleteSpeakerForm" method="POST">
+      <div class="px-6 py-4">
+        <p class="text-sm text-gray-700">Bạn có chắc chắn muốn xóa diễn giả này? Hành động này không thể hoàn tác.</p>
+        <p id="deleteSpeakerName" class="mt-2 font-semibold text-gray-900"></p>
+      </div>
+      <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" id="cancelDeleteSpeakerBtn" class="btn border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-md">Hủy</button>
+        <button type="submit" class="btn bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md">Xóa</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -246,5 +270,33 @@
         openModal();
       });
     });
+
+    const deleteSpeakerModal = document.getElementById('deleteSpeakerModal');
+    const deleteSpeakerForm = document.getElementById('deleteSpeakerForm');
+    const deleteSpeakerName = document.getElementById('deleteSpeakerName');
+    const closeDeleteSpeakerModal = document.getElementById('closeDeleteSpeakerModal');
+    const cancelDeleteSpeakerBtn = document.getElementById('cancelDeleteSpeakerBtn');
+
+    function closeDeleteModal() {
+      if (deleteSpeakerModal) deleteSpeakerModal.classList.add('hidden');
+    }
+
+    document.querySelectorAll('.deleteSpeakerBtn').forEach(button => {
+      button.addEventListener('click', function() {
+        const speakerId = this.dataset.id;
+        const speakerName = this.dataset.name || '';
+        if (deleteSpeakerForm) deleteSpeakerForm.action = `/admin/speakers/delete/${speakerId}`;
+        if (deleteSpeakerName) deleteSpeakerName.textContent = speakerName;
+        if (deleteSpeakerModal) deleteSpeakerModal.classList.remove('hidden');
+      });
+    });
+
+    if (closeDeleteSpeakerModal) closeDeleteSpeakerModal.addEventListener('click', closeDeleteModal);
+    if (cancelDeleteSpeakerBtn) cancelDeleteSpeakerBtn.addEventListener('click', closeDeleteModal);
+    if (deleteSpeakerModal) {
+      deleteSpeakerModal.addEventListener('click', (event) => {
+        if (event.target === deleteSpeakerModal) closeDeleteModal();
+      });
+    }
   });
 </script> 
