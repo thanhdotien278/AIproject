@@ -182,10 +182,14 @@ app.get('/api/qrcode', async (req, res) => {
 // Home route
 app.get('/', async (req, res) => {
   try {
-    // Fetch the latest conference
-    const latestConference = await mongoose.model('Conference').findOne()
+    // Prioritize the active conference for homepage display, falling back to the latest
+    const ConferenceModel = mongoose.model('Conference');
+    const latestConference = await ConferenceModel.findOne({ isActive: true })
       .sort({ createdAt: -1 })
-      .populate('location');
+      .populate('location')
+      || await ConferenceModel.findOne()
+        .sort({ createdAt: -1 })
+        .populate('location');
 
     // Fetch the receptionist user with username 'rec1'
     const receptionist = await mongoose.model('User').findOne({ username: 'rec1' });

@@ -1,11 +1,16 @@
 <%- contentFor('body') %>
 
 <!-- Conference Landing Page - Single-screen layout for auditorium projection -->
+<%
+  const homepageBackdropUrl = (typeof conference !== 'undefined' && conference && conference.backgroundImageUrl)
+    ? conference.backgroundImageUrl
+    : '/images/backdrop.jpg';
+%>
 <div class="h-screen w-screen flex flex-col relative">
-  <!-- Background with image3.png as stretched background -->
+  <!-- Background with conference backdrop or default image -->
   <div class="absolute inset-0 z-0">
     <!-- <img src="/images/backdrop.jpeg" alt="Background" class="w-full h-full object-cover opacity-80"> -->
-    <img src="/images/backdrop.jpg" alt="Background" class="w-full h-full object-fill opacity-80">
+    <img src="<%= homepageBackdropUrl %>" alt="Background" class="w-full h-full object-fill opacity-80" onerror="this.onerror=null;this.src='/images/backdrop.jpg';">
   </div>
 
   <!-- Bỏ phần header và logo -->

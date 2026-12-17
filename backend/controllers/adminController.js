@@ -14,9 +14,11 @@ const {
 } = require('../services/registrationEmail');
 const {
   CONFERENCE_SPEAKER_AVATAR_URL_PREFIX,
+  CONFERENCE_BACKGROUND_URL_PREFIX,
   cleanupUploadedFiles,
   removeStoredDocumentFile,
   removeStoredSpeakerAvatarFile,
+  removeStoredBackgroundImageFile,
   resolveStoredDocumentPath
 } = require('../middleware/conferenceDocumentUpload');
 
@@ -29,6 +31,19 @@ function extractDocumentFiles(files) {
 function extractSpeakerAvatarFiles(files) {
   if (!files || Array.isArray(files)) return [];
   return Array.isArray(files.speakerAvatars) ? files.speakerAvatars : [];
+}
+
+function extractBackgroundImageFile(files) {
+  if (!files || Array.isArray(files)) return null;
+  return Array.isArray(files.backgroundImage) && files.backgroundImage[0]
+    ? files.backgroundImage[0]
+    : null;
+}
+
+function resolveUploadedBackgroundImageUrl(file) {
+  if (!file) return '';
+  return file.validatedBackgroundImageUrl
+    || (file.filename ? `${CONFERENCE_BACKGROUND_URL_PREFIX}${file.filename}` : '');
 }
 
 function extractUploadedDocuments(files) {
@@ -640,6 +655,8 @@ exports.createConference = async (req, res) => {
 
     const qrConfig = normalizeQrConfig(req.body);
     const uploadedDocuments = extractUploadedDocuments(req.files);
+    const uploadedBackgroundFile = extractBackgroundImageFile(req.files);
+    const backgroundImageUrl = resolveUploadedBackgroundImageUrl(uploadedBackgroundFile);
     const speakersResult = parseConferenceSpeakers(
       req.body.speakersPayload,
       [],
@@ -665,6 +682,7 @@ exports.createConference = async (req, res) => {
       maxAttendees: parseInt(req.body.maxAttendees) || 100,
       expectedParticipants: expectedParticipantsResult.value,
       description: req.body.description || '',
+      backgroundImageUrl,
       targetAudience: targetAudience,
       registrationFields: registrationFields,
       qrConfig,
@@ -1276,6 +1294,17 @@ exports.updateConference = async (req, res) => {
       conference.speakers = speakersResult.speakers;
     }
 
+    const previousBackgroundUrl = String(conference.backgroundImageUrl || '').trim();
+    const uploadedBackgroundFile = extractBackgroundImageFile(req.files);
+    const shouldRemoveBackground = parseBooleanFlag(req.body.removeBackgroundImage) === true;
+    let nextBackgroundUrl = previousBackgroundUrl;
+    if (uploadedBackgroundFile) {
+      nextBackgroundUrl = resolveUploadedBackgroundImageUrl(uploadedBackgroundFile);
+    } else if (shouldRemoveBackground) {
+      nextBackgroundUrl = '';
+    }
+    conference.backgroundImageUrl = nextBackgroundUrl;
+
     const removeIds = new Set(normalizeStringArray(req.body.removeDocumentIds));
     const existingDocs = Array.isArray(conference.documents) ? conference.documents : [];
     const docsToRemove = existingDocs.filter(doc => removeIds.has(String(doc._id)));
@@ -1285,10 +1314,14 @@ exports.updateConference = async (req, res) => {
     // Save the updated conference
     await conference.save();
 
-    await Promise.all([
+    const fileRemovals = [
       ...docsToRemove.map(doc => removeStoredDocumentFile(doc.storedName)),
       ...speakersResult.avatarsToRemove.map(avatarUrl => removeStoredSpeakerAvatarFile(avatarUrl))
-    ]);
+    ];
+    if (previousBackgroundUrl && previousBackgroundUrl !== nextBackgroundUrl) {
+      fileRemovals.push(removeStoredBackgroundImageFile(previousBackgroundUrl));
+    }
+    await Promise.all(fileRemovals);
 
     req.flash('success_msg', 'Hội nghị đã được cập nhật thành công!');
     res.status(200).json({
@@ -1345,6 +1378,9 @@ exports.deleteConference = async (req, res) => {
     }
     if (Array.isArray(conference.speakers) && conference.speakers.length > 0) {
       await Promise.all(conference.speakers.map(speaker => removeStoredSpeakerAvatarFile(speaker.avatarUrl)));
+    }
+    if (conference.backgroundImageUrl) {
+      await removeStoredBackgroundImageFile(conference.backgroundImageUrl);
     }
 
     req.flash('success_msg', 'Hội nghị đã được xóa thành công!');

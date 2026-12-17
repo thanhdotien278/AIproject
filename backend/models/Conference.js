@@ -187,6 +187,11 @@ const conferenceSchema = new mongoose.Schema({
     type: String,
     trim: true
   },
+  backgroundImageUrl: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   targetAudience: [{
     type: String,
     enum: [

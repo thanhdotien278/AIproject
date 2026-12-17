@@ -12,9 +12,13 @@ const {
 const CONFERENCE_DOCUMENTS_DIR = path.resolve(__dirname, '../../uploads/conference-documents');
 const CONFERENCE_SPEAKERS_DIR = path.resolve(__dirname, '../../frontend/public/uploads/conference-speakers');
 const CONFERENCE_SPEAKER_AVATAR_URL_PREFIX = '/uploads/conference-speakers/';
+const CONFERENCE_BACKGROUNDS_DIR = path.resolve(__dirname, '../../frontend/public/uploads/conference-backgrounds');
+const CONFERENCE_BACKGROUND_URL_PREFIX = '/uploads/conference-backgrounds/';
 const MAX_DOCUMENT_COUNT = 10;
 const MAX_SPEAKER_AVATAR_COUNT = 30;
 const MAX_SPEAKER_AVATAR_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+const MAX_BACKGROUND_IMAGE_COUNT = 1;
+const MAX_BACKGROUND_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 
 const ALLOWED_SPEAKER_IMAGE_SPECS = {
   '.jpg': { type: 'jpeg', mimes: ['image/jpeg', 'image/pjpeg'] },
@@ -61,6 +65,31 @@ function resolveStoredSpeakerAvatarPath(avatarUrlOrName) {
   return resolvedPath;
 }
 
+function resolveStoredBackgroundImagePath(imageUrlOrName) {
+  let raw = String(imageUrlOrName || '').trim();
+  if (!raw) return null;
+
+  if (raw.startsWith(CONFERENCE_BACKGROUND_URL_PREFIX)) {
+    raw = raw.slice(CONFERENCE_BACKGROUND_URL_PREFIX.length);
+  } else if (raw.startsWith('/')) {
+    return null;
+  }
+
+  if (raw.includes('/') || raw.includes('\\') || raw.includes('..')) {
+    return null;
+  }
+
+  const safeName = path.basename(raw);
+  if (!safeName || safeName === '.' || safeName === '..') {
+    return null;
+  }
+  const resolvedPath = path.resolve(CONFERENCE_BACKGROUNDS_DIR, safeName);
+  if (!resolvedPath.startsWith(CONFERENCE_BACKGROUNDS_DIR + path.sep)) {
+    return null;
+  }
+  return resolvedPath;
+}
+
 async function unlinkIfExists(filePath) {
   if (!filePath) return;
   try {
@@ -78,6 +107,7 @@ function getAllUploadedFiles(files) {
   const result = [];
   if (Array.isArray(files.documents)) result.push(...files.documents);
   if (Array.isArray(files.speakerAvatars)) result.push(...files.speakerAvatars);
+  if (Array.isArray(files.backgroundImage)) result.push(...files.backgroundImage);
   return result;
 }
 
@@ -94,6 +124,11 @@ async function removeStoredDocumentFile(storedName) {
 
 async function removeStoredSpeakerAvatarFile(avatarUrlOrName) {
   const resolvedPath = resolveStoredSpeakerAvatarPath(avatarUrlOrName);
+  await unlinkIfExists(resolvedPath);
+}
+
+async function removeStoredBackgroundImageFile(imageUrlOrName) {
+  const resolvedPath = resolveStoredBackgroundImagePath(imageUrlOrName);
   await unlinkIfExists(resolvedPath);
 }
 
@@ -199,11 +234,76 @@ async function validateUploadedSpeakerAvatarFile(file) {
   };
 }
 
+function isAllowedBackgroundImageCandidate(originalname, mimetype) {
+  const decodedName = decodeOriginalFilename(originalname);
+  const ext = path.extname(decodedName).toLowerCase();
+  const spec = ALLOWED_SPEAKER_IMAGE_SPECS[ext];
+  if (!spec) {
+    return {
+      allowed: false,
+      message: 'Hình nền hội nghị chỉ hỗ trợ định dạng JPG, JPEG, PNG, WEBP hoặc GIF.'
+    };
+  }
+  const normalizedMime = String(mimetype || '').toLowerCase().split(';')[0].trim();
+  if (normalizedMime && !spec.mimes.includes(normalizedMime)) {
+    return {
+      allowed: false,
+      message: 'Định dạng MIME của hình nền hội nghị không hợp lệ.'
+    };
+  }
+  return { allowed: true, ext, expectedType: spec.type };
+}
+
+async function validateUploadedBackgroundImageFile(file) {
+  if (!file || !file.path) {
+    return { valid: false, message: 'Không tìm thấy tệp hình nền hội nghị.' };
+  }
+  const decodedName = decodeOriginalFilename(file.originalname);
+  const ext = path.extname(decodedName).toLowerCase();
+  const spec = ALLOWED_SPEAKER_IMAGE_SPECS[ext];
+  if (!spec) {
+    return { valid: false, message: 'Hình nền hội nghị chỉ hỗ trợ định dạng JPG, JPEG, PNG, WEBP hoặc GIF.' };
+  }
+
+  let size = Number(file.size);
+  if (!Number.isFinite(size) || size <= 0) {
+    try {
+      const stat = await fs.promises.stat(file.path);
+      size = stat.size;
+    } catch {
+      size = 0;
+    }
+  }
+  if (size <= 0) {
+    return { valid: false, message: 'Tệp hình nền hội nghị bị rỗng.' };
+  }
+  if (size > MAX_BACKGROUND_IMAGE_SIZE_BYTES) {
+    return { valid: false, message: 'Kích thước hình nền hội nghị tối đa 10MB.' };
+  }
+
+  const detectedType = await detectImageTypeFromFile(file.path);
+  if (!detectedType) {
+    return { valid: false, message: 'Nội dung tệp không phải là ảnh hợp lệ.' };
+  }
+  if (detectedType !== spec.type) {
+    return { valid: false, message: 'Phần mở rộng ảnh không khớp với nội dung thực tế của tệp.' };
+  }
+
+  const storedName = path.basename(String(file.filename || path.basename(file.path)));
+  return {
+    valid: true,
+    backgroundImageUrl: `${CONFERENCE_BACKGROUND_URL_PREFIX}${storedName}`
+  };
+}
+
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
-    const targetDir = file.fieldname === 'speakerAvatars'
-      ? CONFERENCE_SPEAKERS_DIR
-      : CONFERENCE_DOCUMENTS_DIR;
+    let targetDir = CONFERENCE_DOCUMENTS_DIR;
+    if (file.fieldname === 'speakerAvatars') {
+      targetDir = CONFERENCE_SPEAKERS_DIR;
+    } else if (file.fieldname === 'backgroundImage') {
+      targetDir = CONFERENCE_BACKGROUNDS_DIR;
+    }
     fs.mkdir(targetDir, { recursive: true }, (err) => {
       cb(err, targetDir);
     });
@@ -226,6 +326,15 @@ const fileFilter = (req, file, cb) => {
     }
     return cb(null, true);
   }
+  if (file.fieldname === 'backgroundImage') {
+    const check = isAllowedBackgroundImageCandidate(decodedName, file.mimetype);
+    if (!check.allowed) {
+      const err = new Error(check.message);
+      err.code = 'INVALID_BACKGROUND_IMAGE';
+      return cb(err);
+    }
+    return cb(null, true);
+  }
   const check = isAllowedUploadCandidate(decodedName, file.mimetype);
   if (!check.allowed) {
     const err = new Error(check.message);
@@ -240,14 +349,15 @@ const upload = multer({
   fileFilter,
   limits: {
     fileSize: MAX_DOCUMENT_SIZE_BYTES - 1,
-    files: MAX_DOCUMENT_COUNT + MAX_SPEAKER_AVATAR_COUNT
+    files: MAX_DOCUMENT_COUNT + MAX_SPEAKER_AVATAR_COUNT + MAX_BACKGROUND_IMAGE_COUNT
   }
 });
 
 function uploadConferenceDocuments(req, res, next) {
   upload.fields([
     { name: 'documents', maxCount: MAX_DOCUMENT_COUNT },
-    { name: 'speakerAvatars', maxCount: MAX_SPEAKER_AVATAR_COUNT }
+    { name: 'speakerAvatars', maxCount: MAX_SPEAKER_AVATAR_COUNT },
+    { name: 'backgroundImage', maxCount: MAX_BACKGROUND_IMAGE_COUNT }
   ])(req, res, async (err) => {
     if (err) {
       await cleanupUploadedFiles(req.files);
@@ -263,7 +373,11 @@ function uploadConferenceDocuments(req, res, next) {
           message: 'Số lượng tệp tải lên vượt quá giới hạn cho phép.'
         });
       }
-      if (err.code === 'INVALID_FILE_TYPE' || err.code === 'INVALID_SPEAKER_IMAGE') {
+      if (
+        err.code === 'INVALID_FILE_TYPE' ||
+        err.code === 'INVALID_SPEAKER_IMAGE' ||
+        err.code === 'INVALID_BACKGROUND_IMAGE'
+      ) {
         return res.status(400).json({
           success: false,
           message: err.message
@@ -277,8 +391,9 @@ function uploadConferenceDocuments(req, res, next) {
 
     const docFiles = Array.isArray(req.files?.documents) ? req.files.documents : [];
     const avatarFiles = Array.isArray(req.files?.speakerAvatars) ? req.files.speakerAvatars : [];
+    const backgroundFiles = Array.isArray(req.files?.backgroundImage) ? req.files.backgroundImage : [];
 
-    if (docFiles.length === 0 && avatarFiles.length === 0) {
+    if (docFiles.length === 0 && avatarFiles.length === 0 && backgroundFiles.length === 0) {
       return next();
     }
 
@@ -309,6 +424,19 @@ function uploadConferenceDocuments(req, res, next) {
         file.validatedAvatarUrl = result.avatarUrl;
       }
 
+      for (const file of backgroundFiles) {
+        const result = await validateUploadedBackgroundImageFile(file);
+        if (!result.valid) {
+          await cleanupUploadedFiles(req.files);
+          const displayName = decodeOriginalFilename(file.originalname) || file.filename || 'hình nền hội nghị';
+          return res.status(400).json({
+            success: false,
+            message: `${displayName}: ${result.message}`
+          });
+        }
+        file.validatedBackgroundImageUrl = result.backgroundImageUrl;
+      }
+
       return next();
     } catch (validationError) {
       await cleanupUploadedFiles(req.files);
@@ -325,17 +453,25 @@ module.exports = {
   CONFERENCE_DOCUMENTS_DIR,
   CONFERENCE_SPEAKERS_DIR,
   CONFERENCE_SPEAKER_AVATAR_URL_PREFIX,
+  CONFERENCE_BACKGROUNDS_DIR,
+  CONFERENCE_BACKGROUND_URL_PREFIX,
   MAX_DOCUMENT_COUNT,
   MAX_SPEAKER_AVATAR_COUNT,
   MAX_SPEAKER_AVATAR_SIZE_BYTES,
+  MAX_BACKGROUND_IMAGE_COUNT,
+  MAX_BACKGROUND_IMAGE_SIZE_BYTES,
   resolveStoredDocumentPath,
   resolveStoredSpeakerAvatarPath,
+  resolveStoredBackgroundImagePath,
   getAllUploadedFiles,
   cleanupUploadedFiles,
   removeStoredDocumentFile,
   removeStoredSpeakerAvatarFile,
+  removeStoredBackgroundImageFile,
   isAllowedSpeakerImageCandidate,
+  isAllowedBackgroundImageCandidate,
   detectImageTypeFromFile,
   validateUploadedSpeakerAvatarFile,
+  validateUploadedBackgroundImageFile,
   uploadConferenceDocuments
 };
