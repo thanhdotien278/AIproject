@@ -1,14 +1,14 @@
 <%- contentFor('body') %>
 
 <!-- Conference Selector -->
-<div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-  <div class="flex-1">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-8">
+  <div class="flex-1 min-w-0">
     <h1 class="text-2xl font-bold text-slate-900 mb-2">Dashboard</h1>
-    <div class="flex flex-col md:flex-row md:items-center gap-2">
-      <div class="flex items-center">
-        <label for="conference-select" class="text-slate-700 font-medium mr-4">Choose Conference:</label>
-        <div class="relative flex-1">
-          <select id="conference-select" class="block w-full min-w-[240px] appearance-none rounded-xl border border-slate-200 bg-white px-4 py-2.5 pr-10 text-sm text-slate-900 shadow-sm outline-none transition focus:border-cyan-400/60 focus:ring-4 focus:ring-cyan-400/15">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+        <label for="conference-select" class="text-slate-700 font-medium sm:mr-2 shrink-0">Choose Conference:</label>
+        <div class="relative flex-1 min-w-0">
+          <select id="conference-select" class="block w-full sm:min-w-[240px] appearance-none rounded-xl border border-slate-200 bg-white px-4 py-2.5 pr-10 text-sm text-slate-900 shadow-sm outline-none transition focus:border-cyan-400/60 focus:ring-4 focus:ring-cyan-400/15">
             <% if (typeof conferences !== 'undefined' && conferences.length > 0) { %>
               <% conferences.forEach((conference, index) => { %>
                 <option value="<%= conference.code %>" <%= index === 0 ? 'selected' : '' %>><%= conference.name %></option>
@@ -26,7 +26,7 @@
       </div>
 
       <!-- Conference Action Buttons moved next to dropdown -->
-      <div class="flex items-center gap-2 mt-2 md:mt-0">
+      <div class="flex flex-wrap items-center gap-2">
         <button id="select-conference-btn" class="conference-action-btn btn inline-flex items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-sm font-medium text-sky-800 shadow-sm transition hover:bg-sky-100 focus:outline-none focus:ring-4 focus:ring-sky-300/30">
           Select
         </button>
@@ -37,7 +37,7 @@
     </div>
   </div>
 
-  <div class="flex items-center justify-end mt-4 md:mt-0">
+  <div class="flex items-center justify-start sm:justify-end">
     <!-- New Conference Button -->
     <button id="new-conference-btn" class="btn inline-flex items-center rounded-xl border border-cyan-200 bg-cyan-50 px-4 py-2.5 text-sm font-semibold text-cyan-900 shadow-sm transition hover:bg-cyan-100 focus:outline-none focus:ring-4 focus:ring-cyan-300/30">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-cyan-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -52,19 +52,19 @@
 <div id="conference-info" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-black/5 mb-8 hidden">
   <h2 class="text-xl font-semibold text-slate-900 mb-4">Conference Information</h2>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-    <div>
+    <div class="overflow-x-auto w-full">
       <p class="text-slate-500 mb-1">Conference Name</p>
       <p class="text-lg font-medium text-slate-900" id="conf-name">-</p>
     </div>
-    <div>
+    <div class="overflow-x-auto w-full">
       <p class="text-slate-500 mb-1">Location</p>
       <p class="text-lg font-medium text-slate-900" id="conf-location">-</p>
     </div>
-    <div>
+    <div class="overflow-x-auto w-full">
       <p class="text-slate-500 mb-1">Time</p>
       <p class="text-lg font-medium text-slate-900" id="conf-time">-</p>
     </div>
-    <div>
+    <div class="overflow-x-auto w-full">
       <p class="text-slate-500 mb-1">Dates</p>
       <p class="text-lg font-medium text-slate-900" id="conf-dates">-</p>
     </div>
@@ -76,7 +76,7 @@
   <!-- Total Registrations -->
   <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-black/5">
     <div class="flex justify-between items-start">
-      <div>
+      <div class="overflow-x-auto w-full">
         <p class="text-slate-500 text-sm">Total Registrations</p>
         <h2 class="text-3xl font-bold text-slate-900" id="total-registrations"><%= stats.totalParticipants %></h2>
       </div>
@@ -91,7 +91,7 @@
   <!-- Lunch -->
   <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-black/5">
     <div class="flex justify-between items-start">
-      <div>
+      <div class="overflow-x-auto w-full">
         <p class="text-slate-500 text-sm">Lunch Registrations</p>
         <h2 class="text-3xl font-bold text-slate-900" id="lunch-count"><%= stats.lunchCount %></h2>
       </div>
@@ -104,7 +104,7 @@
   <!-- Dinner -->
   <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-black/5">
     <div class="flex justify-between items-start">
-      <div>
+      <div class="overflow-x-auto w-full">
         <p class="text-slate-500 text-sm">Dinner Registrations</p>
         <h2 class="text-3xl font-bold text-slate-900" id="dinner-count"><%= stats.dinnerCount %></h2>
       </div>
@@ -117,7 +117,7 @@
   <!-- Transport -->
   <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-black/5">
     <div class="flex justify-between items-start">
-      <div>
+      <div class="overflow-x-auto w-full">
         <p class="text-slate-500 text-sm">Transport Registrations</p>
         <h2 class="text-3xl font-bold text-slate-900" id="transport-count"><%= stats.transportCount %></h2>
       </div>
@@ -130,7 +130,7 @@
   <!-- Hoc Vien -->
   <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-black/5">
     <div class="flex justify-between items-start">
-      <div>
+      <div class="overflow-x-auto w-full">
         <p class="text-slate-500 text-sm">Học viện Registrations</p>
         <h2 class="text-3xl font-bold text-slate-900" id="hocvien-count"><%= stats.hocVienCount %></h2>
       </div>
@@ -143,7 +143,7 @@
   <!-- Don Vi Ngoai -->
   <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-black/5">
     <div class="flex justify-between items-start">
-      <div>
+      <div class="overflow-x-auto w-full">
         <p class="text-slate-500 text-sm">Đơn vị ngoài Registrations</p>
         <h2 class="text-3xl font-bold text-slate-900" id="donvingoai-count"><%= stats.donViNgoaiCount %></h2>
       </div>
@@ -193,7 +193,7 @@
     </p>
   </div>
 
-  <div>
+  <div class="overflow-x-auto w-full">
     <% if (participants.length === 0) { %>
       <div class="p-6 text-center text-slate-500">
         <p>No participants registered yet.</p>
@@ -386,48 +386,48 @@
 
         <!-- Basic Information -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-id-display" class="block text-sm font-medium text-gray-700 mb-1">Participant ID</label>
             <input type="text" id="participant-id-display" class="form-input w-full bg-gray-100 border border-gray-300 rounded-md py-2 px-3 text-gray-700" readonly>
             <p class="text-xs text-gray-500 mt-1">ID cannot be changed</p>
           </div>
 
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-name" class="block text-sm font-medium text-gray-700 mb-1">Name <span class="text-red-500">*</span></label>
             <input type="text" id="participant-name" name="name" autocomplete="name" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700" required>
           </div>
 
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-email" class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
             <input type="email" id="participant-email" name="email" autocomplete="email" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700" required>
           </div>
 
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-phone" class="block text-sm font-medium text-gray-700 mb-1">Phone <span class="text-red-500">*</span></label>
             <input type="tel" id="participant-phone" name="phone" autocomplete="tel" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700" required>
           </div>
 
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-workunit" class="block text-sm font-medium text-gray-700 mb-1">Work Unit</label>
             <input type="text" id="participant-workunit" name="workunit" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
           </div>
 
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-rank" class="block text-sm font-medium text-gray-700 mb-1">Rank</label>
             <input type="text" id="participant-rank" name="rank" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
           </div>
 
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-academic" class="block text-sm font-medium text-gray-700 mb-1">Academic</label>
             <input type="text" id="participant-academic" name="academic" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
           </div>
 
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-position" class="block text-sm font-medium text-gray-700 mb-1">Position</label>
             <input type="text" id="participant-position" name="position" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
           </div>
 
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-target-audience" class="block text-sm font-medium text-gray-700 mb-1">Đối tượng</label>
             <select id="participant-target-audience" name="targetAudience" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
               <option value="">Select Target Audience</option>
@@ -439,12 +439,12 @@
             </select>
           </div>
 
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-role" class="block text-sm font-medium text-gray-700 mb-1">Role</label>
             <input type="text" id="participant-role" name="role" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
           </div>
 
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-speciality" class="block text-sm font-medium text-gray-700 mb-1">Speciality</label>
             <input type="text" id="participant-speciality" name="speciality" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
           </div>
@@ -478,19 +478,19 @@
         </div>
 
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-feedback" class="block text-sm font-medium text-gray-700 mb-1">Feedback</label>
             <textarea id="participant-feedback" name="feedback" rows="3" class="form-textarea w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700"></textarea>
           </div>
 
-          <div>
+          <div class="overflow-x-auto w-full">
             <label for="participant-questions" class="block text-sm font-medium text-gray-700 mb-1">Questions</label>
             <textarea id="participant-questions" name="questions" rows="3" class="form-textarea w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700"></textarea>
           </div>
         </div>
 
         <!-- Registration Time (read-only) -->
-        <div>
+        <div class="overflow-x-auto w-full">
           <label for="participant-registration-time" class="block text-sm font-medium text-gray-700 mb-1">Registration Time</label>
           <input type="text" id="participant-registration-time" class="form-input w-full bg-gray-100 border border-gray-300 rounded-md py-2 px-3 text-gray-700" readonly>
         </div>

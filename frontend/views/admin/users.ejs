@@ -1,13 +1,13 @@
 <%- contentFor('body') %>
 
-<div class="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
-  <div class="flex-1">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-8">
+  <div class="flex-1 min-w-0">
     <h1 class="text-2xl font-bold text-gray-800 mb-2">User Management</h1>
     <p class="text-gray-600">Manage admin users and their permissions</p>
   </div>
   
   <!-- Add User Button -->
-  <button id="new-user-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white flex items-center">
+  <button id="new-user-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white flex items-center self-start sm:self-auto">
     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
     </svg>
@@ -33,7 +33,7 @@
     <h2 class="text-lg font-semibold text-gray-800">User Accounts</h2>
   </div>
   
-  <div class="overflow-x-auto">
+  <div class="overflow-x-auto w-full">
     <% if (users.length === 0) { %>
       <div class="p-6 text-center text-gray-500">
         <p>No users found. Create a new user to get started.</p>
@@ -100,7 +100,7 @@
 
 <!-- Add/Edit User Modal -->
 <div id="user-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="bg-white rounded-lg max-w-md w-full mx-4">
+  <div class="bg-white rounded-lg max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
       <h3 class="text-lg font-semibold text-gray-800" id="modal-title">Add New User</h3>
       <button type="button" id="close-modal" aria-label="Đóng hộp thoại" class="text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
@@ -177,7 +177,7 @@
 
 <!-- Delete Confirmation Modal -->
 <div id="delete-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
-  <div class="bg-white rounded-lg max-w-md w-full mx-4">
+  <div class="bg-white rounded-lg max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
     <div class="px-6 py-4 border-b border-gray-200">
       <h3 class="text-lg font-semibold text-gray-800" id="delete-modal-title">Confirm Delete</h3>
     </div>
