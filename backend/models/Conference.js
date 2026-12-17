@@ -37,6 +37,39 @@ const qrConfigSchema = new mongoose.Schema({
   }]
 }, { _id: false });
 
+const conferenceDocumentSchema = new mongoose.Schema({
+  originalName: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  storedName: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  mimeType: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  extension: {
+    type: String,
+    required: true,
+    enum: ['.pdf', '.doc', '.docx', '.ppt', '.pptx']
+  },
+  size: {
+    type: Number,
+    required: true,
+    min: 1,
+    max: 100 * 1024 * 1024 - 1
+  },
+  uploadedAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
 const conferenceSchema = new mongoose.Schema({
   code: {
     type: String,
@@ -157,6 +190,10 @@ const conferenceSchema = new mongoose.Schema({
   qrConfig: {
     type: qrConfigSchema,
     default: () => ({})
+  },
+  documents: {
+    type: [conferenceDocumentSchema],
+    default: []
   },
   createdAt: {
     type: Date,

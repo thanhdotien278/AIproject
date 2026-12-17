@@ -1,9 +1,19 @@
 const fs = require('fs').promises;
 const path = require('path');
 const nodemailer = require('nodemailer');
+const { resolveStoredDocumentPath } = require('../middleware/conferenceDocumentUpload');
 
 const DOCUMENTS_URL = 'https://www.dropbox.com/scl/fo/0nw2t52pl79wcw265sbwt/AOd0TgYzqKsF-F_GVh7VtAM?rlkey=bwhbinla2xy225l2pad63nrk0&st=cfehaqz2&dl=0';
 const DEFAULT_REGISTRATION_FIELDS = ['name', 'email', 'phone'];
+
+function escapeHtml(value) {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 const transporter = nodemailer.createTransport({
   service: process.env.EMAIL_SERVICE || 'gmail',
@@ -17,8 +27,29 @@ function isRegistrationEmailConfigured() {
   return Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS);
 }
 
-async function getRegistrationEmailAttachments() {
+async function getRegistrationEmailAttachments(conference = null) {
   const attachments = [];
+
+  if (conference && Array.isArray(conference.documents) && conference.documents.length > 0) {
+    for (const doc of conference.documents) {
+      const filePath = resolveStoredDocumentPath(doc?.storedName);
+      if (!filePath) continue;
+      try {
+        await fs.access(filePath);
+        attachments.push({
+          filename: doc.originalName || path.basename(filePath),
+          path: filePath,
+          ...(doc.mimeType ? { contentType: doc.mimeType } : {})
+        });
+      } catch (accessError) {
+        if (accessError.code !== 'ENOENT') {
+          console.error('Error accessing conference document:', accessError);
+        }
+      }
+    }
+    return attachments;
+  }
+
   const downloadsPath = path.join(__dirname, '../../frontend/public/downloads');
 
   try {
@@ -43,6 +74,20 @@ async function getRegistrationEmailAttachments() {
 function buildRegistrationConfirmationEmail(participant, conference, options = {}) {
   const registrationFields = options.registrationFields || conference.registrationFields || DEFAULT_REGISTRATION_FIELDS;
   const attachments = options.attachments || [];
+  const conferenceDocs = Array.isArray(conference?.documents) ? conference.documents : [];
+  const documentsSectionHtml = conferenceDocs.length > 0
+    ? `
+        <p><strong>Tài liệu hội nghị đính kèm:</strong></p>
+        <ul>
+          ${conferenceDocs.map(doc => `<li>${escapeHtml(doc.originalName || doc.storedName)}</li>`).join('')}
+        </ul>
+      `
+    : `
+        <p><strong>Link để tải tài liệu hội nghị:</strong><br>
+        <a href="${DOCUMENTS_URL}" target="_blank" style="color: #007bff; text-decoration: none;">
+        Tài liệu hội nghị - Dropbox
+        </a></p>
+      `;
 
   return {
     from: process.env.EMAIL_USER,
@@ -78,10 +123,7 @@ function buildRegistrationConfirmationEmail(participant, conference, options = {
         </ul>
         <p>Chúng tôi rất mong được đón tiếp bạn tại sự kiện.</p>
         ${attachments.length > 0 ? '<p><strong>Vui lòng kiểm tra các tài liệu quan trọng được đính kèm trong email này.</strong></p>' : ''}
-        <p><strong>Link để tải tài liệu hội nghị:</strong><br>
-        <a href="${DOCUMENTS_URL}" target="_blank" style="color: #007bff; text-decoration: none;">
-        Tài liệu hội nghị - Dropbox
-        </a></p>
+        ${documentsSectionHtml}
         <p>Trân trọng,<br>Ban tổ chức ${conference.name}</p>
       `,
     attachments
@@ -95,7 +137,7 @@ async function sendRegistrationConfirmationEmail(participant, conference, option
     throw error;
   }
 
-  const attachments = options.attachments || await getRegistrationEmailAttachments();
+  const attachments = options.attachments || await getRegistrationEmailAttachments(conference);
   const mailOptions = buildRegistrationConfirmationEmail(participant, conference, {
     ...options,
     attachments

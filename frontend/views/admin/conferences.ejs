@@ -32,7 +32,14 @@
         <tbody class="bg-white divide-y divide-gray-200">
           <% conferences.forEach(conference => { %>
             <tr>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= conference.name %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                <div><%= conference.name %></div>
+                <% if (Array.isArray(conference.documents) && conference.documents.length > 0) { %>
+                  <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                    <%= conference.documents.length %> tài liệu đính kèm
+                  </span>
+                <% } %>
+              </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600"><%= conference.code %></td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 tabular-nums"><%= new Date(conference.startDate).toLocaleDateString('vi-VN') %></td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 tabular-nums"><%= new Date(conference.endDate).toLocaleDateString('vi-VN') %></td>
@@ -86,6 +93,10 @@
       <button type="button" role="tab" id="conf-tab-btn-qr" data-tab="qr" aria-selected="false" aria-controls="conf-tab-panel-qr"
               class="conf-tab-btn px-3 py-3 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-gray-900 whitespace-nowrap">
         3. Cấu hình QR Check-in
+      </button>
+      <button type="button" role="tab" id="conf-tab-btn-documents" data-tab="documents" aria-selected="false" aria-controls="conf-tab-panel-documents"
+              class="conf-tab-btn px-3 py-3 text-sm font-medium border-b-2 border-transparent text-gray-600 hover:text-gray-900 whitespace-nowrap">
+        4. Tài liệu đính kèm
       </button>
     </div>
 
@@ -336,6 +347,49 @@
           </div>
         </div>
       </div>
+
+      <!-- Tab 4: Conference Documents -->
+      <div id="conf-tab-panel-documents" data-tab-panel="documents" role="tabpanel" aria-labelledby="conf-tab-btn-documents" class="space-y-4 hidden">
+        <div class="border border-gray-200 rounded-md p-4 bg-gray-50 space-y-4">
+          <div>
+            <h4 class="text-sm font-semibold text-gray-800">Tài liệu đính kèm gửi khách tham quan</h4>
+            <p class="mt-1 text-xs text-slate-600">
+              Các tài liệu tải lên tại đây sẽ được đính kèm trực tiếp trong email xác nhận gửi khách tham quan.
+              Chỉ hỗ trợ file <strong>PDF, PPT, PPTX, DOC, DOCX</strong> và mỗi file phải có dung lượng <strong>dưới 100MB</strong>.
+            </p>
+          </div>
+
+          <div>
+            <label for="conference-documents-input"
+                   class="flex flex-col items-center justify-center w-full p-5 border-2 border-dashed border-blue-300 rounded-lg bg-white hover:bg-blue-50/50 cursor-pointer transition-colors">
+              <svg class="w-8 h-8 text-blue-600 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <span class="text-sm font-medium text-blue-700">Chọn tài liệu để đính kèm</span>
+              <span class="mt-1 text-xs text-slate-500">Hỗ trợ nhiều file: .pdf, .ppt, .pptx, .doc, .docx (&lt; 100MB / file)</span>
+            </label>
+            <input
+              type="file"
+              id="conference-documents-input"
+              name="documents"
+              multiple
+              accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+              class="sr-only"
+            >
+            <p id="documents-error" class="mt-2 text-xs text-red-600 hidden" role="alert"></p>
+          </div>
+
+          <div id="existing-documents-section" class="hidden space-y-2">
+            <h5 class="text-xs font-semibold uppercase tracking-wider text-slate-600">Tài liệu đã lưu</h5>
+            <ul id="existing-documents-list" class="divide-y divide-gray-200 bg-white border border-gray-200 rounded-md"></ul>
+          </div>
+
+          <div id="pending-documents-section" class="hidden space-y-2">
+            <h5 class="text-xs font-semibold uppercase tracking-wider text-slate-600">Tài liệu mới chờ tải lên</h5>
+            <ul id="pending-documents-list" class="divide-y divide-gray-200 bg-white border border-gray-200 rounded-md"></ul>
+          </div>
+        </div>
+      </div>
     </form>
 
     <!-- Modal Footer -->
@@ -501,7 +555,188 @@
     const useCurrentIpBtn = document.getElementById('use-current-ip-btn');
     const conferenceTimeInput = document.getElementById('conference-time');
     const syncQrFromScheduleBtn = document.getElementById('sync-qr-from-schedule-btn');
+    const documentsInput = document.getElementById('conference-documents-input');
+    const documentsErrorEl = document.getElementById('documents-error');
+    const existingDocumentsSection = document.getElementById('existing-documents-section');
+    const existingDocumentsList = document.getElementById('existing-documents-list');
+    const pendingDocumentsSection = document.getElementById('pending-documents-section');
+    const pendingDocumentsList = document.getElementById('pending-documents-list');
+    const MAX_DOCUMENT_SIZE_BYTES = 100 * 1024 * 1024;
+    const ALLOWED_DOCUMENT_EXTENSIONS = ['.pdf', '.doc', '.docx', '.ppt', '.pptx'];
     let qrConfigTouched = false;
+    let currentConferenceId = '';
+    let existingDocuments = [];
+    let removedDocumentIds = new Set();
+    let pendingDocumentFiles = [];
+
+    const formatFileSize = (bytes) => {
+      const num = Number(bytes) || 0;
+      if (num >= 1024 * 1024) return `${(num / (1024 * 1024)).toFixed(2)} MB`;
+      if (num >= 1024) return `${Math.max(1, Math.round(num / 1024))} KB`;
+      return `${num} B`;
+    };
+
+    const showDocumentsError = (message) => {
+      if (!documentsErrorEl) return;
+      if (message) {
+        documentsErrorEl.textContent = message;
+        documentsErrorEl.classList.remove('hidden');
+      } else {
+        documentsErrorEl.textContent = '';
+        documentsErrorEl.classList.add('hidden');
+      }
+    };
+
+    const renderExistingDocuments = () => {
+      if (!existingDocumentsSection || !existingDocumentsList) return;
+      existingDocumentsList.textContent = '';
+      if (!existingDocuments.length) {
+        existingDocumentsSection.classList.add('hidden');
+        return;
+      }
+      existingDocumentsSection.classList.remove('hidden');
+
+      existingDocuments.forEach((doc) => {
+        const docId = String(doc._id || '');
+        const isRemoved = removedDocumentIds.has(docId);
+        const li = document.createElement('li');
+        li.className = 'px-3 py-2.5 flex items-center justify-between gap-3 text-sm';
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'min-w-0 flex-1';
+
+        const nameEl = document.createElement('p');
+        nameEl.className = `font-medium truncate ${isRemoved ? 'line-through text-slate-400' : 'text-gray-800'}`;
+        nameEl.textContent = doc.originalName || doc.storedName || 'Tài liệu';
+
+        const metaEl = document.createElement('p');
+        metaEl.className = 'text-xs text-slate-500';
+        metaEl.textContent = isRemoved
+          ? `${formatFileSize(doc.size)} • Sẽ xóa khi lưu`
+          : formatFileSize(doc.size);
+
+        infoDiv.appendChild(nameEl);
+        infoDiv.appendChild(metaEl);
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'flex items-center gap-3 shrink-0';
+
+        if (!isRemoved && currentConferenceId && docId) {
+          const downloadLink = document.createElement('a');
+          downloadLink.href = `/admin/conferences/${currentConferenceId}/documents/${docId}`;
+          downloadLink.className = 'text-xs font-medium text-blue-600 hover:text-blue-800';
+          downloadLink.textContent = 'Tải xuống';
+          actionsDiv.appendChild(downloadLink);
+        }
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = isRemoved
+          ? 'text-xs font-medium text-slate-600 hover:text-slate-900'
+          : 'text-xs font-medium text-red-600 hover:text-red-800';
+        toggleBtn.textContent = isRemoved ? 'Hoàn tác' : 'Xóa';
+        toggleBtn.addEventListener('click', () => {
+          if (isRemoved) {
+            removedDocumentIds.delete(docId);
+          } else {
+            removedDocumentIds.add(docId);
+          }
+          renderExistingDocuments();
+        });
+        actionsDiv.appendChild(toggleBtn);
+
+        li.appendChild(infoDiv);
+        li.appendChild(actionsDiv);
+        existingDocumentsList.appendChild(li);
+      });
+    };
+
+    const renderPendingDocuments = () => {
+      if (!pendingDocumentsSection || !pendingDocumentsList) return;
+      pendingDocumentsList.textContent = '';
+      if (!pendingDocumentFiles.length) {
+        pendingDocumentsSection.classList.add('hidden');
+        return;
+      }
+      pendingDocumentsSection.classList.remove('hidden');
+
+      pendingDocumentFiles.forEach((file, index) => {
+        const li = document.createElement('li');
+        li.className = 'px-3 py-2.5 flex items-center justify-between gap-3 text-sm';
+
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'min-w-0 flex-1';
+
+        const nameEl = document.createElement('p');
+        nameEl.className = 'font-medium text-gray-800 truncate';
+        nameEl.textContent = file.name;
+
+        const metaEl = document.createElement('p');
+        metaEl.className = 'text-xs text-slate-500';
+        metaEl.textContent = `${formatFileSize(file.size)} • Chờ tải lên`;
+
+        infoDiv.appendChild(nameEl);
+        infoDiv.appendChild(metaEl);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'text-xs font-medium text-red-600 hover:text-red-800 shrink-0';
+        removeBtn.textContent = 'Bỏ chọn';
+        removeBtn.addEventListener('click', () => {
+          pendingDocumentFiles.splice(index, 1);
+          renderPendingDocuments();
+        });
+
+        li.appendChild(infoDiv);
+        li.appendChild(removeBtn);
+        pendingDocumentsList.appendChild(li);
+      });
+    };
+
+    const resetDocumentsState = (conferenceId = '', docs = []) => {
+      currentConferenceId = conferenceId || '';
+      existingDocuments = Array.isArray(docs) ? docs : [];
+      removedDocumentIds = new Set();
+      pendingDocumentFiles = [];
+      if (documentsInput) documentsInput.value = '';
+      showDocumentsError('');
+      renderExistingDocuments();
+      renderPendingDocuments();
+    };
+
+    if (documentsInput) {
+      documentsInput.addEventListener('change', () => {
+        const selectedFiles = Array.from(documentsInput.files || []);
+        const rejectedMessages = [];
+
+        selectedFiles.forEach((file) => {
+          const lowerName = (file.name || '').toLowerCase();
+          const hasAllowedExt = ALLOWED_DOCUMENT_EXTENSIONS.some(ext => lowerName.endsWith(ext));
+          if (!hasAllowedExt) {
+            rejectedMessages.push(`"${file.name}" không đúng định dạng (chỉ nhận PDF, PPT, PPTX, DOC, DOCX).`);
+            return;
+          }
+          if (file.size <= 0) {
+            rejectedMessages.push(`"${file.name}" bị rỗng.`);
+            return;
+          }
+          if (file.size >= MAX_DOCUMENT_SIZE_BYTES) {
+            rejectedMessages.push(`"${file.name}" vượt quá giới hạn dưới 100MB.`);
+            return;
+          }
+          pendingDocumentFiles.push(file);
+        });
+
+        documentsInput.value = '';
+        if (rejectedMessages.length > 0) {
+          showDocumentsError(rejectedMessages.join(' '));
+          notify(rejectedMessages[0], 'error');
+        } else {
+          showDocumentsError('');
+        }
+        renderPendingDocuments();
+      });
+    }
 
     const syncQrFieldsFromSchedule = () => {
       const startVal = startDateInput ? startDateInput.value : '';
@@ -643,6 +878,7 @@
       document.getElementById('expected-participants').value = 0;
       setQrConfigFields();
       qrConfigTouched = false;
+      resetDocumentsState('', []);
       // Clear location selection (set to default disabled option)
       document.getElementById('conference-location-select').selectedIndex = 0;
       // Reset registration field checkboxes (except required ones)
@@ -769,6 +1005,14 @@
       selectedTargetAudience.forEach(audience => {
         formData.append('targetAudience', audience);
       });
+
+      formData.delete('documents');
+      pendingDocumentFiles.forEach((file) => {
+        formData.append('documents', file);
+      });
+      removedDocumentIds.forEach((docId) => {
+        formData.append('removeDocumentIds', docId);
+      });
       
       // You might want to disable the save button here to prevent double submission
       saveConferenceBtn.disabled = true;
@@ -788,7 +1032,7 @@
         // --- AJAX Submission Example (replace standard submission if preferred) ---
         const response = await fetch(url, {
             method: method,
-            body: new URLSearchParams(formData) // Send as form-urlencoded data
+            body: formData
         });
 
         if (response.ok) {
@@ -854,6 +1098,7 @@
             document.getElementById('description').value = conf.description || '';
             setQrConfigFields(conf.qrConfig, conf);
             qrConfigTouched = false;
+            resetDocumentsState(conf._id, conf.documents || []);
 
             // Reset and check registration field checkboxes
             const checkboxes = regFieldsContainer.querySelectorAll('input[name="registrationFields"]:not(:disabled)');

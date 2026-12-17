@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const adminController = require('../controllers/adminController');
+const { uploadConferenceDocuments } = require('../middleware/conferenceDocumentUpload');
 
 // GET /admin/login - Show login page
 router.get('/login', adminController.showLoginPage);
@@ -30,13 +31,16 @@ router.get('/settings', adminController.isAuthenticated, adminController.showSet
 router.post('/settings', adminController.isAuthenticated, adminController.updateSettings);
 
 // POST /admin/conferences/create - Create new conference (protected)
-router.post('/conferences/create', adminController.isAuthenticated, adminController.createConference);
+router.post('/conferences/create', adminController.isAuthenticated, uploadConferenceDocuments, adminController.createConference);
 
 // GET /admin/conferences - Show conference management page (protected) 
 router.get('/conferences', adminController.isAuthenticated, adminController.showConferencesPage);
 
 // POST /admin/conferences/update/:id - Update conference (protected)
-router.post('/conferences/update/:id', adminController.isAuthenticated, adminController.updateConference);
+router.post('/conferences/update/:id', adminController.isAuthenticated, uploadConferenceDocuments, adminController.updateConference);
+
+// GET /admin/conferences/:id/documents/:docId - Download conference document (protected)
+router.get('/conferences/:id/documents/:docId', adminController.isAuthenticated, adminController.downloadConferenceDocument);
 
 // DELETE /admin/conferences/delete/:id - Delete conference (protected)
 router.delete('/conferences/delete/:id', adminController.isAuthenticated, adminController.deleteConference);
