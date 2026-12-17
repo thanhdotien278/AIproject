@@ -81,6 +81,21 @@ const conferenceSpeakerSchema = new mongoose.Schema({
     required: true,
     trim: true
   },
+  speechTitle: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  speechTime: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  speechDate: {
+    type: String,
+    trim: true,
+    default: ''
+  },
   avatarUrl: {
     type: String,
     trim: true,

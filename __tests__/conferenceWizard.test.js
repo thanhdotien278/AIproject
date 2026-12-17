@@ -173,8 +173,13 @@ describe('conferences modal wizard wiring', () => {
     expect(conferencesViewSrc).toContain('id="conference-step-indicator"');
     expect(conferencesViewSrc).toContain('4. Tài liệu đính kèm (Tùy chọn)');
     expect(conferencesViewSrc).toContain('5. Diễn giả (Tùy chọn)');
+    expect(conferencesViewSrc).toContain('id="conference-modal-conference-name"');
+    expect(conferencesViewSrc).toContain('h-[90vh] sm:h-[85vh]');
     expect(conferencesViewSrc).toContain('id="speaker-full-name"');
     expect(conferencesViewSrc).toContain('id="speaker-work-unit"');
+    expect(conferencesViewSrc).toContain('id="speaker-speech-title"');
+    expect(conferencesViewSrc).toContain('id="speaker-speech-date"');
+    expect(conferencesViewSrc).toContain('id="speaker-speech-time"');
     expect(conferencesViewSrc).toContain('id="speaker-avatar-input"');
 
     const resetCalls = conferencesViewSrc.match(/resetConferenceWizard\(\);/g) || [];

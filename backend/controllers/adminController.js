@@ -35,6 +35,20 @@ function extractUploadedDocuments(files) {
   return extractDocumentFiles(files).map(file => file?.validatedDocument).filter(Boolean);
 }
 
+function isValidIsoDateString(value) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
 function parseConferenceSpeakers(rawSpeakersPayload, existingSpeakers = [], uploadedAvatarFiles = []) {
   if (rawSpeakersPayload === undefined) {
     return {
@@ -76,10 +90,19 @@ function parseConferenceSpeakers(rawSpeakersPayload, existingSpeakers = [], uplo
     const item = items[i] || {};
     const fullName = String(item.fullName || '').trim();
     const workUnit = String(item.workUnit || '').trim();
+    const speechTitle = String(item.speechTitle || '').trim();
+    const speechTime = String(item.speechTime || '').trim();
+    const speechDate = String(item.speechDate || '').trim();
 
     if (!fullName || !workUnit) {
       return {
         error: `Diễn giả #${i + 1}: Vui lòng nhập đầy đủ họ tên và đơn vị công tác.`
+      };
+    }
+
+    if (speechDate && !isValidIsoDateString(speechDate)) {
+      return {
+        error: `Diễn giả #${i + 1}: Ngày phát biểu không hợp lệ (YYYY-MM-DD).`
       };
     }
 
@@ -112,6 +135,9 @@ function parseConferenceSpeakers(rawSpeakersPayload, existingSpeakers = [], uplo
     const speakerEntry = {
       fullName,
       workUnit,
+      speechTitle,
+      speechTime,
+      speechDate,
       avatarUrl
     };
     if (matchedExisting && matchedExisting._id) {

@@ -37,6 +37,9 @@ describe('Conference speakers schema', () => {
         {
           fullName: 'GS.TS. Nguyễn Văn A',
           workUnit: 'Học viện Quân y',
+          speechTitle: 'Ứng dụng AI trong Y học',
+          speechTime: '08:30 - 09:00',
+          speechDate: '2026-12-20',
           avatarUrl: '/uploads/conference-speakers/a.png'
         }
       ]
@@ -45,6 +48,9 @@ describe('Conference speakers schema', () => {
     expect(confWithSpeakers.speakers).toHaveLength(1);
     expect(confWithSpeakers.speakers[0].fullName).toBe('GS.TS. Nguyễn Văn A');
     expect(confWithSpeakers.speakers[0].workUnit).toBe('Học viện Quân y');
+    expect(confWithSpeakers.speakers[0].speechTitle).toBe('Ứng dụng AI trong Y học');
+    expect(confWithSpeakers.speakers[0].speechTime).toBe('08:30 - 09:00');
+    expect(confWithSpeakers.speakers[0].speechDate).toBe('2026-12-20');
   });
 
   test('rejects speaker missing fullName or workUnit', () => {
@@ -191,7 +197,14 @@ describe('adminController conference speakers lifecycle', () => {
           location: '507f1f77bcf86cd799439011',
           targetAudience: ['Sĩ quan'],
           speakersPayload: JSON.stringify([
-            { fullName: 'GS.TS. Nguyễn Văn A', workUnit: 'Học viện Quân y', avatarFileIndex: 0 }
+            {
+              fullName: 'GS.TS. Nguyễn Văn A',
+              workUnit: 'Học viện Quân y',
+              speechTitle: 'Báo cáo khai mạc',
+              speechTime: '08:00 - 08:30',
+              speechDate: '2026-12-20',
+              avatarFileIndex: 0
+            }
           ])
         },
         files: {
@@ -210,6 +223,9 @@ describe('adminController conference speakers lifecycle', () => {
         {
           fullName: 'GS.TS. Nguyễn Văn A',
           workUnit: 'Học viện Quân y',
+          speechTitle: 'Báo cáo khai mạc',
+          speechTime: '08:00 - 08:30',
+          speechDate: '2026-12-20',
           avatarUrl: `${CONFERENCE_SPEAKER_AVATAR_URL_PREFIX}${avatar1}`
         }
       ]);
@@ -240,6 +256,36 @@ describe('adminController conference speakers lifecycle', () => {
 
       expect(resDup.status).toHaveBeenCalledWith(400);
       expect(fs.existsSync(avatar2Path)).toBe(false);
+
+      // Invalid speechDate (e.g. 2026-02-31) must fail and clean up uploaded avatar
+      const avatar3 = `test-spk-invalid-date-${Date.now()}.png`;
+      const avatar3Path = path.join(CONFERENCE_SPEAKERS_DIR, avatar3);
+      fs.writeFileSync(avatar3Path, PNG_MAGIC);
+      const resInvalidDate = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+      await adminController.createConference({
+        body: {
+          code: 'SPK9',
+          name: 'Hội nghị Ngày sai',
+          startDate: '2026-12-20',
+          endDate: '2026-12-20',
+          time: '08:00 - 11:00',
+          location: '507f1f77bcf86cd799439011',
+          speakersPayload: JSON.stringify([
+            { fullName: 'TS. Lê Thị B', workUnit: 'Bệnh viện 108', speechDate: '2026-02-31', avatarFileIndex: 0 }
+          ])
+        },
+        files: {
+          documents: [],
+          speakerAvatars: [{
+            path: avatar3Path,
+            filename: avatar3,
+            validatedAvatarUrl: `${CONFERENCE_SPEAKER_AVATAR_URL_PREFIX}${avatar3}`
+          }]
+        },
+        flash: jest.fn()
+      }, resInvalidDate);
+      expect(resInvalidDate.status).toHaveBeenCalledWith(400);
+      expect(fs.existsSync(avatar3Path)).toBe(false);
     } finally {
       if (fs.existsSync(avatar1Path)) fs.unlinkSync(avatar1Path);
       if (fs.existsSync(avatar2Path)) fs.unlinkSync(avatar2Path);

@@ -76,10 +76,10 @@
 
 <!-- Add/Edit Conference Modal (Initially Hidden) -->
 <div id="conference-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center sm:p-4 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl ring-1 ring-slate-900/10 max-w-4xl w-full max-h-[92vh] sm:max-h-[88vh] flex flex-col overflow-hidden">
+  <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl ring-1 ring-slate-900/10 max-w-4xl w-full h-[90vh] sm:h-[85vh] sm:max-h-[840px] flex flex-col overflow-hidden">
     <!-- Modal Header -->
     <div class="px-5 sm:px-6 py-4 border-b border-slate-200 bg-white flex items-start justify-between gap-4 shrink-0">
-      <div class="min-w-0">
+      <div class="min-w-0 flex-1">
         <div class="flex flex-wrap items-center gap-2 mb-1">
           <span id="conference-modal-mode-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border bg-blue-50 text-blue-700 border-blue-200">
             Tạo mới
@@ -88,6 +88,7 @@
           </span>
         </div>
         <h2 id="modal-title" class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">Chi Tiết Hội Nghị</h2>
+        <p id="conference-modal-conference-name" class="text-sm font-normal text-slate-400 truncate mt-0.5">Chưa nhập tên hội nghị</p>
         <p id="conference-modal-subtitle" class="text-xs sm:text-sm text-slate-600 mt-0.5">
           Hoàn tất 3 bước thiết lập cơ bản hoặc thêm tài liệu &amp; diễn giả tùy chọn.
         </p>
@@ -102,7 +103,7 @@
     <!-- Modal 2-Column Body -->
     <div class="flex-1 min-h-0 flex flex-col md:flex-row">
       <!-- Navigation Rail (2x2 grid on mobile, vertical rail on desktop) -->
-      <aside class="md:w-64 md:shrink-0 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50/80 p-3 md:p-4 flex flex-col justify-between gap-4 shrink-0">
+      <aside class="md:w-64 md:shrink-0 md:overflow-y-auto border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50/80 p-3 md:p-4 flex flex-col justify-between gap-4 shrink-0">
         <div class="grid grid-cols-2 md:flex md:flex-col gap-1.5" role="tablist" aria-label="Cấu hình hội nghị">
           <button type="button" role="tab" id="conf-tab-btn-general" data-tab="general" aria-selected="true" aria-controls="conf-tab-panel-general"
                   class="conf-tab-btn w-full flex items-start gap-2.5 px-2.5 py-2.5 rounded-xl text-left transition-colors bg-white text-blue-700 shadow-sm ring-1 ring-slate-200/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
@@ -145,7 +146,7 @@
             <span class="conf-step-badge w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums bg-slate-100 border border-slate-200 text-slate-400" data-step-number="5">5</span>
             <span class="min-w-0">
               <span class="block text-xs sm:text-sm font-medium leading-snug">5. Diễn giả (Tùy chọn)</span>
-              <span id="conf-tab-speakers-hint" class="hidden md:block text-xs text-slate-500 font-normal mt-0.5">Họ tên, đơn vị &amp; ảnh</span>
+              <span id="conf-tab-speakers-hint" class="hidden md:block text-xs text-slate-500 font-normal mt-0.5">Họ tên, bài phát biểu</span>
             </span>
           </button>
         </div>
@@ -537,7 +538,7 @@
           <div>
             <h3 class="text-sm font-semibold text-slate-900">Danh sách diễn giả hội nghị</h3>
             <p class="mt-1 text-xs text-slate-600">
-              Mỗi hội nghị có danh sách diễn giả riêng. Nhập họ tên, đơn vị công tác và ảnh đại diện (tùy chọn, JPG/PNG/WEBP/GIF tối đa 5MB).
+              Mỗi hội nghị có danh sách diễn giả riêng. Nhập họ tên, đơn vị công tác, bài phát biểu, ngày giờ và ảnh đại diện (tùy chọn, JPG/PNG/WEBP/GIF tối đa 5MB).
             </p>
           </div>
 
@@ -556,6 +557,22 @@
               <div>
                 <label for="speaker-work-unit" class="block text-xs font-medium text-slate-700 mb-1">Đơn vị công tác <span class="text-red-600">*</span></label>
                 <input type="text" id="speaker-work-unit" class="admin-input" placeholder="VD: Học viện Quân y">
+              </div>
+            </div>
+
+            <div>
+              <label for="speaker-speech-title" class="block text-xs font-medium text-slate-700 mb-1">Tên bài phát biểu</label>
+              <input type="text" id="speaker-speech-title" class="admin-input" placeholder="VD: Ứng dụng AI trong chẩn đoán hình ảnh y học">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="speaker-speech-date" class="block text-xs font-medium text-slate-700 mb-1">Ngày phát biểu</label>
+                <input type="date" id="speaker-speech-date" class="admin-input tabular-nums">
+              </div>
+              <div>
+                <label for="speaker-speech-time" class="block text-xs font-medium text-slate-700 mb-1">Thời gian phát biểu</label>
+                <input type="text" id="speaker-speech-time" class="admin-input tabular-nums" placeholder="VD: 08:30 - 09:00">
               </div>
             </div>
 
@@ -656,6 +673,7 @@
 
     const modalModeBadge = document.getElementById('conference-modal-mode-badge');
     const modalCodeBadge = document.getElementById('conference-modal-code-badge');
+    const modalConferenceNameEl = document.getElementById('conference-modal-conference-name');
     const modalSubtitle = document.getElementById('conference-modal-subtitle');
     const conferenceNameInput = document.getElementById('conference-name');
     const targetAudienceCountEl = document.getElementById('target-audience-count');
@@ -949,6 +967,13 @@
     };
 
     const updateLiveSummary = () => {
+      if (modalConferenceNameEl) {
+        const nameVal = conferenceNameInput ? conferenceNameInput.value.trim() : '';
+        modalConferenceNameEl.textContent = nameVal || 'Chưa nhập tên hội nghị';
+        modalConferenceNameEl.className = nameVal
+          ? 'text-sm font-semibold text-blue-700 truncate mt-0.5'
+          : 'text-sm font-normal text-slate-400 truncate mt-0.5';
+      }
       if (summaryCodeEl) {
         const codeVal = conferenceCodeInput ? conferenceCodeInput.value.trim().toUpperCase() : '';
         summaryCodeEl.textContent = codeVal || '—';
@@ -982,7 +1007,7 @@
         summarySpeakersEl.textContent = `${totalSpeakersCount} người`;
       }
       if (confTabSpeakersHint) {
-        confTabSpeakersHint.textContent = totalSpeakersCount > 0 ? `${totalSpeakersCount} diễn giả` : 'Họ tên, đơn vị & ảnh';
+        confTabSpeakersHint.textContent = totalSpeakersCount > 0 ? `${totalSpeakersCount} diễn giả` : 'Họ tên, bài phát biểu';
       }
     };
 
@@ -1161,6 +1186,9 @@
     // --- Conference Speakers State & UI ---
     const speakerFullNameInput = document.getElementById('speaker-full-name');
     const speakerWorkUnitInput = document.getElementById('speaker-work-unit');
+    const speakerSpeechTitleInput = document.getElementById('speaker-speech-title');
+    const speakerSpeechDateInput = document.getElementById('speaker-speech-date');
+    const speakerSpeechTimeInput = document.getElementById('speaker-speech-time');
     const speakerAvatarInput = document.getElementById('speaker-avatar-input');
     const speakerAvatarPreview = document.getElementById('speaker-avatar-preview');
     const speakerAvatarPlaceholder = document.getElementById('speaker-avatar-placeholder');
@@ -1240,6 +1268,9 @@
       draftSpeakerRemoveAvatar = false;
       if (speakerFullNameInput) speakerFullNameInput.value = '';
       if (speakerWorkUnitInput) speakerWorkUnitInput.value = '';
+      if (speakerSpeechTitleInput) speakerSpeechTitleInput.value = '';
+      if (speakerSpeechDateInput) speakerSpeechDateInput.value = '';
+      if (speakerSpeechTimeInput) speakerSpeechTimeInput.value = '';
       if (speakerAvatarInput) speakerAvatarInput.value = '';
       if (speakerEditorTitle) speakerEditorTitle.textContent = 'Thêm diễn giả mới';
       if (saveSpeakerItemBtn) saveSpeakerItemBtn.textContent = 'Thêm diễn giả';
@@ -1300,6 +1331,22 @@
         infoDiv.appendChild(nameEl);
         infoDiv.appendChild(unitEl);
 
+        if (speaker.speechTitle) {
+          const speechEl = document.createElement('p');
+          speechEl.className = 'text-xs text-slate-700 mt-1 break-words';
+          speechEl.textContent = `Bài phát biểu: ${speaker.speechTitle}`;
+          infoDiv.appendChild(speechEl);
+        }
+
+        const formattedSpeechDate = speaker.speechDate ? formatShortDate(speaker.speechDate) : '';
+        const scheduleParts = [formattedSpeechDate, speaker.speechTime].filter(Boolean);
+        if (scheduleParts.length > 0) {
+          const scheduleEl = document.createElement('p');
+          scheduleEl.className = 'text-xs text-slate-500 tabular-nums mt-0.5';
+          scheduleEl.textContent = scheduleParts.join(' • ');
+          infoDiv.appendChild(scheduleEl);
+        }
+
         if (speaker.pendingFile) {
           const badgeEl = document.createElement('span');
           badgeEl.className = 'inline-block mt-1 px-2 py-0.5 rounded text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200';
@@ -1325,6 +1372,9 @@
           draftSpeakerRemoveAvatar = Boolean(speaker.removeAvatar);
           if (speakerFullNameInput) speakerFullNameInput.value = speaker.fullName;
           if (speakerWorkUnitInput) speakerWorkUnitInput.value = speaker.workUnit;
+          if (speakerSpeechTitleInput) speakerSpeechTitleInput.value = speaker.speechTitle || '';
+          if (speakerSpeechDateInput) speakerSpeechDateInput.value = speaker.speechDate || '';
+          if (speakerSpeechTimeInput) speakerSpeechTimeInput.value = speaker.speechTime || '';
           if (speakerAvatarInput) speakerAvatarInput.value = '';
           if (speakerEditorTitle) speakerEditorTitle.textContent = 'Chỉnh sửa diễn giả';
           if (saveSpeakerItemBtn) saveSpeakerItemBtn.textContent = 'Cập nhật diễn giả';
@@ -1369,6 +1419,9 @@
             id: s._id ? String(s._id) : '',
             fullName: String(s.fullName || '').trim(),
             workUnit: String(s.workUnit || '').trim(),
+            speechTitle: String(s.speechTitle || '').trim(),
+            speechTime: String(s.speechTime || '').trim(),
+            speechDate: String(s.speechDate || '').trim(),
             avatarUrl: String(s.avatarUrl || '').trim(),
             removeAvatar: false,
             pendingFile: null,
@@ -1383,6 +1436,9 @@
     const commitDraftSpeaker = () => {
       const fullName = speakerFullNameInput ? speakerFullNameInput.value.trim() : '';
       const workUnit = speakerWorkUnitInput ? speakerWorkUnitInput.value.trim() : '';
+      const speechTitle = speakerSpeechTitleInput ? speakerSpeechTitleInput.value.trim() : '';
+      const speechDate = speakerSpeechDateInput ? speakerSpeechDateInput.value.trim() : '';
+      const speechTime = speakerSpeechTimeInput ? speakerSpeechTimeInput.value.trim() : '';
 
       if (!fullName || !workUnit) {
         showSpeakerFormError('Vui lòng nhập đầy đủ họ tên và đơn vị công tác của diễn giả.');
@@ -1397,6 +1453,9 @@
         const target = conferenceSpeakers[editingSpeakerIndex];
         target.fullName = fullName;
         target.workUnit = workUnit;
+        target.speechTitle = speechTitle;
+        target.speechDate = speechDate;
+        target.speechTime = speechTime;
         if (draftSpeakerFile) {
           revokeObjectUrlIfAny(target.previewUrl);
           target.pendingFile = draftSpeakerFile;
@@ -1415,6 +1474,9 @@
           id: '',
           fullName,
           workUnit,
+          speechTitle,
+          speechDate,
+          speechTime,
           avatarUrl: '',
           removeAvatar: false,
           pendingFile,
@@ -1568,6 +1630,9 @@
 
     if (qrRequireWifiInput) {
       qrRequireWifiInput.addEventListener('change', syncWifiCardState);
+    }
+    if (conferenceNameInput) {
+      conferenceNameInput.addEventListener('input', updateLiveSummary);
     }
     if (conferenceCodeInput) {
       conferenceCodeInput.addEventListener('input', updateLiveSummary);
@@ -1914,7 +1979,10 @@
 
       const draftName = speakerFullNameInput ? speakerFullNameInput.value.trim() : '';
       const draftUnit = speakerWorkUnitInput ? speakerWorkUnitInput.value.trim() : '';
-      if (draftName || draftUnit || draftSpeakerFile) {
+      const draftSpeechTitle = speakerSpeechTitleInput ? speakerSpeechTitleInput.value.trim() : '';
+      const draftSpeechDate = speakerSpeechDateInput ? speakerSpeechDateInput.value.trim() : '';
+      const draftSpeechTime = speakerSpeechTimeInput ? speakerSpeechTimeInput.value.trim() : '';
+      if (draftName || draftUnit || draftSpeechTitle || draftSpeechDate || draftSpeechTime || draftSpeakerFile) {
         if (!draftName || !draftUnit) {
           conferenceWizard.goToTab('speakers');
           renderWizardState();
@@ -1966,6 +2034,9 @@
           id: speaker.id || undefined,
           fullName: speaker.fullName,
           workUnit: speaker.workUnit,
+          speechTitle: speaker.speechTitle || '',
+          speechDate: speaker.speechDate || '',
+          speechTime: speaker.speechTime || '',
           removeAvatar: Boolean(speaker.removeAvatar)
         };
         if (speaker.pendingFile) {

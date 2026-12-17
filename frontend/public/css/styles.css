@@ -1426,6 +1426,10 @@ video {
   height: 188px;
 }
 
+.h-\[90vh\] {
+  height: 90vh;
+}
+
 .h-full {
   height: 100%;
 }
@@ -4038,12 +4042,16 @@ body {
     height: 200px;
   }
 
+  .sm\:h-\[85vh\] {
+    height: 85vh;
+  }
+
   .sm\:h-screen {
     height: 100vh;
   }
 
-  .sm\:max-h-\[88vh\] {
-    max-height: 88vh;
+  .sm\:max-h-\[840px\] {
+    max-height: 840px;
   }
 
   .sm\:min-h-\[36px\] {
@@ -4257,6 +4265,10 @@ body {
 
   .md\:self-auto {
     align-self: auto;
+  }
+
+  .md\:overflow-y-auto {
+    overflow-y: auto;
   }
 
   .md\:border-b-0 {
