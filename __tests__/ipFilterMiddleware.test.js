@@ -261,5 +261,18 @@ describe('IP Filtering Middleware Tests', () => {
       expect(ipFilter.checkConferenceWifiAccess(createMockRequest('192.168.1.20'), defaultConf).allowed).toBe(true);
       expect(ipFilter.checkConferenceWifiAccess(createMockRequest('203.0.113.50'), defaultConf).allowed).toBe(false);
     });
+
+    test('detectWifiAllowedIp resolves LAN subnet for loopback and private IPs, and keeps public IP', () => {
+      const mockInterfaces = {
+        lo0: [{ family: 'IPv4', internal: true, address: '127.0.0.1', cidr: '127.0.0.1/8' }],
+        bridge0: [{ family: 'IPv4', internal: false, address: '169.254.23.241', cidr: '169.254.23.241/16' }],
+        en0: [{ family: 'IPv4', internal: false, address: '192.168.31.39', cidr: '192.168.31.39/24' }],
+      };
+
+      expect(ipFilter.detectWifiAllowedIp(createMockRequest('127.0.0.1'), mockInterfaces)).toBe('192.168.31.0/24');
+      expect(ipFilter.detectWifiAllowedIp(createMockRequest('::1'), mockInterfaces)).toBe('192.168.31.0/24');
+      expect(ipFilter.detectWifiAllowedIp(createMockRequest('192.168.1.88'), mockInterfaces)).toBe('192.168.1.0/24');
+      expect(ipFilter.detectWifiAllowedIp(createMockRequest('14.177.234.10'), mockInterfaces)).toBe('14.177.234.10');
+    });
   });
 });

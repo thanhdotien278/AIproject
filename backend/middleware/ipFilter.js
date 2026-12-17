@@ -1,3 +1,5 @@
+const os = require('os');
+
 const DEFAULT_ALLOWED = [
   '127.0.0.1',
   '::1',
@@ -19,6 +21,67 @@ function ipv4ToInt(ip) {
   const parts = ip.split('.').map(Number);
   if (parts.some(n => !Number.isInteger(n) || n < 0 || n > 255)) return null;
   return ((parts[0] << 24) >>> 0) + (parts[1] << 16) + (parts[2] << 8) + parts[3];
+}
+
+function intToIpv4(num) {
+  return [
+    (num >>> 24) & 255,
+    (num >>> 16) & 255,
+    (num >>> 8) & 255,
+    num & 255,
+  ].join('.');
+}
+
+function isLoopbackIp(ip) {
+  return ip === '::1' || ip === '0:0:0:0:0:0:0:1' || cidrContains(ip, '127.0.0.0/8');
+}
+
+function isPrivateLanIpv4(ip) {
+  return cidrContains(ip, '192.168.0.0/16') || cidrContains(ip, '10.0.0.0/8') || cidrContains(ip, '172.16.0.0/12');
+}
+
+function isLinkLocalIpv4(ip) {
+  return cidrContains(ip, '169.254.0.0/16');
+}
+
+function ipv4ToSubnetCidr(ip, prefixBits = 24) {
+  const ipInt = ipv4ToInt(ip);
+  if (ipInt === null) return null;
+  const bits = Number.isInteger(prefixBits) && prefixBits >= 16 && prefixBits <= 30 ? prefixBits : 24;
+  const mask = ((0xffffffff << (32 - bits)) >>> 0);
+  return `${intToIpv4((ipInt & mask) >>> 0)}/${bits}`;
+}
+
+function getLocalLanSubnet(interfaces = os.networkInterfaces()) {
+  const candidates = [];
+  for (const list of Object.values(interfaces || {})) {
+    for (const cfg of list || []) {
+      if (!cfg || cfg.family !== 'IPv4' || cfg.internal) continue;
+      if (!isIpv4(cfg.address) || isLoopbackIp(cfg.address) || isLinkLocalIpv4(cfg.address)) continue;
+      const cidrBits = typeof cfg.cidr === 'string' && cfg.cidr.includes('/')
+        ? Number(cfg.cidr.split('/')[1])
+        : 24;
+      candidates.push({ address: cfg.address, prefixBits: cidrBits });
+    }
+  }
+
+  const preferred =
+    candidates.find(c => cidrContains(c.address, '192.168.0.0/16')) ||
+    candidates.find(c => isPrivateLanIpv4(c.address)) ||
+    candidates[0];
+
+  return preferred ? ipv4ToSubnetCidr(preferred.address, preferred.prefixBits) : null;
+}
+
+function detectWifiAllowedIp(req, interfaces) {
+  const clientIp = extractClientIp(req);
+  if (!clientIp || isLoopbackIp(clientIp)) {
+    return getLocalLanSubnet(interfaces) || '';
+  }
+  if (isPrivateLanIpv4(clientIp)) {
+    return ipv4ToSubnetCidr(clientIp, 24) || clientIp;
+  }
+  return clientIp;
 }
 
 function cidrContains(ip, cidr) {
@@ -192,6 +255,7 @@ ipFilter.createIpFilter = createIpFilter;
 ipFilter.extractClientIp = extractClientIp;
 ipFilter.isIpAllowed = isIpAllowed;
 ipFilter.checkConferenceWifiAccess = checkConferenceWifiAccess;
+ipFilter.detectWifiAllowedIp = detectWifiAllowedIp;
 ipFilter.renderDeniedHtml = renderDeniedHtml;
 ipFilter._testOnly = { normalizeIp, cidrContains, ipv4ToInt, isIpv4, DEFAULT_ALLOWED };
 

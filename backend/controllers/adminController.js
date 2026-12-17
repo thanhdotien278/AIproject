@@ -7,11 +7,27 @@ const fs = require('fs');
 const Location = require('../models/Location');
 const mongoose = require('mongoose');
 const { deriveScheduleQrWindow, parseVietnamDateTimeInput } = require('../services/qrConfigTime');
-const { extractClientIp } = require('../middleware/ipFilter');
+const { detectWifiAllowedIp } = require('../middleware/ipFilter');
 const {
   isRegistrationEmailConfigured,
   sendRegistrationConfirmationEmail
 } = require('../services/registrationEmail');
+const {
+  cleanupUploadedFiles,
+  removeStoredDocumentFile,
+  resolveStoredDocumentPath
+} = require('../middleware/conferenceDocumentUpload');
+
+function extractUploadedDocuments(files) {
+  if (!Array.isArray(files)) return [];
+  return files.map(file => file?.validatedDocument).filter(Boolean);
+}
+
+function normalizeStringArray(value) {
+  if (value === undefined || value === null) return [];
+  const items = Array.isArray(value) ? value : [value];
+  return items.map(item => String(item || '').trim()).filter(Boolean);
+}
 
 function parseExpectedParticipants(value) {
   if (value === undefined || value === null || String(value).trim() === '') {
@@ -137,9 +153,16 @@ exports.isAuthenticated = (req, res, next) => {
 };
 
 exports.getClientIp = (req, res) => {
+  const ip = detectWifiAllowedIp(req);
+  if (!ip) {
+    return res.status(400).json({
+      success: false,
+      message: 'Không phát hiện được dải IP WiFi hiện tại. Vui lòng nhập thủ công.',
+    });
+  }
   return res.json({
     success: true,
-    ip: extractClientIp(req) || '',
+    ip,
   });
 };
 
@@ -458,6 +481,7 @@ exports.createConference = async (req, res) => {
     const conferenceCodeUpper = req.body.code.toUpperCase();
     const existingConference = await Conference.findOne({ code: conferenceCodeUpper });
     if (existingConference) {
+      await cleanupUploadedFiles(req.files);
       return res.status(400).json({
         success: false,
         message: 'Mã hội nghị này đã tồn tại. Vui lòng chọn mã khác.'
@@ -466,6 +490,7 @@ exports.createConference = async (req, res) => {
 
     const expectedParticipantsResult = parseExpectedParticipants(req.body.expectedParticipants);
     if (expectedParticipantsResult.error) {
+      await cleanupUploadedFiles(req.files);
       return res.status(400).json({
         success: false,
         message: expectedParticipantsResult.error
@@ -473,6 +498,7 @@ exports.createConference = async (req, res) => {
     }
 
     const qrConfig = normalizeQrConfig(req.body);
+    const uploadedDocuments = extractUploadedDocuments(req.files);
 
     // Create a new conference document
     const conference = new Conference({
@@ -488,7 +514,8 @@ exports.createConference = async (req, res) => {
       description: req.body.description || '',
       targetAudience: targetAudience,
       registrationFields: registrationFields,
-      qrConfig
+      qrConfig,
+      documents: uploadedDocuments
     });
 
     console.log('Conference object before save:', conference);
@@ -509,6 +536,7 @@ exports.createConference = async (req, res) => {
     // res.redirect('/admin/conferences');
 
   } catch (error) {
+    await cleanupUploadedFiles(req.files);
     console.error('Detailed error creating conference:', error);
     let errorMessage = 'Lỗi tạo hội nghị: ';
     if (error.name === 'ValidationError') {
@@ -1010,11 +1038,13 @@ exports.updateConference = async (req, res) => {
   try {
     const { id } = req.params;
     if (!mongoose.Types.ObjectId.isValid(id)) {
+      await cleanupUploadedFiles(req.files);
       return res.status(400).json({ success: false, message: 'ID Hội nghị không hợp lệ' });
     }
 
     const conference = await Conference.findById(id);
     if (!conference) {
+      await cleanupUploadedFiles(req.files);
       return res.status(404).json({ success: false, message: 'Không tìm thấy hội nghị' });
     }
 
@@ -1062,6 +1092,7 @@ exports.updateConference = async (req, res) => {
     conference.maxAttendees = parseInt(req.body.maxAttendees) || conference.maxAttendees;
     const expectedParticipantsResult = parseExpectedParticipants(req.body.expectedParticipants);
     if (expectedParticipantsResult.error) {
+      await cleanupUploadedFiles(req.files);
       return res.status(400).json({
         success: false,
         message: expectedParticipantsResult.error
@@ -1075,8 +1106,16 @@ exports.updateConference = async (req, res) => {
       conference.qrConfig = resolvedQrConfig;
     }
 
+    const removeIds = new Set(normalizeStringArray(req.body.removeDocumentIds));
+    const existingDocs = Array.isArray(conference.documents) ? conference.documents : [];
+    const docsToRemove = existingDocs.filter(doc => removeIds.has(String(doc._id)));
+    const keptDocs = existingDocs.filter(doc => !removeIds.has(String(doc._id)));
+    conference.documents = [...keptDocs, ...extractUploadedDocuments(req.files)];
+
     // Save the updated conference
     await conference.save();
+
+    await Promise.all(docsToRemove.map(doc => removeStoredDocumentFile(doc.storedName)));
 
     req.flash('success_msg', 'Hội nghị đã được cập nhật thành công!');
     res.status(200).json({
@@ -1086,6 +1125,7 @@ exports.updateConference = async (req, res) => {
     });
 
   } catch (error) {
+    await cleanupUploadedFiles(req.files);
     console.error('Detailed error updating conference:', error);
     let errorMessage = 'Lỗi cập nhật hội nghị: ';
     if (error.name === 'ValidationError') {
@@ -1127,6 +1167,10 @@ exports.deleteConference = async (req, res) => {
     // Delete the conference if no participants are linked
     await Conference.findByIdAndDelete(id);
 
+    if (Array.isArray(conference.documents) && conference.documents.length > 0) {
+      await Promise.all(conference.documents.map(doc => removeStoredDocumentFile(doc.storedName)));
+    }
+
     req.flash('success_msg', 'Hội nghị đã được xóa thành công!');
     res.status(200).json({
       success: true,
@@ -1138,6 +1182,39 @@ exports.deleteConference = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Lỗi xóa hội nghị: ' + (error.message || 'Lỗi không xác định')
+    });
+  }
+};
+
+exports.downloadConferenceDocument = async (req, res) => {
+  try {
+    const { id, docId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id) || !mongoose.Types.ObjectId.isValid(docId)) {
+      return res.status(400).json({ success: false, message: 'Mã tài liệu không hợp lệ' });
+    }
+
+    const conference = await Conference.findById(id);
+    if (!conference) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy hội nghị' });
+    }
+
+    const doc = (conference.documents || []).find(item => String(item._id) === docId);
+    if (!doc) {
+      return res.status(404).json({ success: false, message: 'Không tìm thấy tài liệu đính kèm' });
+    }
+
+    const filePath = resolveStoredDocumentPath(doc.storedName);
+    if (!filePath || !fs.existsSync(filePath)) {
+      return res.status(404).json({ success: false, message: 'File tài liệu không tồn tại trên hệ thống' });
+    }
+
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.download(filePath, doc.originalName);
+  } catch (error) {
+    console.error('Error downloading conference document:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Không thể tải xuống tài liệu đính kèm.'
     });
   }
 };

@@ -576,7 +576,7 @@
           const existing = qrAllowedIpsInput.value
             .split(/[\s,;]+/)
             .map((item) => item.trim())
-            .filter(Boolean);
+            .filter((item) => item && item !== '127.0.0.1' && item !== '::1');
           if (!existing.includes(data.ip)) {
             existing.push(data.ip);
           }
