@@ -13,14 +13,129 @@ const {
   sendRegistrationConfirmationEmail
 } = require('../services/registrationEmail');
 const {
+  CONFERENCE_SPEAKER_AVATAR_URL_PREFIX,
   cleanupUploadedFiles,
   removeStoredDocumentFile,
+  removeStoredSpeakerAvatarFile,
   resolveStoredDocumentPath
 } = require('../middleware/conferenceDocumentUpload');
 
+function extractDocumentFiles(files) {
+  if (!files) return [];
+  if (Array.isArray(files)) return files;
+  return Array.isArray(files.documents) ? files.documents : [];
+}
+
+function extractSpeakerAvatarFiles(files) {
+  if (!files || Array.isArray(files)) return [];
+  return Array.isArray(files.speakerAvatars) ? files.speakerAvatars : [];
+}
+
 function extractUploadedDocuments(files) {
-  if (!Array.isArray(files)) return [];
-  return files.map(file => file?.validatedDocument).filter(Boolean);
+  return extractDocumentFiles(files).map(file => file?.validatedDocument).filter(Boolean);
+}
+
+function parseConferenceSpeakers(rawSpeakersPayload, existingSpeakers = [], uploadedAvatarFiles = []) {
+  if (rawSpeakersPayload === undefined) {
+    return {
+      provided: false,
+      speakers: Array.isArray(existingSpeakers) ? existingSpeakers : [],
+      avatarsToRemove: []
+    };
+  }
+
+  let items = rawSpeakersPayload;
+  if (typeof rawSpeakersPayload === 'string') {
+    const trimmed = rawSpeakersPayload.trim();
+    if (!trimmed) {
+      items = [];
+    } else {
+      try {
+        items = JSON.parse(trimmed);
+      } catch {
+        return { error: 'Dữ liệu danh sách diễn giả không hợp lệ.' };
+      }
+    }
+  }
+
+  if (!Array.isArray(items)) {
+    return { error: 'Dữ liệu danh sách diễn giả không hợp lệ.' };
+  }
+
+  const existingById = new Map();
+  (Array.isArray(existingSpeakers) ? existingSpeakers : []).forEach((speaker) => {
+    if (speaker && speaker._id) {
+      existingById.set(String(speaker._id), speaker);
+    }
+  });
+
+  const usedAvatarIndices = new Set();
+  const nextSpeakers = [];
+
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i] || {};
+    const fullName = String(item.fullName || '').trim();
+    const workUnit = String(item.workUnit || '').trim();
+
+    if (!fullName || !workUnit) {
+      return {
+        error: `Diễn giả #${i + 1}: Vui lòng nhập đầy đủ họ tên và đơn vị công tác.`
+      };
+    }
+
+    const rawId = item.id || item._id;
+    const matchedExisting = rawId ? existingById.get(String(rawId)) : null;
+
+    let avatarUrl = matchedExisting ? String(matchedExisting.avatarUrl || '') : '';
+    if (item.removeAvatar === true) {
+      avatarUrl = '';
+    }
+
+    if (item.avatarFileIndex !== undefined && item.avatarFileIndex !== null && item.avatarFileIndex !== '') {
+      const idx = Number(item.avatarFileIndex);
+      if (
+        !Number.isInteger(idx) ||
+        idx < 0 ||
+        idx >= uploadedAvatarFiles.length ||
+        usedAvatarIndices.has(idx)
+      ) {
+        return {
+          error: `Diễn giả #${i + 1}: Tệp ảnh đại diện không hợp lệ.`
+        };
+      }
+      usedAvatarIndices.add(idx);
+      const uploadedFile = uploadedAvatarFiles[idx];
+      avatarUrl = uploadedFile.validatedAvatarUrl
+        || (uploadedFile.filename ? `${CONFERENCE_SPEAKER_AVATAR_URL_PREFIX}${uploadedFile.filename}` : '');
+    }
+
+    const speakerEntry = {
+      fullName,
+      workUnit,
+      avatarUrl
+    };
+    if (matchedExisting && matchedExisting._id) {
+      speakerEntry._id = matchedExisting._id;
+    }
+    nextSpeakers.push(speakerEntry);
+  }
+
+  const retainedAvatarUrls = new Set(
+    nextSpeakers.map(s => s.avatarUrl).filter(Boolean)
+  );
+  const avatarsToRemove = [];
+  (Array.isArray(existingSpeakers) ? existingSpeakers : []).forEach((speaker) => {
+    const oldUrl = String(speaker?.avatarUrl || '').trim();
+    if (oldUrl && !retainedAvatarUrls.has(oldUrl)) {
+      avatarsToRemove.push(oldUrl);
+    }
+  });
+
+  return {
+    provided: true,
+    speakers: nextSpeakers,
+    avatarsToRemove
+  };
 }
 
 function normalizeStringArray(value) {
@@ -499,6 +614,18 @@ exports.createConference = async (req, res) => {
 
     const qrConfig = normalizeQrConfig(req.body);
     const uploadedDocuments = extractUploadedDocuments(req.files);
+    const speakersResult = parseConferenceSpeakers(
+      req.body.speakersPayload,
+      [],
+      extractSpeakerAvatarFiles(req.files)
+    );
+    if (speakersResult.error) {
+      await cleanupUploadedFiles(req.files);
+      return res.status(400).json({
+        success: false,
+        message: speakersResult.error
+      });
+    }
 
     // Create a new conference document
     const conference = new Conference({
@@ -515,7 +642,8 @@ exports.createConference = async (req, res) => {
       targetAudience: targetAudience,
       registrationFields: registrationFields,
       qrConfig,
-      documents: uploadedDocuments
+      documents: uploadedDocuments,
+      speakers: speakersResult.provided ? speakersResult.speakers : []
     });
 
     console.log('Conference object before save:', conference);
@@ -1106,6 +1234,22 @@ exports.updateConference = async (req, res) => {
       conference.qrConfig = resolvedQrConfig;
     }
 
+    const speakersResult = parseConferenceSpeakers(
+      req.body.speakersPayload,
+      Array.isArray(conference.speakers) ? conference.speakers : [],
+      extractSpeakerAvatarFiles(req.files)
+    );
+    if (speakersResult.error) {
+      await cleanupUploadedFiles(req.files);
+      return res.status(400).json({
+        success: false,
+        message: speakersResult.error
+      });
+    }
+    if (speakersResult.provided) {
+      conference.speakers = speakersResult.speakers;
+    }
+
     const removeIds = new Set(normalizeStringArray(req.body.removeDocumentIds));
     const existingDocs = Array.isArray(conference.documents) ? conference.documents : [];
     const docsToRemove = existingDocs.filter(doc => removeIds.has(String(doc._id)));
@@ -1115,7 +1259,10 @@ exports.updateConference = async (req, res) => {
     // Save the updated conference
     await conference.save();
 
-    await Promise.all(docsToRemove.map(doc => removeStoredDocumentFile(doc.storedName)));
+    await Promise.all([
+      ...docsToRemove.map(doc => removeStoredDocumentFile(doc.storedName)),
+      ...speakersResult.avatarsToRemove.map(avatarUrl => removeStoredSpeakerAvatarFile(avatarUrl))
+    ]);
 
     req.flash('success_msg', 'Hội nghị đã được cập nhật thành công!');
     res.status(200).json({
@@ -1169,6 +1316,9 @@ exports.deleteConference = async (req, res) => {
 
     if (Array.isArray(conference.documents) && conference.documents.length > 0) {
       await Promise.all(conference.documents.map(doc => removeStoredDocumentFile(doc.storedName)));
+    }
+    if (Array.isArray(conference.speakers) && conference.speakers.length > 0) {
+      await Promise.all(conference.speakers.map(speaker => removeStoredSpeakerAvatarFile(speaker.avatarUrl)));
     }
 
     req.flash('success_msg', 'Hội nghị đã được xóa thành công!');

@@ -13,7 +13,7 @@ describe('conference wizard state machine', () => {
     const wizard = createConferenceWizard();
     const state = wizard.getState();
 
-    expect(STEP_ORDER).toEqual(['general', 'registration', 'qr', 'documents']);
+    expect(STEP_ORDER).toEqual(['general', 'registration', 'qr', 'documents', 'speakers']);
     expect(REQUIRED_LAST_STEP_INDEX).toBe(2);
     expect(getStepIndex('qr')).toBe(2);
 
@@ -22,6 +22,7 @@ describe('conference wizard state machine', () => {
     expect(state.canGoPrev).toBe(false);
     expect(state.canGoNext).toBe(true);
     expect(state.canOpenOptionalDocuments).toBe(false);
+    expect(state.canOpenOptionalSpeakers).toBe(false);
     expect(state.canSave).toBe(false);
     expect(state.stepLabel).toBe('Bước 1 / 3');
 
@@ -29,6 +30,7 @@ describe('conference wizard state machine', () => {
     expect(wizard.isTabUnlocked('registration')).toBe(false);
     expect(wizard.isTabUnlocked('qr')).toBe(false);
     expect(wizard.isTabUnlocked('documents')).toBe(false);
+    expect(wizard.isTabUnlocked('speakers')).toBe(false);
   });
 
   test('blocks skipping ahead via tab click before completing prior steps', () => {
@@ -68,12 +70,14 @@ describe('conference wizard state machine', () => {
     expect(step3.state.canGoPrev).toBe(true);
     expect(step3.state.canGoNext).toBe(false);
     expect(step3.state.canOpenOptionalDocuments).toBe(true);
+    expect(step3.state.canOpenOptionalSpeakers).toBe(true);
     expect(step3.state.canSave).toBe(true);
     expect(step3.state.stepLabel).toBe('Bước 3 / 3');
     expect(wizard.isTabUnlocked('documents')).toBe(true);
+    expect(wizard.isTabUnlocked('speakers')).toBe(true);
   });
 
-  test('allows optional step 4 (documents) after step 3 and keeps save enabled', () => {
+  test('allows optional step 4 (documents) and step 5 (speakers) after step 3 and keeps save enabled', () => {
     const wizard = createConferenceWizard();
     wizard.goNext();
     wizard.goNext();
@@ -84,9 +88,20 @@ describe('conference wizard state machine', () => {
     expect(step4.state.canGoPrev).toBe(true);
     expect(step4.state.canGoNext).toBe(false);
     expect(step4.state.canOpenOptionalDocuments).toBe(false);
+    expect(step4.state.canOpenOptionalSpeakers).toBe(true);
     expect(step4.state.canSave).toBe(true);
     expect(step4.state.stepLabel).toBe('Bước 4 (Tùy chọn)');
 
+    const step5 = wizard.goToTab('speakers', () => true);
+    expect(step5.ok).toBe(true);
+    expect(step5.state.currentTab).toBe('speakers');
+    expect(step5.state.canOpenOptionalSpeakers).toBe(false);
+    expect(step5.state.canSave).toBe(true);
+    expect(step5.state.stepLabel).toBe('Bước 5 (Tùy chọn)');
+
+    const backToDocs = wizard.goPrev();
+    expect(backToDocs.ok).toBe(true);
+    expect(backToDocs.state.currentTab).toBe('documents');
     const backToQr = wizard.goPrev();
     expect(backToQr.ok).toBe(true);
     expect(backToQr.state.currentTab).toBe('qr');
@@ -111,28 +126,36 @@ describe('conference wizard state machine', () => {
     expect(wizard.isTabUnlocked('registration')).toBe(false);
   });
 
-  test('unlocks all 4 tabs and allows saving from step 1 in edit mode', () => {
+  test('unlocks all 5 tabs and allows saving from step 1 in edit mode', () => {
     const wizard = createConferenceWizard();
     const editState = wizard.setEditMode(true);
 
     expect(editState.isEditMode).toBe(true);
     expect(editState.canSave).toBe(true);
-    expect(editState.stepLabel).toBe('Mục 1 / 4');
+    expect(editState.stepLabel).toBe('Mục 1 / 5');
     expect(wizard.isTabUnlocked('general')).toBe(true);
     expect(wizard.isTabUnlocked('registration')).toBe(true);
     expect(wizard.isTabUnlocked('qr')).toBe(true);
     expect(wizard.isTabUnlocked('documents')).toBe(true);
+    expect(wizard.isTabUnlocked('speakers')).toBe(true);
 
-    const jumped = wizard.goToTab('documents');
-    expect(jumped.ok).toBe(true);
-    expect(jumped.state.currentTab).toBe('documents');
-    expect(jumped.state.canSave).toBe(true);
-    expect(jumped.state.stepLabel).toBe('Mục 4 / 4');
+    const jumpedDocs = wizard.goToTab('documents');
+    expect(jumpedDocs.ok).toBe(true);
+    expect(jumpedDocs.state.currentTab).toBe('documents');
+    expect(jumpedDocs.state.canSave).toBe(true);
+    expect(jumpedDocs.state.stepLabel).toBe('Mục 4 / 5');
+
+    const jumpedSpeakers = wizard.goToTab('speakers');
+    expect(jumpedSpeakers.ok).toBe(true);
+    expect(jumpedSpeakers.state.currentTab).toBe('speakers');
+    expect(jumpedSpeakers.state.canSave).toBe(true);
+    expect(jumpedSpeakers.state.stepLabel).toBe('Mục 5 / 5');
 
     const resetState = wizard.reset();
     expect(resetState.isEditMode).toBe(false);
     expect(resetState.canSave).toBe(false);
     expect(wizard.isTabUnlocked('documents')).toBe(false);
+    expect(wizard.isTabUnlocked('speakers')).toBe(false);
   });
 });
 
@@ -145,9 +168,14 @@ describe('conferences modal wizard wiring', () => {
     expect(conferencesViewSrc).toContain('id="prev-conference-step-btn"');
     expect(conferencesViewSrc).toContain('id="next-conference-step-btn"');
     expect(conferencesViewSrc).toContain('id="optional-documents-step-btn"');
+    expect(conferencesViewSrc).toContain('id="optional-speakers-step-btn"');
     expect(conferencesViewSrc).toContain('id="save-conference-btn"');
     expect(conferencesViewSrc).toContain('id="conference-step-indicator"');
     expect(conferencesViewSrc).toContain('4. Tài liệu đính kèm (Tùy chọn)');
+    expect(conferencesViewSrc).toContain('5. Diễn giả (Tùy chọn)');
+    expect(conferencesViewSrc).toContain('id="speaker-full-name"');
+    expect(conferencesViewSrc).toContain('id="speaker-work-unit"');
+    expect(conferencesViewSrc).toContain('id="speaker-avatar-input"');
 
     const resetCalls = conferencesViewSrc.match(/resetConferenceWizard\(\);/g) || [];
     expect(resetCalls.length).toBeGreaterThanOrEqual(2);

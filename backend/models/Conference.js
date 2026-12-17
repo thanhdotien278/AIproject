@@ -70,6 +70,28 @@ const conferenceDocumentSchema = new mongoose.Schema({
   }
 });
 
+const conferenceSpeakerSchema = new mongoose.Schema({
+  fullName: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  workUnit: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  avatarUrl: {
+    type: String,
+    trim: true,
+    default: ''
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+
 const conferenceSchema = new mongoose.Schema({
   code: {
     type: String,
@@ -193,6 +215,10 @@ const conferenceSchema = new mongoose.Schema({
   },
   documents: {
     type: [conferenceDocumentSchema],
+    default: []
+  },
+  speakers: {
+    type: [conferenceSpeakerSchema],
     default: []
   },
   createdAt: {

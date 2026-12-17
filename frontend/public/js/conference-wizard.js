@@ -5,7 +5,7 @@
     root.__conferenceWizard = factory();
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
-  const STEP_ORDER = ['general', 'registration', 'qr', 'documents'];
+  const STEP_ORDER = ['general', 'registration', 'qr', 'documents', 'speakers'];
   const REQUIRED_LAST_STEP_INDEX = 2;
 
   function getStepIndex(tabName) {
@@ -30,7 +30,7 @@
         ? `Mục ${currentIndex + 1} / ${STEP_ORDER.length}`
         : (currentIndex <= REQUIRED_LAST_STEP_INDEX
           ? `Bước ${currentIndex + 1} / ${REQUIRED_LAST_STEP_INDEX + 1}`
-          : 'Bước 4 (Tùy chọn)');
+          : `Bước ${currentIndex + 1} (Tùy chọn)`);
 
       return {
         steps: STEP_ORDER.slice(),
@@ -44,6 +44,7 @@
           ? currentIndex < STEP_ORDER.length - 1
           : currentIndex < REQUIRED_LAST_STEP_INDEX,
         canOpenOptionalDocuments: !editMode && currentIndex === REQUIRED_LAST_STEP_INDEX,
+        canOpenOptionalSpeakers: !editMode && currentIndex >= REQUIRED_LAST_STEP_INDEX && currentIndex !== getStepIndex('speakers'),
         canSave: editMode ? true : (hasCompletedRequiredSteps && currentIndex >= REQUIRED_LAST_STEP_INDEX),
         hasCompletedRequiredSteps,
         stepLabel
