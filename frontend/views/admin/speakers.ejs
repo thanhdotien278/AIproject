@@ -17,32 +17,34 @@
     <table class="min-w-full divide-y divide-gray-200">
       <thead class="bg-gray-100">
         <tr>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Ảnh đại diện</th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Mã diễn giả</th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Họ và tên</th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Email</th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Số điện thoại</th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Tên bài tham luận</th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Thao tác</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Ảnh</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Mã ĐG</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Họ và tên</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Email</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Số điện thoại</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Tên bài tham luận</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Thao tác</th>
         </tr>
       </thead>
       <tbody class="bg-white divide-y divide-gray-200">
         <% if (typeof speakers !== 'undefined' && speakers.length > 0) { %>
           <% speakers.forEach(speaker => { %>
             <tr>
-              <td class="px-6 py-4 whitespace-nowrap">
+              <td class="px-4 py-3.5 whitespace-nowrap">
                 <% if (speaker.avatarUrl) { %>
                   <img src="<%= speaker.avatarUrl %>" alt="<%= speaker.fullName %>" class="h-10 w-10 rounded-full object-cover">
                 <% } else { %>
                   <span class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-xs font-medium">Trống</span>
                 <% } %>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700"><%= speaker.speakerID %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= speaker.fullName %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700"><%= speaker.email %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700"><%= speaker.mobile || '-' %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700"><%= speaker.speechTitle || '-' %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+              <td class="px-4 py-3.5 whitespace-nowrap text-sm text-gray-700 tabular-nums"><%= speaker.speakerID %></td>
+              <td class="px-4 py-3.5 whitespace-nowrap text-sm font-medium text-gray-900"><%= speaker.fullName %></td>
+              <td class="px-4 py-3.5 whitespace-nowrap text-sm text-gray-700"><%= speaker.email %></td>
+              <td class="px-4 py-3.5 whitespace-nowrap text-sm text-gray-700 tabular-nums"><%= speaker.mobile || '-' %></td>
+              <td class="px-4 py-3.5 text-sm text-gray-700 max-w-xs whitespace-normal">
+                <div class="line-clamp-2" title="<%= speaker.speechTitle || '' %>"><%= speaker.speechTitle || '-' %></div>
+              </td>
+              <td class="px-4 py-3.5 whitespace-nowrap text-sm font-medium">
                 <button type="button" class="text-indigo-600 hover:text-indigo-900 mr-3 editSpeakerBtn" 
                         data-id="<%= speaker._id %>"
                         data-speakerid="<%= speaker.speakerID %>"
