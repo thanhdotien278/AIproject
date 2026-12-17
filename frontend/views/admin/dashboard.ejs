@@ -12,7 +12,7 @@
 %>
 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-8">
   <div class="flex-1 min-w-0">
-    <h1 class="text-2xl font-bold text-slate-900 mb-2">Bảng Điều Khiển</h1>
+    <h1 class="admin-page-title mb-2">Bảng Điều Khiển</h1>
     <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
       <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
         <label for="conference-select" class="text-slate-700 font-medium sm:mr-2 shrink-0">Chọn hội nghị:</label>
@@ -70,19 +70,19 @@
   <h2 class="text-xl font-semibold text-slate-900 mb-4">Thông Tin Hội Nghị</h2>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
     <div class="overflow-x-auto w-full">
-      <p class="text-slate-500 mb-1">Tên hội nghị</p>
+      <p class="text-slate-600 mb-1">Tên hội nghị</p>
       <p class="text-lg font-medium text-slate-900" id="conf-name">-</p>
     </div>
     <div class="overflow-x-auto w-full">
-      <p class="text-slate-500 mb-1">Địa điểm</p>
+      <p class="text-slate-600 mb-1">Địa điểm</p>
       <p class="text-lg font-medium text-slate-900" id="conf-location">-</p>
     </div>
     <div class="overflow-x-auto w-full">
-      <p class="text-slate-500 mb-1">Thời gian</p>
+      <p class="text-slate-600 mb-1">Thời gian</p>
       <p class="text-lg font-medium text-slate-900" id="conf-time">-</p>
     </div>
     <div class="overflow-x-auto w-full">
-      <p class="text-slate-500 mb-1">Ngày diễn ra</p>
+      <p class="text-slate-600 mb-1">Ngày diễn ra</p>
       <p class="text-lg font-medium text-slate-900" id="conf-dates">-</p>
     </div>
   </div>
@@ -198,13 +198,13 @@
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
-        <a href="/admin/export" class="btn inline-flex items-center bg-emerald-700 hover:bg-emerald-800 text-white text-sm px-3.5 py-2 rounded-lg">
+        <a href="/admin/export" class="admin-btn-success">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
           Xuất Excel
         </a>
-        <button type="button" id="send-bulk-emails" class="btn inline-flex items-center bg-blue-600 hover:bg-blue-700 text-white text-sm px-3.5 py-2 rounded-lg">
+        <button type="button" id="send-bulk-emails" class="admin-btn-primary">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
           </svg>
@@ -220,7 +220,7 @@
         <input type="search"
                id="participant-search"
                placeholder="Tìm theo tên, email, SĐT, mã ĐB, đơn vị..."
-               class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+               class="admin-input pl-9">
         <svg class="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
         </svg>
@@ -229,7 +229,7 @@
       <div class="flex flex-wrap items-center gap-2.5">
         <div>
           <label for="filter-email-status" class="sr-only">Lọc trạng thái Email</label>
-          <select id="filter-email-status" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+          <select id="filter-email-status" class="admin-input w-auto">
             <option value="all">Email: Tất cả</option>
             <option value="sent">Email: Đã gửi</option>
             <option value="unsent">Email: Chưa gửi</option>
@@ -238,7 +238,7 @@
 
         <div>
           <label for="filter-audience" class="sr-only">Lọc đối tượng</label>
-          <select id="filter-audience" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20">
+          <select id="filter-audience" class="admin-input w-auto">
             <option value="all">Đối tượng: Tất cả</option>
             <option value="hocvien">Học viện</option>
             <option value="donvingoai">Đơn vị ngoài</option>
@@ -253,28 +253,30 @@
   </div>
 
   <div class="overflow-x-auto w-full">
-    <% if (participants.length === 0) { %>
-      <div class="p-8 text-center">
-        <p class="text-base font-medium text-slate-800">Chưa có đại biểu nào đăng ký cho hội nghị này.</p>
-        <p class="text-sm text-slate-500 mt-1">Chia sẻ đường dẫn đăng ký công khai hoặc kiểm tra lại trạng thái mở đăng ký của hội nghị.</p>
-        <a href="/admin/conferences" class="mt-4 inline-flex items-center px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">
-          Quản lý hội nghị
-        </a>
-      </div>
-    <% } else { %>
-      <table class="min-w-full divide-y divide-slate-200">
-        <thead class="bg-slate-50">
+    <table class="min-w-full divide-y divide-slate-200">
+      <thead class="bg-slate-50">
+        <tr>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Mã ĐB</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Đại biểu</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Đơn vị / Đối tượng</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Hậu cần</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Email</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Ngày ĐK</th>
+          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-slate-200" id="participants-table-body">
+        <% if (participants.length === 0) { %>
           <tr>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Mã ĐB</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Đại biểu</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Đơn vị / Đối tượng</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Hậu cần</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Email</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Ngày ĐK</th>
-            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Thao tác</th>
+            <td colspan="7" class="p-8 text-center">
+              <p class="text-base font-medium text-slate-800">Chưa có đại biểu nào đăng ký cho hội nghị này.</p>
+              <p class="text-sm text-slate-600 mt-1">Chia sẻ đường dẫn đăng ký công khai hoặc kiểm tra lại trạng thái mở đăng ký của hội nghị.</p>
+              <a href="/admin/conferences" class="mt-4 admin-btn-secondary">
+                Quản lý hội nghị
+              </a>
+            </td>
           </tr>
-        </thead>
-        <tbody class="bg-white divide-y divide-slate-200" id="participants-table-body">
+        <% } else { %>
           <% participants.forEach((participant) => { %>
             <% const participantIdToDisplay = participant.displayId || participant.participantId || 'N/A'; %>
             <% const logistics = []; %>
@@ -288,11 +290,11 @@
               </td>
               <td class="px-4 py-3.5 text-sm">
                 <div class="font-medium text-slate-900"><%= participant.name %></div>
-                <div class="text-xs text-slate-500 mt-0.5"><%= participant.email %> · <span class="tabular-nums"><%= participant.phone || '-' %></span></div>
+                <div class="text-xs text-slate-600 mt-0.5"><%= participant.email %> · <span class="tabular-nums"><%= participant.phone || '-' %></span></div>
               </td>
               <td class="px-4 py-3.5 text-sm">
                 <div class="text-slate-700"><%= participant.workunit || '-' %></div>
-                <div class="text-xs text-slate-500 mt-0.5"><%= participant.targetAudience || '-' %></div>
+                <div class="text-xs text-slate-600 mt-0.5"><%= participant.targetAudience || '-' %></div>
               </td>
               <td class="px-4 py-3.5 text-sm">
                 <% if (logistics.length > 0) { %>
@@ -330,9 +332,9 @@
               </td>
             </tr>
           <% }) %>
-        </tbody>
-      </table>
-    <% } %>
+        <% } %>
+      </tbody>
+    </table>
   </div>
 
   <!-- Pagination Footer -->
@@ -363,7 +365,7 @@
   <div class="bg-white rounded-lg max-w-3xl w-full mx-4 max-h-[90vh] flex flex-col">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
       <h3 class="text-lg font-semibold text-gray-800" id="modal-title">Chi Tiết Đại Biểu</h3>
-      <button type="button" id="close-modal" aria-label="Đóng hộp thoại" class="text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+      <button type="button" id="close-modal" data-modal-close aria-label="Đóng" class="text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
@@ -379,48 +381,48 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="overflow-x-auto w-full">
             <label for="participant-id-display" class="block text-sm font-medium text-gray-700 mb-1">Mã đại biểu</label>
-            <input type="text" id="participant-id-display" class="form-input w-full bg-gray-100 border border-gray-300 rounded-md py-2 px-3 text-gray-700" readonly>
-            <p class="text-xs text-gray-500 mt-1">Không thể thay đổi mã đại biểu</p>
+            <input type="text" id="participant-id-display" class="admin-input bg-slate-100 text-slate-600 cursor-not-allowed" readonly>
+            <p class="text-xs text-slate-600 mt-1">Không thể thay đổi mã đại biểu</p>
           </div>
 
           <div class="overflow-x-auto w-full">
             <label for="participant-name" class="block text-sm font-medium text-gray-700 mb-1">Họ và tên <span class="text-red-500">*</span></label>
-            <input type="text" id="participant-name" name="name" autocomplete="name" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700" required>
+            <input type="text" id="participant-name" name="name" autocomplete="name" class="admin-input" required>
           </div>
 
           <div class="overflow-x-auto w-full">
             <label for="participant-email" class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
-            <input type="email" id="participant-email" name="email" autocomplete="email" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700" required>
+            <input type="email" id="participant-email" name="email" autocomplete="email" class="admin-input" required>
           </div>
 
           <div class="overflow-x-auto w-full">
             <label for="participant-phone" class="block text-sm font-medium text-gray-700 mb-1">Số điện thoại <span class="text-red-500">*</span></label>
-            <input type="tel" id="participant-phone" name="phone" autocomplete="tel" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700" required>
+            <input type="tel" id="participant-phone" name="phone" autocomplete="tel" class="admin-input" required>
           </div>
 
           <div class="overflow-x-auto w-full">
             <label for="participant-workunit" class="block text-sm font-medium text-gray-700 mb-1">Đơn vị công tác</label>
-            <input type="text" id="participant-workunit" name="workunit" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
+            <input type="text" id="participant-workunit" name="workunit" class="admin-input">
           </div>
 
           <div class="overflow-x-auto w-full">
             <label for="participant-rank" class="block text-sm font-medium text-gray-700 mb-1">Cấp bậc</label>
-            <input type="text" id="participant-rank" name="rank" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
+            <input type="text" id="participant-rank" name="rank" class="admin-input">
           </div>
 
           <div class="overflow-x-auto w-full">
             <label for="participant-academic" class="block text-sm font-medium text-gray-700 mb-1">Học hàm / Học vị</label>
-            <input type="text" id="participant-academic" name="academic" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
+            <input type="text" id="participant-academic" name="academic" class="admin-input">
           </div>
 
           <div class="overflow-x-auto w-full">
             <label for="participant-position" class="block text-sm font-medium text-gray-700 mb-1">Chức vụ</label>
-            <input type="text" id="participant-position" name="position" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
+            <input type="text" id="participant-position" name="position" class="admin-input">
           </div>
 
           <div class="overflow-x-auto w-full">
             <label for="participant-target-audience" class="block text-sm font-medium text-gray-700 mb-1">Đối tượng</label>
-            <select id="participant-target-audience" name="targetAudience" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
+            <select id="participant-target-audience" name="targetAudience" class="admin-input">
               <option value="">Chọn đối tượng</option>
               <option value="Sĩ quan">Sĩ quan</option>
               <option value="Quân nhân chuyên nghiệp">Quân nhân chuyên nghiệp</option>
@@ -432,12 +434,12 @@
 
           <div class="overflow-x-auto w-full">
             <label for="participant-role" class="block text-sm font-medium text-gray-700 mb-1">Vai trò</label>
-            <input type="text" id="participant-role" name="role" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
+            <input type="text" id="participant-role" name="role" class="admin-input">
           </div>
 
           <div class="overflow-x-auto w-full">
             <label for="participant-speciality" class="block text-sm font-medium text-gray-700 mb-1">Chuyên ngành</label>
-            <input type="text" id="participant-speciality" name="speciality" class="form-input w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700">
+            <input type="text" id="participant-speciality" name="speciality" class="admin-input">
           </div>
         </div>
 
@@ -471,26 +473,26 @@
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="overflow-x-auto w-full">
             <label for="participant-feedback" class="block text-sm font-medium text-gray-700 mb-1">Góp ý</label>
-            <textarea id="participant-feedback" name="feedback" rows="3" class="form-textarea w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700"></textarea>
+            <textarea id="participant-feedback" name="feedback" rows="3" class="admin-input"></textarea>
           </div>
 
           <div class="overflow-x-auto w-full">
             <label for="participant-questions" class="block text-sm font-medium text-gray-700 mb-1">Câu hỏi</label>
-            <textarea id="participant-questions" name="questions" rows="3" class="form-textarea w-full border border-gray-300 rounded-md py-2 px-3 text-gray-700"></textarea>
+            <textarea id="participant-questions" name="questions" rows="3" class="admin-input"></textarea>
           </div>
         </div>
 
         <!-- Registration Time (read-only) -->
         <div class="overflow-x-auto w-full">
           <label for="participant-registration-time" class="block text-sm font-medium text-gray-700 mb-1">Thời gian đăng ký</label>
-          <input type="text" id="participant-registration-time" class="form-input w-full bg-gray-100 border border-gray-300 rounded-md py-2 px-3 text-gray-700" readonly>
+          <input type="text" id="participant-registration-time" class="admin-input bg-slate-100 text-slate-600 cursor-not-allowed" readonly>
         </div>
       </form>
     </div>
 
-    <div class="px-6 py-4 border-t border-gray-200 flex justify-end sticky bottom-0 bg-white z-10">
-      <button type="button" id="close-modal-btn" class="btn bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded mr-2">Hủy</button>
-      <button type="button" id="save-participant-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">Lưu Thay Đổi</button>
+    <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2 sticky bottom-0 bg-white z-10">
+      <button type="button" id="close-modal-btn" class="admin-btn-secondary">Hủy</button>
+      <button type="submit" form="edit-participant-form" id="save-participant-btn" class="admin-btn-primary">Lưu Thay Đổi</button>
     </div>
   </div>
 </div>
@@ -500,7 +502,7 @@
   <div class="bg-white rounded-xl max-w-md w-full mx-4 shadow-xl">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
       <h3 class="text-lg font-semibold text-gray-900" id="toggle-conf-modal-title">Xác nhận thay đổi trạng thái</h3>
-      <button type="button" id="close-toggle-conf-modal" aria-label="Đóng hộp thoại" class="text-gray-500 hover:text-gray-700 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+      <button type="button" id="close-toggle-conf-modal" data-modal-close aria-label="Đóng" class="text-slate-500 hover:text-slate-700 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
@@ -510,8 +512,8 @@
       <p id="toggle-conf-modal-message" class="text-sm text-gray-700 leading-relaxed"></p>
     </div>
     <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
-      <button type="button" id="cancel-toggle-conf-btn" class="btn border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg">Hủy</button>
-      <button type="button" id="confirm-toggle-conf-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">Xác nhận</button>
+      <button type="button" id="cancel-toggle-conf-btn" class="admin-btn-secondary">Hủy</button>
+      <button type="button" id="confirm-toggle-conf-btn" class="admin-btn-primary">Xác nhận</button>
     </div>
   </div>
 </div>
@@ -521,7 +523,7 @@
   <div class="bg-white rounded-xl max-w-md w-full mx-4 shadow-xl">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
       <h3 class="text-lg font-semibold text-gray-900" id="bulk-email-modal-title">Xác nhận gửi Email hàng loạt</h3>
-      <button type="button" id="close-bulk-email-modal" aria-label="Đóng hộp thoại" class="text-gray-500 hover:text-gray-700 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+      <button type="button" id="close-bulk-email-modal" data-modal-close aria-label="Đóng" class="text-slate-500 hover:text-slate-700 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
@@ -531,14 +533,14 @@
       <p id="bulk-email-modal-message" class="text-sm text-gray-700 leading-relaxed"></p>
     </div>
     <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
-      <button type="button" id="cancel-bulk-email-btn" class="btn border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-lg">Hủy</button>
-      <button type="button" id="confirm-bulk-email-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">Gửi Email</button>
+      <button type="button" id="cancel-bulk-email-btn" class="admin-btn-secondary">Hủy</button>
+      <button type="button" id="confirm-bulk-email-btn" class="admin-btn-primary">Gửi Email</button>
     </div>
   </div>
 </div>
 
 <%- contentFor('script') %>
-<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     // Existing dashboard JavaScript (event listeners for conference select, buttons, etc.)
@@ -784,19 +786,21 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         // Show loading indicator in the participants table
-        participantsTableBody.innerHTML = `
-            <tr>
-                <td colspan="7" class="text-center py-6">
-                    <div class="flex justify-center items-center">
-                        <svg class="animate-spin h-5 w-5 mr-3 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                        <span class="text-slate-600">Đang tải danh sách đại biểu...</span>
-                    </div>
-                </td>
-            </tr>
-        `;
+        if (participantsTableBody) {
+            participantsTableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="text-center py-6">
+                        <div class="flex justify-center items-center">
+                            <svg class="animate-spin h-5 w-5 mr-3 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span class="text-slate-600">Đang tải danh sách đại biểu...</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
 
         fetch(`/admin/api/dashboard-data?conferenceCode=${conferenceCode}`)
             .then(response => {
@@ -829,13 +833,17 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 } else {
                     showAdminAlert(data.message || 'Không thể tải dữ liệu bảng điều khiển.', 'error');
-                    participantsTableBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-red-600">Không thể tải danh sách đại biểu.</td></tr>';
+                    if (participantsTableBody) {
+                        participantsTableBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-red-600">Không thể tải danh sách đại biểu.</td></tr>';
+                    }
                 }
             })
             .catch(error => {
                 console.error('Error fetching dashboard data:', error);
                 showAdminAlert('Lỗi kết nối khi tải dữ liệu bảng điều khiển.', 'error');
-                participantsTableBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-red-600">Lỗi kết nối: không thể tải danh sách đại biểu.</td></tr>';
+                if (participantsTableBody) {
+                    participantsTableBody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-red-600">Lỗi kết nối: không thể tải danh sách đại biểu.</td></tr>';
+                }
             });
     }
 
@@ -938,7 +946,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 <tr>
                     <td colspan="7" class="p-8 text-center">
                         <p class="text-base font-medium text-slate-800">Chưa có đại biểu nào đăng ký cho hội nghị này.</p>
-                        <p class="text-sm text-slate-500 mt-1">Chia sẻ đường dẫn đăng ký công khai hoặc kiểm tra lại trạng thái mở đăng ký của hội nghị.</p>
+                        <p class="text-sm text-slate-600 mt-1">Chia sẻ đường dẫn đăng ký công khai hoặc kiểm tra lại trạng thái mở đăng ký của hội nghị.</p>
                         <a href="/admin/conferences" class="mt-4 inline-flex items-center px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">
                             Quản lý hội nghị
                         </a>
@@ -1244,7 +1252,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Save participant changes
-    saveParticipantBtn.addEventListener('click', async function() {
+    editParticipantForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
         if (!editParticipantForm.checkValidity()) {
             editParticipantForm.reportValidity();
             return;
