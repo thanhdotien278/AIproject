@@ -237,13 +237,13 @@ describe('/qrcode page fallback and view behavior', () => {
     );
     expect(missingCodeRes.rendered).toEqual({
       view: 'qrcode',
-      locals: { defaultConferenceCode: 'QR01' },
+      locals: { defaultConferenceCode: 'QR01', layout: false },
     });
 
     const allCodeRes = await invokeQrPage({ code: 'all' });
     expect(allCodeRes.rendered).toEqual({
       view: 'qrcode',
-      locals: { defaultConferenceCode: 'QR01' },
+      locals: { defaultConferenceCode: 'QR01', layout: false },
     });
   });
 
@@ -253,7 +253,7 @@ describe('/qrcode page fallback and view behavior', () => {
     expect(Conference.findOne).not.toHaveBeenCalled();
     expect(res.rendered).toEqual({
       view: 'qrcode',
-      locals: { defaultConferenceCode: '' },
+      locals: { defaultConferenceCode: '', layout: false },
     });
   });
 
@@ -264,7 +264,7 @@ describe('/qrcode page fallback and view behavior', () => {
 
     expect(res.rendered).toEqual({
       view: 'qrcode',
-      locals: { defaultConferenceCode: '' },
+      locals: { defaultConferenceCode: '', layout: false },
     });
   });
 
@@ -282,7 +282,7 @@ describe('/qrcode page fallback and view behavior', () => {
 
     expect(src).not.toContain('max-width: 400px');
     expect(src).not.toContain('max-height: 400px');
-    expect(src).toContain('height: 100dvh');
+    expect(src).toMatch(/\.qr-container\s*\{[^}]*height:\s*100dvh;/s);
     expect(src).toContain('min(100cqw, 100cqh)');
     expect(src).toContain('id="open-dashboard-link"');
     expect(src).toContain('href="/dashboard"');

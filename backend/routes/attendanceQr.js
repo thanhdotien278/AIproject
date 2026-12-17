@@ -169,7 +169,7 @@ router.get('/qrcode', async (req, res) => {
     }
   }
 
-  return res.render('qrcode', { defaultConferenceCode });
+  return res.render('qrcode', { defaultConferenceCode, layout: false });
 });
 
 module.exports = router;
