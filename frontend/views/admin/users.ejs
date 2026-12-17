@@ -1,95 +1,563 @@
+<%- contentFor('style') %>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  .users-ux-scope {
+    --ux-bg: #f8fafc;
+    --ux-surface: #ffffff;
+    --ux-surface-soft: #f1f5f9;
+    --ux-border: rgba(15, 23, 42, 0.1);
+    --ux-border-strong: rgba(15, 23, 42, 0.18);
+    --ux-ink: #0f172a;
+    --ux-ink-muted: #475569;
+    --ux-accent: #0f4c81;
+    --ux-accent-hover: #0a3a66;
+    --ux-accent-soft: rgba(15, 76, 129, 0.1);
+    --ux-success: #059669;
+    --ux-danger: #dc2626;
+    --ux-mark-bg: rgba(250, 204, 21, 0.38);
+    --ux-mark-ink: #0f172a;
+    --ux-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.04);
+    --ux-shadow-lg: 0 20px 45px -12px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+    color: var(--ux-ink);
+  }
+
+  [data-theme="dark"] .users-ux-scope {
+    --ux-bg: #040812;
+    --ux-surface: #0c1526;
+    --ux-surface-soft: #132038;
+    --ux-border: rgba(148, 163, 184, 0.16);
+    --ux-border-strong: rgba(148, 163, 184, 0.28);
+    --ux-ink: #f8fafc;
+    --ux-ink-muted: #94a3b8;
+    --ux-accent: #38bdf8;
+    --ux-accent-hover: #0ea5e9;
+    --ux-accent-soft: rgba(56, 189, 248, 0.14);
+    --ux-success: #34d399;
+    --ux-danger: #f87171;
+    --ux-mark-bg: rgba(56, 189, 248, 0.26);
+    --ux-mark-ink: #f8fafc;
+    --ux-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --ux-shadow-lg: 0 24px 50px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(148, 163, 184, 0.18);
+  }
+
+  .users-ux-scope .ux-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  /* Editorial Hero Band */
+  .users-ux-scope .ux-hero {
+    background-color: var(--ux-surface);
+    background-image: radial-gradient(var(--ux-border-strong) 1px, transparent 1px);
+    background-size: 18px 18px;
+    border: 1px solid var(--ux-border);
+    box-shadow: var(--ux-shadow-sm);
+  }
+
+  .users-ux-scope .ux-hero-scrim {
+    background: linear-gradient(135deg, var(--ux-surface) 38%, rgba(248, 250, 252, 0.88) 100%);
+  }
+
+  [data-theme="dark"] .users-ux-scope .ux-hero-scrim {
+    background: linear-gradient(135deg, var(--ux-surface) 40%, rgba(12, 21, 38, 0.9) 100%);
+  }
+
+  .users-ux-scope .ux-card {
+    background-color: var(--ux-surface);
+    border: 1px solid var(--ux-border);
+    box-shadow: var(--ux-shadow-sm);
+  }
+
+  .users-ux-scope .ux-btn-accent {
+    background-color: var(--ux-accent);
+    color: #ffffff;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, box-shadow 180ms ease;
+  }
+
+  .users-ux-scope .ux-btn-accent:hover:not(:disabled) {
+    background-color: var(--ux-accent-hover);
+  }
+
+  .users-ux-scope .ux-pressable {
+    transition: transform 200ms cubic-bezier(0.22, 1.16, 0.36, 1), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+  }
+
+  .users-ux-scope .ux-pressable:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  /* Sliding Role Filter Tabs */
+  .users-ux-scope .ux-role-tabs {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 12px;
+    background-color: var(--ux-surface-soft);
+    border: 1px solid var(--ux-border);
+  }
+
+  .users-ux-scope .ux-tab-indicator {
+    position: absolute;
+    top: 4px;
+    left: 0;
+    height: calc(100% - 8px);
+    border-radius: 9px;
+    background-color: var(--ux-surface);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 0 0 1px var(--ux-border);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, width;
+    pointer-events: none;
+  }
+
+  .users-ux-scope .ux-role-tab {
+    position: relative;
+    z-index: 1;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--ux-ink-muted);
+    white-space: nowrap;
+    transition: color 180ms ease;
+  }
+
+  .users-ux-scope .ux-role-tab[aria-selected="true"] {
+    color: var(--ux-ink);
+    font-weight: 600;
+  }
+
+  /* Privacy Mask Toggle Switch */
+  .users-ux-scope .ux-switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    border-radius: 9999px;
+    background-color: rgba(148, 163, 184, 0.35);
+    transition: background-color 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    flex-shrink: 0;
+  }
+
+  .users-ux-scope .ux-switch[aria-checked="true"] {
+    background-color: var(--ux-accent);
+  }
+
+  .users-ux-scope .ux-switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    transition: transform 220ms cubic-bezier(0.22, 1.16, 0.36, 1);
+    will-change: transform;
+  }
+
+  .users-ux-scope .ux-switch[aria-checked="true"] .ux-switch-thumb {
+    transform: translate3d(20px, 0, 0);
+  }
+
+  .users-ux-scope .ux-pii {
+    transition: filter 220ms ease, opacity 220ms ease;
+  }
+
+  .users-ux-scope.ux-pii-masked .ux-pii {
+    filter: blur(6px);
+    opacity: 0.55;
+    user-select: none;
+  }
+
+  .users-ux-scope.ux-pii-masked .ux-pii:hover {
+    filter: blur(2px);
+    opacity: 0.85;
+  }
+
+  /* Search Match Highlight */
+  .users-ux-scope mark.ux-match {
+    background-color: var(--ux-mark-bg);
+    color: var(--ux-mark-ink);
+    padding: 0 2px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+
+  /* Staggered Row Load & Delete Collapse */
+  @keyframes uxRowEnter {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .users-ux-scope .ux-row-enter {
+    animation: uxRowEnter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(min(var(--row-index, 0), 6) * 70ms);
+  }
+
+  .users-ux-scope .ux-row-removing {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+    transition: transform 260ms ease-out, opacity 220ms ease-out;
+    pointer-events: none;
+  }
+
+  /* Modal Panel & Damped Shake */
+  @keyframes uxModalPanelIn {
+    0% {
+      opacity: 0;
+      transform: scale(0.96) translate3d(0, 8px, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translate3d(0, 0, 0);
+    }
+  }
+
+  .users-ux-scope .ux-modal-panel {
+    background-color: var(--ux-surface);
+    box-shadow: var(--ux-shadow-lg);
+    animation: uxModalPanelIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes uxShake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    16% { transform: translate3d(-8px, 0, 0); }
+    33% { transform: translate3d(7px, 0, 0); }
+    50% { transform: translate3d(-5px, 0, 0); }
+    68% { transform: translate3d(4px, 0, 0); }
+    84% { transform: translate3d(-2px, 0, 0); }
+  }
+
+  .users-ux-scope .ux-shake {
+    animation: uxShake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    border-color: var(--ux-danger) !important;
+  }
+
+  /* 2-Stage SVG Success Tick (470 ms) */
+  @keyframes uxTickCircle {
+    from { stroke-dashoffset: 63; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes uxTickCheck {
+    from { stroke-dashoffset: 24; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  .users-ux-scope .ux-tick-circle {
+    stroke-dasharray: 63;
+    stroke-dashoffset: 63;
+    animation: uxTickCircle 235ms ease-out forwards;
+  }
+
+  .users-ux-scope .ux-tick-check {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: uxTickCheck 235ms ease-in-out 220ms forwards;
+  }
+
+  /* Submit Morph */
+  .users-ux-scope .ux-submit-btn {
+    min-width: 148px;
+    transition: min-width 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease, transform 180ms cubic-bezier(0.22, 1.16, 0.36, 1);
+  }
+
+  .users-ux-scope .ux-submit-btn[data-state="success"] {
+    background-color: var(--ux-success) !important;
+    min-width: 128px;
+  }
+
+  /* Role Visual Cards inside Modal (Steering Law >= 48px) */
+  .users-ux-scope .ux-role-option {
+    min-height: 48px;
+    border: 1px solid var(--ux-border);
+    background-color: var(--ux-surface);
+    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms cubic-bezier(0.22, 1.16, 0.36, 1);
+  }
+
+  .users-ux-scope .ux-role-option:hover {
+    border-color: var(--ux-border-strong);
+    background-color: var(--ux-surface-soft);
+  }
+
+  .users-ux-scope .ux-role-option[aria-checked="true"] {
+    border-color: var(--ux-accent);
+    background-color: var(--ux-accent-soft);
+    box-shadow: 0 0 0 1px var(--ux-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .users-ux-scope *,
+    .users-ux-scope *::before,
+    .users-ux-scope *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+
 <%- contentFor('body') %>
+<%
+  const safeUsers = Array.isArray(users) ? users : [];
+  const currentUsername = typeof username !== 'undefined' && username ? String(username) : '';
+  const initialUsers = safeUsers.map(u => ({
+    _id: String(u._id),
+    username: u.username || '',
+    fullName: u.fullName || '',
+    userPhone: u.userPhone || '',
+    email: u.email || '',
+    userRole: u.userRole || 'user',
+    shortBio: u.shortBio || '',
+    createdAt: u.createdAt ? new Date(u.createdAt).toISOString() : null
+  }));
+  const roleCounts = { admin: 0, manager: 0, staff: 0, receptionist: 0, user: 0 };
+  initialUsers.forEach(u => {
+    if (Object.prototype.hasOwnProperty.call(roleCounts, u.userRole)) roleCounts[u.userRole] += 1;
+    else roleCounts.user += 1;
+  });
+  const totalCount = initialUsers.length;
+  const leadershipCount = roleCounts.admin + roleCounts.manager;
+  const operationsCount = roleCounts.staff + roleCounts.receptionist;
+  const leadershipPct = totalCount > 0 ? Math.round((leadershipCount / totalCount) * 100) : 0;
+  const operationsPct = totalCount > 0 ? Math.round((operationsCount / totalCount) * 100) : 0;
+%>
 
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-8">
-  <div class="flex-1 min-w-0">
-    <h1 class="admin-page-title mb-2">Quản Lý Người Dùng</h1>
-    <p class="text-slate-600">Quản lý tài khoản quản trị và phân quyền truy cập hệ thống.</p>
-  </div>
-  
-  <!-- Add User Button -->
-  <button type="button" id="new-user-btn" class="admin-btn-primary self-start sm:self-auto">
-    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-    </svg>
-    Thêm Người Dùng
-  </button>
-</div>
+<div class="users-ux-scope max-w-7xl mx-auto" id="users-workspace">
+  <!-- Editorial Header + Metrics Strip -->
+  <section class="ux-hero rounded-2xl overflow-hidden mb-6">
+    <div class="ux-hero-scrim p-5 sm:p-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200/80 mb-2.5">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            Quản trị truy cập &amp; phân quyền VMMU
+          </div>
+          <h1 class="text-2xl sm:text-[1.75rem] font-extrabold tracking-tight text-slate-900">Quản Lý Người Dùng</h1>
+          <p class="text-sm text-slate-600 mt-1 max-w-2xl">
+            Kiểm soát tài khoản vận hành hội nghị, phân tách vai trò rõ ràng và bảo vệ thông tin liên hệ khi trình chiếu.
+          </p>
+        </div>
 
-<!-- Alert container for notifications -->
-<div id="alert-container" class="mb-6 hidden">
-  <div class="px-4 py-3 rounded relative" role="alert" id="alert-box">
-    <span id="alert-message" class="block sm:inline"></span>
-    <button type="button" class="absolute top-0 right-0 px-4 py-3" id="close-alert">
-      <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-        <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
-      </svg>
-    </button>
-  </div>
-</div>
-
-<!-- Users Table -->
-<div class="bg-white rounded-lg shadow overflow-hidden">
-  <div class="px-6 py-4 border-b border-gray-200">
-    <h2 class="text-lg font-semibold text-gray-800">Danh Sách Tài Khoản</h2>
-  </div>
-  
-  <div class="overflow-x-auto w-full">
-    <% if (users.length === 0) { %>
-      <div class="p-8 text-center">
-        <p class="text-base font-medium text-gray-800">Chưa có tài khoản người dùng nào.</p>
-        <p class="text-sm text-slate-600 mt-1">Tạo tài khoản mới để phân quyền quản trị viên hoặc nhân sự hỗ trợ.</p>
-        <button type="button" id="empty-new-user-btn" class="mt-4 admin-btn-primary">
-          Thêm Người Dùng
-        </button>
+        <div class="flex items-center gap-3 self-start md:self-auto">
+          <button type="button" id="new-user-btn" class="ux-btn-accent ux-pressable inline-flex items-center justify-center h-11 px-4 rounded-xl text-sm font-semibold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5" />
+            </svg>
+            <span>Thêm Người Dùng</span>
+            <kbd class="hidden sm:inline-flex items-center ml-2.5 px-1.5 py-0.5 text-[11px] font-medium rounded bg-white/15 text-white/90 ux-mono">N</kbd>
+          </button>
+        </div>
       </div>
-    <% } else { %>
-      <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-slate-50">
+
+      <!-- Context Summary Metrics -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 pt-5 border-t border-slate-200/70">
+        <div class="rounded-xl bg-white/80 border border-slate-200/80 px-4 py-3 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Tổng tài khoản</p>
+            <p class="text-2xl font-bold text-slate-900 tabular-nums mt-0.5" id="metric-total"><%= totalCount %></p>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">Hệ thống</span>
+        </div>
+
+        <div class="rounded-xl bg-white/80 border border-slate-200/80 px-4 py-3 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Quản trị &amp; Quản lý</p>
+            <p class="text-2xl font-bold text-slate-900 tabular-nums mt-0.5" id="metric-leadership"><%= leadershipCount %></p>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70 tabular-nums" id="metric-leadership-pct"><%= leadershipPct %>% tổng số</span>
+        </div>
+
+        <div class="rounded-xl bg-white/80 border border-slate-200/80 px-4 py-3 flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Nhân sự &amp; Lễ tân</p>
+            <p class="text-2xl font-bold text-slate-900 tabular-nums mt-0.5" id="metric-operations"><%= operationsCount %></p>
+          </div>
+          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200/70 tabular-nums" id="metric-operations-pct"><%= operationsPct %>% tổng số</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Alert container fallback -->
+  <div id="alert-container" class="mb-5 hidden">
+    <div class="px-4 py-3 rounded-xl relative" role="alert" id="alert-box">
+      <span id="alert-message" class="block sm:inline text-sm font-medium"></span>
+      <button type="button" class="absolute top-0 right-0 px-4 py-3" id="close-alert" aria-label="Đóng thông báo">
+        <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Directory Card -->
+  <section class="ux-card rounded-2xl overflow-hidden">
+    <!-- Command Toolbar -->
+    <div class="p-4 sm:p-5 border-b border-slate-200/80 space-y-4">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-xl">
+          <label for="user-search-input" class="sr-only">Tìm kiếm người dùng</label>
+          <div class="pointer-events-none absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input
+            type="search"
+            id="user-search-input"
+            placeholder="Tìm theo tên đăng nhập, họ tên, số điện thoại hoặc email..."
+            autocomplete="off"
+            class="w-full h-11 pl-10 pr-20 rounded-xl border border-slate-200 bg-slate-50/70 text-sm text-slate-900 placeholder-slate-500 focus:bg-white focus:outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-600/15 transition"
+          >
+          <div class="absolute inset-y-0 right-2 flex items-center gap-1.5">
+            <button type="button" id="clear-search-btn" class="hidden px-2 py-1 text-xs font-medium text-slate-500 hover:text-slate-800 rounded-md hover:bg-slate-200/60" aria-label="Xóa từ khóa tìm kiếm">
+              Xóa
+            </button>
+            <kbd id="search-shortcut-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 text-[11px] font-medium text-slate-500 bg-white border border-slate-200 rounded-md ux-mono">/</kbd>
+          </div>
+        </div>
+
+        <!-- Privacy Mask & Result Count -->
+        <div class="flex items-center justify-between sm:justify-end gap-4">
+          <span class="text-xs font-medium text-slate-500 tabular-nums">
+            Hiển thị <strong id="visible-users-count" class="text-slate-900"><%= totalCount %></strong> tài khoản
+          </span>
+
+          <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+            <button
+              type="button"
+              id="privacy-mask-toggle"
+              role="switch"
+              aria-checked="false"
+              aria-labelledby="privacy-mask-label"
+              class="ux-switch focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2"
+            >
+              <span class="ux-switch-thumb" aria-hidden="true"></span>
+            </button>
+            <span id="privacy-mask-label" class="text-xs font-medium text-slate-700 cursor-pointer select-none">Ẩn SĐT &amp; Email</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sliding Role Filter Tab Bar -->
+      <div class="overflow-x-auto pb-1 -mb-1">
+        <div id="role-filter-tabs" class="ux-role-tabs" role="tablist" aria-label="Lọc theo vai trò">
+          <div id="role-tab-indicator" class="ux-tab-indicator" aria-hidden="true"></div>
+          <button type="button" role="tab" aria-selected="true" data-role="all" class="ux-role-tab">
+            Tất cả <span class="ml-1 text-xs opacity-70 tabular-nums" data-role-count="all">(<%= totalCount %>)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-role="admin" class="ux-role-tab">
+            Quản trị viên <span class="ml-1 text-xs opacity-70 tabular-nums" data-role-count="admin">(<%= roleCounts.admin %>)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-role="manager" class="ux-role-tab">
+            Quản lý <span class="ml-1 text-xs opacity-70 tabular-nums" data-role-count="manager">(<%= roleCounts.manager %>)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-role="staff" class="ux-role-tab">
+            Nhân sự <span class="ml-1 text-xs opacity-70 tabular-nums" data-role-count="staff">(<%= roleCounts.staff %>)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-role="receptionist" class="ux-role-tab">
+            Lễ tân <span class="ml-1 text-xs opacity-70 tabular-nums" data-role-count="receptionist">(<%= roleCounts.receptionist %>)</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-role="user" class="ux-role-tab">
+            Người dùng <span class="ml-1 text-xs opacity-70 tabular-nums" data-role-count="user">(<%= roleCounts.user %>)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State (no users in DB) -->
+    <div id="users-empty-state" class="p-10 text-center <%= totalCount === 0 ? '' : 'hidden' %>">
+      <div class="mx-auto h-12 w-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center mb-3">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </div>
+      <p class="text-base font-semibold text-slate-900">Chưa có tài khoản người dùng nào.</p>
+      <p class="text-sm text-slate-600 mt-1">Tạo tài khoản mới để phân quyền quản trị viên hoặc nhân sự hỗ trợ.</p>
+      <button type="button" id="empty-new-user-btn" class="mt-4 ux-btn-accent ux-pressable inline-flex items-center px-4 h-10 rounded-xl text-sm font-semibold">
+        Thêm Người Dùng
+      </button>
+    </div>
+
+    <!-- No Match State (filtered to 0) -->
+    <div id="users-no-match-state" class="p-10 text-center hidden">
+      <p class="text-base font-semibold text-slate-900">Không tìm thấy tài khoản phù hợp.</p>
+      <p class="text-sm text-slate-600 mt-1">Thử từ khóa khác hoặc đặt lại bộ lọc vai trò.</p>
+      <button type="button" id="reset-filters-btn" class="mt-4 admin-btn-secondary ux-pressable">
+        Đặt lại bộ lọc
+      </button>
+    </div>
+
+    <!-- Desktop Table -->
+    <div id="users-table-wrapper" class="hidden md:block overflow-x-auto w-full <%= totalCount === 0 ? '!hidden' : '' %>">
+      <table class="min-w-full divide-y divide-slate-200/80">
+        <thead class="bg-slate-50/90">
           <tr>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Tên đăng nhập</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Họ và tên</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Số điện thoại</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Email</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Giới thiệu ngắn</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Vai trò</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Thao tác</th>
+            <th scope="col" class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Tài khoản</th>
+            <th scope="col" class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Liên hệ</th>
+            <th scope="col" class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Giới thiệu ngắn</th>
+            <th scope="col" class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Vai trò</th>
+            <th scope="col" class="px-5 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Ngày tạo</th>
+            <th scope="col" class="px-5 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">Thao tác</th>
           </tr>
         </thead>
-        <tbody class="bg-white divide-y divide-gray-200" id="users-table-body">
-          <% users.forEach(user => { %>
-            <tr data-id="<%= user._id %>">
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                <%= user.username %>
+        <tbody class="bg-white divide-y divide-slate-200/70" id="users-table-body">
+          <% initialUsers.forEach((user, idx) => { %>
+            <tr data-id="<%= user._id %>" class="ux-row-enter hover:bg-slate-50/80 transition-colors" style="--row-index: <%= idx %>">
+              <td class="px-5 py-4 whitespace-nowrap">
+                <div class="flex items-center gap-3">
+                  <div class="h-10 w-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 shrink-0">
+                    <%= (user.fullName || user.username || 'U').trim().slice(0, 2).toUpperCase() %>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-sm font-semibold text-slate-900 truncate"><%= user.fullName || user.username %></span>
+                      <% if (user.username === currentUsername) { %>
+                        <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-sky-100 text-sky-800">Bạn</span>
+                      <% } %>
+                    </div>
+                    <div class="text-xs text-slate-500 ux-mono">@<%= user.username %></div>
+                  </div>
+                </div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
-                <%= user.fullName || '-' %>
+              <td class="px-5 py-4 whitespace-nowrap">
+                <div class="ux-pii text-sm text-slate-700 tabular-nums"><%= user.userPhone || '—' %></div>
+                <div class="ux-pii text-xs text-slate-500"><%= user.email || '—' %></div>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 tabular-nums">
-                <%= user.userPhone || '-' %>
+              <td class="px-5 py-4 text-sm text-slate-600 max-w-xs">
+                <p class="line-clamp-2"><%= user.shortBio || '—' %></p>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600">
-                <%= user.email || '-' %>
-              </td>
-              <td class="px-6 py-4 text-sm text-slate-600 max-w-xs truncate">
-                <%= user.shortBio || '-' %>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                  <%= user.userRole === 'admin' ? 'bg-green-100 text-green-800' : 
-                     user.userRole === 'manager' ? 'bg-blue-100 text-blue-800' : 
-                     'bg-gray-100 text-gray-800' %>">
-                  <%= user.userRole || 'admin' %>
+              <td class="px-5 py-4 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-800">
+                  <%= user.userRole %>
                 </span>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                <div class="flex space-x-2">
-                  <button type="button" class="edit-user-btn text-blue-600 hover:text-blue-800">
+              <td class="px-5 py-4 whitespace-nowrap text-xs text-slate-500 tabular-nums">
+                <%= user.createdAt ? new Date(user.createdAt).toLocaleDateString('vi-VN') : '—' %>
+              </td>
+              <td class="px-5 py-4 whitespace-nowrap text-right text-sm">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" class="edit-user-btn ux-pressable px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">
                     Sửa
                   </button>
-                  <% const isDeleteDisabled = user.username === username || user.userRole === 'admin'; %>
-                  <button type="button" class="delete-user-btn text-red-600 hover:text-red-800 disabled:opacity-40 disabled:cursor-not-allowed"
+                  <% const isDeleteDisabled = user.username === currentUsername || user.userRole === 'admin'; %>
+                  <button type="button" class="delete-user-btn ux-pressable px-3 py-1.5 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600"
                     <%= isDeleteDisabled ? 'disabled' : '' %>
-                    <%= isDeleteDisabled ? 'title="Không thể xóa tài khoản đang đăng nhập hoặc Admin"' : '' %>>
+                    <%= isDeleteDisabled ? 'title="Không thể xóa tài khoản đang đăng nhập hoặc Quản trị viên"' : '' %>>
                     Xóa
                   </button>
                 </div>
@@ -98,368 +566,954 @@
           <% }) %>
         </tbody>
       </table>
-    <% } %>
-  </div>
+    </div>
+
+    <!-- Mobile Card List -->
+    <div id="users-mobile-list" class="md:hidden divide-y divide-slate-200/80 <%= totalCount === 0 ? 'hidden' : '' %>"></div>
+  </section>
 </div>
 
 <!-- Add/Edit User Modal -->
-<div id="user-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="bg-white rounded-lg max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
-    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-      <h3 class="text-lg font-semibold text-gray-800" id="modal-title">Thêm Người Dùng Mới</h3>
-      <button type="button" id="close-modal" data-modal-close aria-label="Đóng" class="text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+<div id="user-modal" class="users-ux-scope fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="ux-modal-panel rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200/80 flex justify-between items-center shrink-0">
+      <div>
+        <h3 class="text-lg font-bold text-slate-900" id="modal-title">Thêm Người Dùng Mới</h3>
+        <p class="text-xs text-slate-500 mt-0.5" id="modal-subtitle">Thông tin đăng nhập và quyền hạn trong hệ thống hội nghị.</p>
+      </div>
+      <button type="button" id="close-modal" data-modal-close aria-label="Đóng" class="h-10 w-10 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
       </button>
     </div>
-    
-    <form id="user-form" class="px-6 py-4">
+
+    <form id="user-form" class="px-6 py-5 overflow-y-auto flex-1" novalidate>
       <input type="hidden" id="user-id">
-      
-      <div class="space-y-4">
-        <!-- Username -->
-        <div>
-          <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Tên đăng nhập <span class="text-red-500">*</span></label>
-          <input type="text" id="username" name="username" autocomplete="username" class="admin-input" required>
-          <p id="username-error" class="text-xs text-red-600 mt-1 hidden" role="alert"></p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Left Column: Credentials & Role -->
+        <div class="space-y-4">
+          <div>
+            <label for="username" class="block text-sm font-semibold text-slate-800 mb-1">
+              Tên đăng nhập <span class="text-red-500">*</span>
+            </label>
+            <input type="text" id="username" name="username" autocomplete="username" placeholder="vd: letan_vmmu" class="admin-input ux-mono" required>
+            <p id="username-error" class="text-xs text-red-600 mt-1 hidden" role="alert"></p>
+          </div>
+
+          <div>
+            <label for="password" class="block text-sm font-semibold text-slate-800 mb-1">
+              Mật khẩu <span class="text-red-500 password-required">*</span>
+            </label>
+            <div class="relative">
+              <input type="password" id="password" name="password" autocomplete="new-password" placeholder="Nhập mật khẩu" class="admin-input pr-16">
+              <button type="button" id="toggle-password-btn" class="absolute inset-y-0 right-1.5 my-1 px-2.5 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">
+                Hiện
+              </button>
+            </div>
+            <p class="text-xs text-slate-500 mt-1 password-hint hidden">Để trống nếu giữ nguyên mật khẩu hiện tại</p>
+            <p id="password-error" class="text-xs text-red-600 mt-1 hidden" role="alert"></p>
+          </div>
+
+          <div>
+            <label for="userRole" class="block text-sm font-semibold text-slate-800 mb-1.5">Vai trò truy cập</label>
+            <select id="userRole" name="userRole" class="sr-only" tabindex="-1" aria-hidden="true">
+              <option value="admin">Quản trị viên</option>
+              <option value="manager">Quản lý</option>
+              <option value="staff">Nhân sự</option>
+              <option value="receptionist" selected>Lễ tân</option>
+              <option value="user">Người dùng</option>
+            </select>
+
+            <div id="role-visual-group" role="radiogroup" aria-label="Chọn vai trò người dùng" class="space-y-1.5">
+              <!-- Populated/synced by JS using AdminUsersUI.ROLE_META -->
+            </div>
+            <p id="role-description" class="text-xs text-slate-600 mt-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+              Tiếp đón, tra cứu thông tin và điểm danh đại biểu tại sự kiện.
+            </p>
+          </div>
         </div>
-        
-        <!-- Password (required for new users) -->
-        <div>
-          <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu <span class="text-red-500 password-required">*</span></label>
-          <input type="password" id="password" name="password" autocomplete="new-password" class="admin-input">
-          <p class="text-xs text-slate-600 mt-1 password-hint hidden">Để trống nếu giữ nguyên mật khẩu hiện tại</p>
-          <p id="password-error" class="text-xs text-red-600 mt-1 hidden" role="alert"></p>
-        </div>
-        
-        <!-- Full Name -->
-        <div>
-          <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Họ và tên</label>
-          <input type="text" id="fullName" name="fullName" autocomplete="name" class="admin-input">
-        </div>
-        
-        <!-- Phone -->
-        <div>
-          <label for="userPhone" class="block text-sm font-medium text-gray-700 mb-1">Số điện thoại</label>
-          <input type="text" id="userPhone" name="userPhone" autocomplete="tel" class="admin-input">
-        </div>
-        
-        <!-- Email -->
-        <div>
-          <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-          <input type="email" id="email" name="email" autocomplete="email" class="admin-input">
-        </div>
-        
-        <!-- User Role -->
-        <div>
-          <label for="userRole" class="block text-sm font-medium text-gray-700 mb-1">Vai trò</label>
-          <select id="userRole" name="userRole" class="admin-input">
-            <option value="admin">Admin</option>
-            <option value="manager">Manager</option>
-            <option value="staff">Staff</option>
-            <option value="receptionist">Receptionist</option>
-            <option value="user">User</option>
-          </select>
-          <p id="role-description" class="text-xs text-slate-600 mt-1.5 bg-slate-50 border border-slate-200 rounded-md px-2.5 py-1.5">
-            Toàn quyền quản trị hệ thống, hội nghị, người dùng và cài đặt.
-          </p>
-        </div>
-        
-        <!-- Short Bio -->
-        <div>
-          <label for="shortBio" class="block text-sm font-medium text-gray-700 mb-1">Giới thiệu ngắn</label>
-          <textarea id="shortBio" name="shortBio" rows="3" class="admin-input" maxlength="200"></textarea>
-          <p class="text-xs text-slate-600 mt-1">Tối đa 200 ký tự</p>
+
+        <!-- Right Column: Profile & Bio -->
+        <div class="space-y-4">
+          <div>
+            <label for="fullName" class="block text-sm font-semibold text-slate-800 mb-1">Họ và tên</label>
+            <input type="text" id="fullName" name="fullName" autocomplete="name" placeholder="Nguyễn Văn A" class="admin-input">
+          </div>
+
+          <div>
+            <label for="userPhone" class="block text-sm font-semibold text-slate-800 mb-1">Số điện thoại</label>
+            <input type="text" id="userPhone" name="userPhone" autocomplete="tel" placeholder="09xx xxx xxx" class="admin-input tabular-nums">
+          </div>
+
+          <div>
+            <label for="email" class="block text-sm font-semibold text-slate-800 mb-1">Email</label>
+            <input type="email" id="email" name="email" autocomplete="email" placeholder="ten@vmmu.edu.vn" class="admin-input">
+            <p id="email-error" class="text-xs text-red-600 mt-1 hidden" role="alert"></p>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="shortBio" class="block text-sm font-semibold text-slate-800">Giới thiệu ngắn</label>
+              <span id="shortBio-count" class="text-xs text-slate-500 tabular-nums">0 / 200</span>
+            </div>
+            <textarea id="shortBio" name="shortBio" rows="4" class="admin-input resize-none" maxlength="200" placeholder="Chức vụ, đơn vị công tác..."></textarea>
+            <p id="shortBio-error" class="text-xs text-red-600 mt-1 hidden" role="alert"></p>
+          </div>
         </div>
       </div>
     </form>
-    
-    <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
-      <button type="button" id="cancel-btn" class="admin-btn-secondary">Hủy</button>
-      <button type="submit" form="user-form" id="save-user-btn" class="admin-btn-primary">Lưu Người Dùng</button>
+
+    <div class="px-6 py-4 border-t border-slate-200/80 bg-slate-50/70 flex justify-end gap-2.5 shrink-0">
+      <button type="button" id="cancel-btn" class="admin-btn-secondary ux-pressable">Hủy</button>
+      <button type="submit" form="user-form" id="save-user-btn" data-state="idle" class="ux-submit-btn ux-btn-accent ux-pressable inline-flex items-center justify-center h-10 px-5 rounded-xl text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2 disabled:opacity-70">
+        Lưu Người Dùng
+      </button>
     </div>
   </div>
 </div>
 
 <!-- Delete Confirmation Modal -->
-<div id="delete-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
-  <div class="bg-white rounded-lg max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
-    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-      <h3 class="text-lg font-semibold text-gray-800" id="delete-modal-title">Xác Nhận Xóa Người Dùng</h3>
-      <button type="button" id="close-delete-modal" data-modal-close aria-label="Đóng" class="text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+<div id="delete-modal" class="users-ux-scope fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] flex items-center justify-center p-4 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+  <div class="ux-modal-panel rounded-2xl max-w-md w-full overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200/80 flex justify-between items-center">
+      <h3 class="text-lg font-bold text-slate-900" id="delete-modal-title">Xác Nhận Xóa Tài Khoản</h3>
+      <button type="button" id="close-delete-modal" data-modal-close aria-label="Đóng" class="h-10 w-10 rounded-xl flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
       </button>
     </div>
-    
-    <div class="px-6 py-4">
-      <p class="text-sm text-gray-700">Bạn có chắc chắn muốn xóa tài khoản này? Hành động này không thể hoàn tác.</p>
-      <p class="mt-2 font-semibold text-gray-900" id="delete-user-name"></p>
+
+    <div class="px-6 py-5">
+      <p class="text-sm text-slate-700">Bạn có chắc chắn muốn xóa tài khoản này? Hành động này không thể hoàn tác.</p>
+      <div class="mt-3 p-3 rounded-xl bg-red-50/70 border border-red-200/80">
+        <p class="text-sm font-semibold text-slate-900" id="delete-user-name"></p>
+        <p class="text-xs text-slate-600 mt-0.5" id="delete-user-meta"></p>
+      </div>
     </div>
-    
-    <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
-      <button type="button" id="cancel-delete-btn" class="admin-btn-secondary">Hủy</button>
-      <button type="button" id="confirm-delete-btn" class="admin-btn-danger">Xóa</button>
+
+    <div class="px-6 py-4 border-t border-slate-200/80 bg-slate-50/70 flex justify-end gap-2.5">
+      <button type="button" id="cancel-delete-btn" class="admin-btn-secondary ux-pressable">Hủy</button>
+      <button type="button" id="confirm-delete-btn" class="admin-btn-danger ux-pressable">Xóa Tài Khoản</button>
     </div>
   </div>
 </div>
 
+<script id="initial-users-data" type="application/json"><%- JSON.stringify({ users: initialUsers, currentUsername }).replace(/</g, '\\u003c') %></script>
+
 <%- contentFor('script') %>
+<script src="/js/admin-users-ui.js"></script>
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    // DOM Elements
+  document.addEventListener('DOMContentLoaded', function () {
+    const UI = window.AdminUsersUI;
+    const dataEl = document.getElementById('initial-users-data');
+    let initialPayload = { users: [], currentUsername: '' };
+    try {
+      if (dataEl && dataEl.textContent) {
+        initialPayload = JSON.parse(dataEl.textContent);
+      }
+    } catch (e) {
+      console.error('Failed to parse initial users JSON:', e);
+    }
+
+    let usersState = Array.isArray(initialPayload.users) ? initialPayload.users : [];
+    const currentUsername = initialPayload.currentUsername || '';
+    let activeRoleFilter = 'all';
+    let searchQuery = '';
+    let deleteUserId = null;
+
+    const ROLE_BADGE_CLASSES = {
+      emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200/80',
+      blue: 'bg-sky-50 text-sky-800 border-sky-200/80',
+      amber: 'bg-amber-50 text-amber-800 border-amber-200/80',
+      teal: 'bg-teal-50 text-teal-800 border-teal-200/80',
+      slate: 'bg-slate-100 text-slate-700 border-slate-200/80'
+    };
+
+    const ROLE_DOT_CLASSES = {
+      emerald: 'bg-emerald-500',
+      blue: 'bg-sky-500',
+      amber: 'bg-amber-500',
+      teal: 'bg-teal-500',
+      slate: 'bg-slate-400'
+    };
+
+    // DOM refs
+    const workspace = document.getElementById('users-workspace');
     const newUserBtn = document.getElementById('new-user-btn');
+    const emptyNewUserBtn = document.getElementById('empty-new-user-btn');
+    const resetFiltersBtn = document.getElementById('reset-filters-btn');
+    const searchInput = document.getElementById('user-search-input');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    const searchShortcutBadge = document.getElementById('search-shortcut-badge');
+    const visibleUsersCount = document.getElementById('visible-users-count');
+    const privacyToggle = document.getElementById('privacy-mask-toggle');
+    const privacyLabel = document.getElementById('privacy-mask-label');
+
+    const roleTabsContainer = document.getElementById('role-filter-tabs');
+    const roleTabIndicator = document.getElementById('role-tab-indicator');
+    const roleTabs = Array.from(document.querySelectorAll('#role-filter-tabs [role="tab"]'));
+
+    const tableWrapper = document.getElementById('users-table-wrapper');
+    const tableBody = document.getElementById('users-table-body');
+    const mobileList = document.getElementById('users-mobile-list');
+    const emptyState = document.getElementById('users-empty-state');
+    const noMatchState = document.getElementById('users-no-match-state');
+
+    const metricTotal = document.getElementById('metric-total');
+    const metricLeadership = document.getElementById('metric-leadership');
+    const metricLeadershipPct = document.getElementById('metric-leadership-pct');
+    const metricOperations = document.getElementById('metric-operations');
+    const metricOperationsPct = document.getElementById('metric-operations-pct');
+
+    // Modal refs
     const userModal = document.getElementById('user-modal');
-    const closeModal = document.getElementById('close-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalSubtitle = document.getElementById('modal-subtitle');
+    const closeModalBtn = document.getElementById('close-modal');
     const cancelBtn = document.getElementById('cancel-btn');
     const saveUserBtn = document.getElementById('save-user-btn');
     const userForm = document.getElementById('user-form');
-    const modalTitle = document.getElementById('modal-title');
-    const userId = document.getElementById('user-id');
-    const passwordRequired = document.querySelector('.password-required');
+    const userIdInput = document.getElementById('user-id');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const togglePasswordBtn = document.getElementById('toggle-password-btn');
+    const fullNameInput = document.getElementById('fullName');
+    const userPhoneInput = document.getElementById('userPhone');
+    const emailInput = document.getElementById('email');
+    const userRoleSelect = document.getElementById('userRole');
+    const roleVisualGroup = document.getElementById('role-visual-group');
+    const roleDescriptionEl = document.getElementById('role-description');
+    const shortBioInput = document.getElementById('shortBio');
+    const shortBioCount = document.getElementById('shortBio-count');
+    const passwordRequiredStar = document.querySelector('.password-required');
     const passwordHint = document.querySelector('.password-hint');
-    
+
+    const usernameError = document.getElementById('username-error');
+    const passwordError = document.getElementById('password-error');
+    const emailError = document.getElementById('email-error');
+    const shortBioError = document.getElementById('shortBio-error');
+
     const deleteModal = document.getElementById('delete-modal');
-    const closeDeleteModal = document.getElementById('close-delete-modal');
+    const closeDeleteModalBtn = document.getElementById('close-delete-modal');
     const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
     const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
-    const deleteUserName = document.getElementById('delete-user-name');
-    
+    const deleteUserNameEl = document.getElementById('delete-user-name');
+    const deleteUserMetaEl = document.getElementById('delete-user-meta');
+
     const alertContainer = document.getElementById('alert-container');
     const alertBox = document.getElementById('alert-box');
     const alertMessage = document.getElementById('alert-message');
-    const closeAlert = document.getElementById('close-alert');
-    const usernameError = document.getElementById('username-error');
-    const passwordError = document.getElementById('password-error');
-    const userRoleSelect = document.getElementById('userRole');
-    const roleDescriptionEl = document.getElementById('role-description');
-    const emptyNewUserBtn = document.getElementById('empty-new-user-btn');
+    const closeAlertBtn = document.getElementById('close-alert');
+
     const spinnerSvg = '<svg class="animate-spin h-4 w-4 mr-2 inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+    const successTickSvg = '<svg class="h-4 w-4 mr-1.5 inline-block" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="ux-tick-circle" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2.2"></circle><path class="ux-tick-check" d="M7.5 12.5l3 3 6-6.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
 
-    const ROLE_DESCRIPTIONS = {
-      admin: 'Toàn quyền quản trị hệ thống, hội nghị, người dùng và cài đặt.',
-      manager: 'Quản lý hội nghị, diễn giả, đại biểu và xuất báo cáo.',
-      staff: 'Hỗ trợ quản lý danh sách đại biểu, gửi email và điểm danh.',
-      receptionist: 'Tiếp đón, tra cứu thông tin và điểm danh đại biểu tại sự kiện.',
-      user: 'Quyền xem thông tin cơ bản, không có quyền thay đổi cấu hình.'
-    };
-
-    function updateRoleDescription() {
-      if (!userRoleSelect || !roleDescriptionEl) return;
-      roleDescriptionEl.textContent = ROLE_DESCRIPTIONS[userRoleSelect.value] || '';
+    // Safe DOM highlight builder (no innerHTML with user data)
+    function appendHighlightedText(container, text, query) {
+      container.textContent = '';
+      if (!text) {
+        container.textContent = '—';
+        return;
+      }
+      const parts = UI.highlightMatchParts(text, query);
+      if (parts.length === 0) {
+        container.textContent = text;
+        return;
+      }
+      for (const part of parts) {
+        if (part.match) {
+          const mark = document.createElement('mark');
+          mark.className = 'ux-match';
+          mark.textContent = part.text;
+          container.appendChild(mark);
+        } else {
+          container.appendChild(document.createTextNode(part.text));
+        }
+      }
     }
 
+    function createRoleBadge(role) {
+      const meta = UI.getRoleMeta(role);
+      const badge = document.createElement('span');
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${ROLE_BADGE_CLASSES[meta.tone] || ROLE_BADGE_CLASSES.slate}`;
+      const dot = document.createElement('span');
+      dot.className = `h-1.5 w-1.5 rounded-full ${ROLE_DOT_CLASSES[meta.tone] || ROLE_DOT_CLASSES.slate}`;
+      dot.setAttribute('aria-hidden', 'true');
+      badge.appendChild(dot);
+      badge.appendChild(document.createTextNode(meta.label));
+      return badge;
+    }
+
+    function isDeleteDisabledFor(user) {
+      return user.username === currentUsername || user.userRole === 'admin';
+    }
+
+    function createActionButtons(user) {
+      const wrap = document.createElement('div');
+      wrap.className = 'inline-flex items-center gap-1.5';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'edit-user-btn ux-pressable min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600';
+      editBtn.textContent = 'Sửa';
+      editBtn.addEventListener('click', () => openEditUserModal(user._id));
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'delete-user-btn ux-pressable min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600';
+      deleteBtn.textContent = 'Xóa';
+      if (isDeleteDisabledFor(user)) {
+        deleteBtn.disabled = true;
+        deleteBtn.title = 'Không thể xóa tài khoản đang đăng nhập hoặc Quản trị viên';
+      } else {
+        deleteBtn.addEventListener('click', () => openDeleteConfirmation(user));
+      }
+
+      wrap.appendChild(editBtn);
+      wrap.appendChild(deleteBtn);
+      return wrap;
+    }
+
+    function buildDesktopRow(user, idx, query, animateEnter) {
+      const tr = document.createElement('tr');
+      tr.dataset.id = user._id;
+      tr.className = `hover:bg-slate-50/80 transition-colors${animateEnter ? ' ux-row-enter' : ''}`;
+      if (animateEnter) tr.style.setProperty('--row-index', String(idx));
+
+      // Col 1: Account
+      const tdUser = document.createElement('td');
+      tdUser.className = 'px-5 py-4 whitespace-nowrap';
+      const userFlex = document.createElement('div');
+      userFlex.className = 'flex items-center gap-3';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'h-10 w-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 shrink-0';
+      avatar.textContent = UI.getInitials(user.fullName, user.username);
+
+      const userTextWrap = document.createElement('div');
+      userTextWrap.className = 'min-w-0';
+
+      const nameRow = document.createElement('div');
+      nameRow.className = 'flex items-center gap-1.5';
+      const nameSpan = document.createElement('span');
+      nameSpan.className = 'text-sm font-semibold text-slate-900 truncate';
+      appendHighlightedText(nameSpan, user.fullName || user.username, query);
+      nameRow.appendChild(nameSpan);
+
+      if (user.username === currentUsername) {
+        const youBadge = document.createElement('span');
+        youBadge.className = 'px-1.5 py-0.5 text-[10px] font-semibold rounded bg-sky-100 text-sky-800';
+        youBadge.textContent = 'Bạn';
+        nameRow.appendChild(youBadge);
+      }
+
+      const handleDiv = document.createElement('div');
+      handleDiv.className = 'text-xs text-slate-500 ux-mono';
+      handleDiv.appendChild(document.createTextNode('@'));
+      const handleSpan = document.createElement('span');
+      appendHighlightedText(handleSpan, user.username, query);
+      handleDiv.appendChild(handleSpan);
+
+      userTextWrap.appendChild(nameRow);
+      userTextWrap.appendChild(handleDiv);
+      userFlex.appendChild(avatar);
+      userFlex.appendChild(userTextWrap);
+      tdUser.appendChild(userFlex);
+
+      // Col 2: Contact (Privacy-masked)
+      const tdContact = document.createElement('td');
+      tdContact.className = 'px-5 py-4 whitespace-nowrap';
+      const phoneDiv = document.createElement('div');
+      phoneDiv.className = 'ux-pii text-sm text-slate-700 tabular-nums';
+      appendHighlightedText(phoneDiv, user.userPhone, query);
+      const emailDiv = document.createElement('div');
+      emailDiv.className = 'ux-pii text-xs text-slate-500';
+      appendHighlightedText(emailDiv, user.email, query);
+      tdContact.appendChild(phoneDiv);
+      tdContact.appendChild(emailDiv);
+
+      // Col 3: Bio
+      const tdBio = document.createElement('td');
+      tdBio.className = 'px-5 py-4 text-sm text-slate-600 max-w-xs';
+      const bioP = document.createElement('p');
+      bioP.className = 'line-clamp-2';
+      appendHighlightedText(bioP, user.shortBio, query);
+      tdBio.appendChild(bioP);
+
+      // Col 4: Role
+      const tdRole = document.createElement('td');
+      tdRole.className = 'px-5 py-4 whitespace-nowrap';
+      tdRole.appendChild(createRoleBadge(user.userRole));
+
+      // Col 5: Relative date
+      const tdDate = document.createElement('td');
+      tdDate.className = 'px-5 py-4 whitespace-nowrap text-xs text-slate-500 tabular-nums';
+      const dateMeta = UI.formatRelativeDate(user.createdAt);
+      tdDate.textContent = dateMeta.label;
+      if (dateMeta.full) tdDate.title = dateMeta.full;
+
+      // Col 6: Actions
+      const tdActions = document.createElement('td');
+      tdActions.className = 'px-5 py-4 whitespace-nowrap text-right text-sm';
+      tdActions.appendChild(createActionButtons(user));
+
+      tr.appendChild(tdUser);
+      tr.appendChild(tdContact);
+      tr.appendChild(tdBio);
+      tr.appendChild(tdRole);
+      tr.appendChild(tdDate);
+      tr.appendChild(tdActions);
+      return tr;
+    }
+
+    function buildMobileCard(user, idx, query, animateEnter) {
+      const card = document.createElement('div');
+      card.dataset.id = user._id;
+      card.className = `p-4 space-y-3${animateEnter ? ' ux-row-enter' : ''}`;
+      if (animateEnter) card.style.setProperty('--row-index', String(idx));
+
+      const top = document.createElement('div');
+      top.className = 'flex items-start justify-between gap-3';
+
+      const left = document.createElement('div');
+      left.className = 'flex items-center gap-3 min-w-0';
+      const avatar = document.createElement('div');
+      avatar.className = 'h-10 w-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-xs font-bold text-slate-700 shrink-0';
+      avatar.textContent = UI.getInitials(user.fullName, user.username);
+
+      const info = document.createElement('div');
+      info.className = 'min-w-0';
+      const titleRow = document.createElement('div');
+      titleRow.className = 'flex items-center gap-1.5';
+      const nameEl = document.createElement('span');
+      nameEl.className = 'text-sm font-semibold text-slate-900 truncate';
+      appendHighlightedText(nameEl, user.fullName || user.username, query);
+      titleRow.appendChild(nameEl);
+      if (user.username === currentUsername) {
+        const you = document.createElement('span');
+        you.className = 'px-1.5 py-0.5 text-[10px] font-semibold rounded bg-sky-100 text-sky-800';
+        you.textContent = 'Bạn';
+        titleRow.appendChild(you);
+      }
+
+      const handleEl = document.createElement('div');
+      handleEl.className = 'text-xs text-slate-500 ux-mono';
+      handleEl.appendChild(document.createTextNode('@'));
+      const handleText = document.createElement('span');
+      appendHighlightedText(handleText, user.username, query);
+      handleEl.appendChild(handleText);
+
+      info.appendChild(titleRow);
+      info.appendChild(handleEl);
+      left.appendChild(avatar);
+      left.appendChild(info);
+
+      top.appendChild(left);
+      top.appendChild(createRoleBadge(user.userRole));
+
+      const details = document.createElement('div');
+      details.className = 'grid grid-cols-1 gap-1 text-xs text-slate-600 pl-[52px]';
+      if (user.userPhone) {
+        const pPhone = document.createElement('div');
+        pPhone.className = 'ux-pii tabular-nums';
+        appendHighlightedText(pPhone, user.userPhone, query);
+        details.appendChild(pPhone);
+      }
+      if (user.email) {
+        const pEmail = document.createElement('div');
+        pEmail.className = 'ux-pii truncate';
+        appendHighlightedText(pEmail, user.email, query);
+        details.appendChild(pEmail);
+      }
+      if (user.shortBio) {
+        const pBio = document.createElement('p');
+        pBio.className = 'text-slate-600 line-clamp-2 pt-0.5';
+        appendHighlightedText(pBio, user.shortBio, query);
+        details.appendChild(pBio);
+      }
+
+      const bottom = document.createElement('div');
+      bottom.className = 'flex items-center justify-between pt-1 pl-[52px]';
+      const dateSpan = document.createElement('span');
+      dateSpan.className = 'text-xs text-slate-500 tabular-nums';
+      const dateMeta = UI.formatRelativeDate(user.createdAt);
+      dateSpan.textContent = dateMeta.label;
+      if (dateMeta.full) dateSpan.title = dateMeta.full;
+
+      bottom.appendChild(dateSpan);
+      bottom.appendChild(createActionButtons(user));
+
+      card.appendChild(top);
+      card.appendChild(details);
+      card.appendChild(bottom);
+      return card;
+    }
+
+    function updateMetricsAndCounts() {
+      const m = UI.computeUserMetrics(usersState);
+      if (metricTotal) metricTotal.textContent = String(m.total);
+      if (metricLeadership) metricLeadership.textContent = String(m.leadershipCount);
+      if (metricLeadershipPct) metricLeadershipPct.textContent = `${m.leadershipPct}% tổng số`;
+      if (metricOperations) metricOperations.textContent = String(m.operationsCount);
+      if (metricOperationsPct) metricOperationsPct.textContent = `${m.operationsPct}% tổng số`;
+
+      const countAllEl = document.querySelector('[data-role-count="all"]');
+      if (countAllEl) countAllEl.textContent = `(${m.total})`;
+      UI.ROLE_ORDER.forEach((roleKey) => {
+        const el = document.querySelector(`[data-role-count="${roleKey}"]`);
+        if (el) el.textContent = `(${m.byRole[roleKey] || 0})`;
+      });
+    }
+
+    function renderUsers(animateEnter) {
+      updateMetricsAndCounts();
+
+      const filtered = UI.filterUsers(usersState, {
+        query: searchQuery,
+        role: activeRoleFilter
+      });
+
+      if (visibleUsersCount) {
+        visibleUsersCount.textContent = String(filtered.length);
+      }
+
+      const hasAnyUsers = usersState.length > 0;
+      const hasMatches = filtered.length > 0;
+
+      emptyState.classList.toggle('hidden', hasAnyUsers);
+      noMatchState.classList.toggle('hidden', !hasAnyUsers || hasMatches);
+      tableWrapper.classList.toggle('!hidden', !hasMatches);
+      mobileList.classList.toggle('hidden', !hasMatches);
+
+      tableBody.textContent = '';
+      mobileList.textContent = '';
+
+      if (!hasMatches) return;
+
+      const desktopFrag = document.createDocumentFragment();
+      const mobileFrag = document.createDocumentFragment();
+
+      filtered.forEach((user, idx) => {
+        desktopFrag.appendChild(buildDesktopRow(user, idx, searchQuery, animateEnter));
+        mobileFrag.appendChild(buildMobileCard(user, idx, searchQuery, animateEnter));
+      });
+
+      tableBody.appendChild(desktopFrag);
+      mobileList.appendChild(mobileFrag);
+    }
+
+    // Sliding Tab Indicator
+    function updateTabIndicator() {
+      const activeTab = roleTabs.find(t => t.getAttribute('aria-selected') === 'true');
+      if (!activeTab || !roleTabIndicator || !roleTabsContainer) return;
+      const width = activeTab.offsetWidth;
+      const left = activeTab.offsetLeft;
+      roleTabIndicator.style.width = `${width}px`;
+      roleTabIndicator.style.transform = `translate3d(${left}px, 0, 0)`;
+    }
+
+    function selectRoleTab(roleKey) {
+      activeRoleFilter = roleKey;
+      roleTabs.forEach((tab) => {
+        const isSelected = tab.dataset.role === roleKey;
+        tab.setAttribute('aria-selected', String(isSelected));
+      });
+      updateTabIndicator();
+      renderUsers(true);
+    }
+
+    roleTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectRoleTab(tab.dataset.role));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          const next = roleTabs[(index + 1) % roleTabs.length];
+          next.focus();
+          selectRoleTab(next.dataset.role);
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          const prev = roleTabs[(index - 1 + roleTabs.length) % roleTabs.length];
+          prev.focus();
+          selectRoleTab(prev.dataset.role);
+        }
+      });
+    });
+
+    window.addEventListener('resize', updateTabIndicator);
+
+    // Privacy Mask Switch
+    function setPrivacyMasked(masked) {
+      workspace.classList.toggle('ux-pii-masked', masked);
+      privacyToggle.setAttribute('aria-checked', String(masked));
+      try {
+        sessionStorage.setItem('vmmu_users_privacy_mask', masked ? '1' : '0');
+      } catch (e) {}
+    }
+
+    try {
+      if (sessionStorage.getItem('vmmu_users_privacy_mask') === '1') {
+        setPrivacyMasked(true);
+      }
+    } catch (e) {}
+
+    privacyToggle.addEventListener('click', () => {
+      const next = privacyToggle.getAttribute('aria-checked') !== 'true';
+      setPrivacyMasked(next);
+    });
+    if (privacyLabel) {
+      privacyLabel.addEventListener('click', () => privacyToggle.click());
+    }
+
+    // Instant Search + Keyboard Shortcuts
+    function syncSearchControls() {
+      const hasVal = searchInput.value.length > 0;
+      clearSearchBtn.classList.toggle('hidden', !hasVal);
+      if (searchShortcutBadge) {
+        searchShortcutBadge.classList.toggle('hidden', hasVal);
+      }
+    }
+
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      syncSearchControls();
+      renderUsers(false);
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      syncSearchControls();
+      renderUsers(false);
+      searchInput.focus();
+    });
+
+    resetFiltersBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      syncSearchControls();
+      selectRoleTab('all');
+    });
+
+    document.addEventListener('keydown', (event) => {
+      const isModalOpen = !userModal.classList.contains('hidden') || !deleteModal.classList.contains('hidden');
+      if (isModalOpen) return;
+
+      const target = event.target;
+      const isTyping = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable);
+
+      if ((event.key === 'k' || event.key === 'K') && (event.metaKey || event.ctrlKey)) {
+        event.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+        return;
+      }
+
+      if (!isTyping && event.key === '/') {
+        event.preventDefault();
+        searchInput.focus();
+        return;
+      }
+
+      if (!isTyping && (event.key === 'n' || event.key === 'N')) {
+        event.preventDefault();
+        openAddUserModal();
+        return;
+      }
+
+      if (target === searchInput && event.key === 'Escape' && searchInput.value) {
+        event.stopPropagation();
+        searchInput.value = '';
+        searchQuery = '';
+        syncSearchControls();
+        renderUsers(false);
+      }
+    });
+
+    // Visual Role Selector inside Modal
+    function buildRoleVisualOptions() {
+      roleVisualGroup.textContent = '';
+      UI.ROLE_ORDER.forEach((roleKey) => {
+        const meta = UI.getRoleMeta(roleKey);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ux-role-option w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-600';
+        btn.setAttribute('role', 'radio');
+        btn.setAttribute('aria-checked', 'false');
+        btn.dataset.roleValue = roleKey;
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2.5 min-w-0';
+        const dot = document.createElement('span');
+        dot.className = `h-2.5 w-2.5 rounded-full shrink-0 ${ROLE_DOT_CLASSES[meta.tone] || ROLE_DOT_CLASSES.slate}`;
+        const label = document.createElement('span');
+        label.className = 'text-sm font-semibold text-slate-800';
+        label.textContent = meta.label;
+        left.appendChild(dot);
+        left.appendChild(label);
+
+        const code = document.createElement('span');
+        code.className = 'text-[11px] text-slate-500 ux-mono';
+        code.textContent = roleKey;
+
+        btn.appendChild(left);
+        btn.appendChild(code);
+        btn.addEventListener('click', () => setSelectedRole(roleKey));
+        roleVisualGroup.appendChild(btn);
+      });
+    }
+
+    function setSelectedRole(roleKey) {
+      const meta = UI.getRoleMeta(roleKey);
+      userRoleSelect.value = meta.key;
+      roleDescriptionEl.textContent = meta.description;
+      roleVisualGroup.querySelectorAll('[role="radio"]').forEach((btn) => {
+        btn.setAttribute('aria-checked', String(btn.dataset.roleValue === meta.key));
+      });
+    }
+
+    userRoleSelect.addEventListener('change', () => setSelectedRole(userRoleSelect.value));
+
+    // Bio counter & Password visibility
+    function updateBioCounter() {
+      const len = shortBioInput.value.length;
+      shortBioCount.textContent = `${len} / 200`;
+    }
+    shortBioInput.addEventListener('input', updateBioCounter);
+
+    togglePasswordBtn.addEventListener('click', () => {
+      const isHidden = passwordInput.type === 'password';
+      passwordInput.type = isHidden ? 'text' : 'password';
+      togglePasswordBtn.textContent = isHidden ? 'Ẩn' : 'Hiện';
+    });
+
+    // Field error & Damped Shake helpers
+    const fieldErrorMap = {
+      username: { input: usernameInput, error: usernameError },
+      password: { input: passwordInput, error: passwordError },
+      email: { input: emailInput, error: emailError },
+      shortBio: { input: shortBioInput, error: shortBioError }
+    };
+
     function clearFieldErrors() {
-      [usernameError, passwordError].forEach(el => {
-        if (el) {
-          el.textContent = '';
-          el.classList.add('hidden');
+      Object.values(fieldErrorMap).forEach(({ input, error }) => {
+        if (error) {
+          error.textContent = '';
+          error.classList.add('hidden');
+        }
+        if (input) {
+          input.classList.remove('ux-shake');
+          input.removeAttribute('aria-invalid');
         }
       });
     }
-    
-    let deleteUserId = null;
-    
-    // Event Listeners
-    newUserBtn.addEventListener('click', openAddUserModal);
-    if (emptyNewUserBtn) emptyNewUserBtn.addEventListener('click', openAddUserModal);
-    if (userRoleSelect) userRoleSelect.addEventListener('change', updateRoleDescription);
-    closeModal.addEventListener('click', closeUserModal);
-    cancelBtn.addEventListener('click', closeUserModal);
-    userForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      saveUser();
-    });
-    closeAlert.addEventListener('click', () => alertContainer.classList.add('hidden'));
-    
-    if (closeDeleteModal) closeDeleteModal.addEventListener('click', () => deleteModal.classList.add('hidden'));
-    cancelDeleteBtn.addEventListener('click', () => deleteModal.classList.add('hidden'));
-    confirmDeleteBtn.addEventListener('click', deleteUser);
-    
-    // Add edit button event listeners
-    document.querySelectorAll('.edit-user-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
-        const row = this.closest('tr');
-        const userId = row.dataset.id;
-        openEditUserModal(userId);
-      });
-    });
-    
-    // Add delete button event listeners
-    document.querySelectorAll('.delete-user-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
-        if (this.disabled) return;
-        
-        const row = this.closest('tr');
-        const userId = row.dataset.id;
-        const username = row.querySelector('td:first-child').textContent.trim();
-        openDeleteConfirmation(userId, username);
-      });
-    });
-    
-    // Functions
+
+    function triggerFieldError(key, message) {
+      const pair = fieldErrorMap[key];
+      if (!pair) return;
+      if (pair.error) {
+        pair.error.textContent = message;
+        pair.error.classList.remove('hidden');
+      }
+      if (pair.input) {
+        pair.input.setAttribute('aria-invalid', 'true');
+        pair.input.classList.remove('ux-shake');
+        void pair.input.offsetWidth;
+        pair.input.classList.add('ux-shake');
+      }
+    }
+
+    function resetSubmitButton() {
+      saveUserBtn.disabled = false;
+      saveUserBtn.dataset.state = 'idle';
+      saveUserBtn.textContent = 'Lưu Người Dùng';
+    }
+
+    // Modal Open/Close
     function openAddUserModal() {
       modalTitle.textContent = 'Thêm Người Dùng Mới';
-      userId.value = '';
+      if (modalSubtitle) modalSubtitle.textContent = 'Mặc định chọn vai trò Lễ tân để đảm bảo nguyên tắc phân quyền tối thiểu.';
+      userIdInput.value = '';
       userForm.reset();
+      passwordInput.type = 'password';
+      togglePasswordBtn.textContent = 'Hiện';
       clearFieldErrors();
-      updateRoleDescription();
-      passwordRequired.classList.remove('hidden');
+      setSelectedRole(UI.DEFAULT_NEW_USER_ROLE);
+      updateBioCounter();
+      resetSubmitButton();
+      passwordRequiredStar.classList.remove('hidden');
       passwordHint.classList.add('hidden');
-      document.getElementById('password').setAttribute('required', 'required');
+      passwordInput.setAttribute('required', 'required');
       userModal.classList.remove('hidden');
     }
-    
+
+    function fillEditForm(user) {
+      usernameInput.value = user.username || '';
+      passwordInput.value = '';
+      passwordInput.type = 'password';
+      togglePasswordBtn.textContent = 'Hiện';
+      fullNameInput.value = user.fullName || '';
+      userPhoneInput.value = user.userPhone || '';
+      emailInput.value = user.email || '';
+      setSelectedRole(user.userRole || 'user');
+      shortBioInput.value = user.shortBio || '';
+      updateBioCounter();
+    }
+
     async function openEditUserModal(id) {
       modalTitle.textContent = 'Chỉnh Sửa Người Dùng';
-      userId.value = id;
+      if (modalSubtitle) modalSubtitle.textContent = 'Cập nhật thông tin hồ sơ, mật khẩu hoặc vai trò truy cập.';
+      userIdInput.value = id;
       clearFieldErrors();
-      passwordRequired.classList.add('hidden');
+      resetSubmitButton();
+      passwordRequiredStar.classList.add('hidden');
       passwordHint.classList.remove('hidden');
-      document.getElementById('password').removeAttribute('required');
-      
+      passwordInput.removeAttribute('required');
+
+      const cached = usersState.find(u => u._id === id);
+      if (cached) {
+        fillEditForm(cached);
+        userModal.classList.remove('hidden');
+      }
+
       try {
-        const response = await fetch(`/admin/api/users?id=${id}`);
+        const response = await fetch(`/admin/api/users?id=${encodeURIComponent(id)}`);
         const data = await response.json();
-        
-        if (data.success && data.users.length > 0) {
-          const user = data.users.find(u => u._id === id);
-          if (user) {
-            document.getElementById('username').value = user.username || '';
-            document.getElementById('fullName').value = user.fullName || '';
-            document.getElementById('userPhone').value = user.userPhone || '';
-            document.getElementById('email').value = user.email || '';
-            document.getElementById('userRole').value = user.userRole || 'admin';
-            updateRoleDescription();
-            document.getElementById('shortBio').value = user.shortBio || '';
-            userModal.classList.remove('hidden');
-          } else {
+        if (data.success && Array.isArray(data.users)) {
+          const fresh = data.users.find(u => u._id === id);
+          if (fresh) {
+            fillEditForm(fresh);
+            if (!cached) userModal.classList.remove('hidden');
+          } else if (!cached) {
             showAlert('Không tìm thấy tài khoản người dùng.', 'error');
           }
-        } else {
+        } else if (!cached) {
           showAlert('Không thể tải thông tin người dùng.', 'error');
         }
       } catch (error) {
         console.error('Error fetching user:', error);
-        showAlert('Đã xảy ra lỗi khi tải thông tin người dùng.', 'error');
+        if (!cached) showAlert('Đã xảy ra lỗi khi tải thông tin người dùng.', 'error');
       }
     }
-    
+
     function closeUserModal() {
       userModal.classList.add('hidden');
       userForm.reset();
       clearFieldErrors();
+      resetSubmitButton();
     }
-    
+
     async function saveUser() {
       clearFieldErrors();
       const formData = new FormData(userForm);
       const userData = {};
-      
       formData.forEach((value, key) => {
-        userData[key] = value;
+        userData[key] = typeof value === 'string' ? value.trim() : value;
       });
-      
-      // Validation
-      let hasError = false;
-      if (!userData.username || !userData.username.trim()) {
-        if (usernameError) {
-          usernameError.textContent = 'Vui lòng nhập tên đăng nhập.';
-          usernameError.classList.remove('hidden');
-        }
-        hasError = true;
-      }
-      
-      if (!userId.value && !userData.password) {
-        if (passwordError) {
-          passwordError.textContent = 'Vui lòng nhập mật khẩu cho tài khoản mới.';
-          passwordError.classList.remove('hidden');
-        }
-        hasError = true;
-      }
+      userData.userRole = userRoleSelect.value;
 
-      if (hasError) {
-        showAlert('Vui lòng kiểm tra lại các trường bắt buộc.', 'error');
+      const isEdit = Boolean(userIdInput.value);
+      const validation = UI.validateUserPayload({
+        isEdit,
+        username: userData.username,
+        password: userData.password,
+        email: userData.email,
+        shortBio: userData.shortBio
+      });
+
+      if (!validation.valid) {
+        Object.entries(validation.errors).forEach(([key, msg]) => triggerFieldError(key, msg));
+        const firstKey = Object.keys(validation.errors)[0];
+        if (firstKey && fieldErrorMap[firstKey]?.input) {
+          fieldErrorMap[firstKey].input.focus();
+        }
+        showAlert('Vui lòng kiểm tra lại các trường thông tin.', 'error');
         return;
       }
-      
-      // If editing and password is empty, remove it from the payload
-      if (userId.value && !userData.password) {
+
+      if (isEdit && !userData.password) {
         delete userData.password;
       }
-      
+
       try {
         saveUserBtn.disabled = true;
-        saveUserBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
-        let url = '/admin/api/users';
-        let method = 'POST';
-        
-        if (userId.value) {
-          url = `/admin/api/users/${userId.value}`;
-          method = 'PUT';
-        }
-        
+        saveUserBtn.dataset.state = 'loading';
+        saveUserBtn.innerHTML = `${spinnerSvg}Đang lưu...`;
+
+        const url = isEdit ? `/admin/api/users/${userIdInput.value}` : '/admin/api/users';
+        const method = isEdit ? 'PUT' : 'POST';
+
         const response = await fetch(url, {
           method,
-          headers: {
-            'Content-Type': 'application/json'
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(userData)
         });
-        
         const data = await response.json();
-        
+
         if (data.success) {
+          saveUserBtn.dataset.state = 'success';
+          saveUserBtn.innerHTML = `${successTickSvg}Đã lưu`;
+
+          if (data.user) {
+            if (isEdit) {
+              usersState = usersState.map(u => (u._id === data.user._id ? { ...u, ...data.user } : u));
+            } else {
+              usersState = [data.user, ...usersState];
+            }
+          }
+
           showAlert(data.message || 'Đã lưu tài khoản người dùng thành công.', 'success');
-          closeUserModal();
-          
           setTimeout(() => {
-            window.location.reload();
-          }, 1500);
+            closeUserModal();
+            renderUsers(true);
+          }, 520);
         } else {
+          resetSubmitButton();
+          if (response.status === 400 && /username/i.test(data.message || '')) {
+            triggerFieldError('username', 'Tên đăng nhập này đã tồn tại.');
+          }
           showAlert(data.message || 'Không thể lưu tài khoản người dùng.', 'error');
         }
       } catch (error) {
         console.error('Error saving user:', error);
+        resetSubmitButton();
         showAlert('Đã xảy ra lỗi khi lưu tài khoản người dùng.', 'error');
-      } finally {
-        saveUserBtn.disabled = false;
-        saveUserBtn.textContent = 'Lưu Người Dùng';
       }
     }
-    
-    function openDeleteConfirmation(id, username) {
-      deleteUserId = id;
-      deleteUserName.textContent = `Tên đăng nhập: ${username}`;
+
+    function openDeleteConfirmation(user) {
+      deleteUserId = user._id;
+      deleteUserNameEl.textContent = user.fullName ? `${user.fullName} (@${user.username})` : `@${user.username}`;
+      const roleMeta = UI.getRoleMeta(user.userRole);
+      deleteUserMetaEl.textContent = `Vai trò: ${roleMeta.label}${user.email ? ` · ${user.email}` : ''}`;
       deleteModal.classList.remove('hidden');
     }
-    
+
     async function deleteUser() {
       if (!deleteUserId) return;
-      
+      const targetId = deleteUserId;
+
       try {
         confirmDeleteBtn.disabled = true;
-        confirmDeleteBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
-        const response = await fetch(`/admin/api/users/${deleteUserId}`, {
-          method: 'DELETE'
-        });
-        
+        confirmDeleteBtn.innerHTML = `${spinnerSvg}Đang xóa...`;
+
+        const response = await fetch(`/admin/api/users/${targetId}`, { method: 'DELETE' });
         const data = await response.json();
-        
+
         if (data.success) {
           showAlert('Đã xóa tài khoản người dùng thành công.', 'success');
           deleteModal.classList.add('hidden');
-          
-          const row = document.querySelector(`tr[data-id="${deleteUserId}"]`);
-          if (row) row.remove();
-          
-          if (document.querySelectorAll('#users-table-body tr').length === 0) {
-            setTimeout(() => {
-              window.location.reload();
-            }, 1500);
-          }
+          deleteUserId = null;
+
+          const targets = document.querySelectorAll(`[data-id="${targetId}"]`);
+          targets.forEach((el) => el.classList.add('ux-row-removing'));
+
+          setTimeout(() => {
+            usersState = usersState.filter(u => u._id !== targetId);
+            renderUsers(false);
+          }, 260);
         } else {
           showAlert(data.message || 'Không thể xóa tài khoản người dùng.', 'error');
         }
@@ -468,32 +1522,46 @@
         showAlert('Đã xảy ra lỗi khi xóa tài khoản người dùng.', 'error');
       } finally {
         confirmDeleteBtn.disabled = false;
-        confirmDeleteBtn.textContent = 'Xóa';
+        confirmDeleteBtn.textContent = 'Xóa Tài Khoản';
       }
     }
-    
+
     function showAlert(message, type) {
       if (typeof window.showAdminToast === 'function') {
         window.showAdminToast(message, type);
         return;
       }
       alertMessage.textContent = message;
-      alertBox.className = 'px-4 py-3 rounded relative';
-      
+      alertBox.className = 'px-4 py-3 rounded-xl relative';
       if (type === 'success') {
-        alertBox.classList.add('bg-green-100', 'text-green-700', 'border', 'border-green-400');
+        alertBox.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-300');
       } else {
-        alertBox.classList.add('bg-red-100', 'text-red-700', 'border', 'border-red-400');
+        alertBox.classList.add('bg-red-50', 'text-red-800', 'border', 'border-red-300');
       }
-      
       alertContainer.classList.remove('hidden');
-      
-      // Auto-hide success messages after 5 seconds
       if (type === 'success') {
-        setTimeout(() => {
-          alertContainer.classList.add('hidden');
-        }, 5000);
+        setTimeout(() => alertContainer.classList.add('hidden'), 5000);
       }
     }
+
+    // Wire events
+    newUserBtn.addEventListener('click', openAddUserModal);
+    if (emptyNewUserBtn) emptyNewUserBtn.addEventListener('click', openAddUserModal);
+    closeModalBtn.addEventListener('click', closeUserModal);
+    cancelBtn.addEventListener('click', closeUserModal);
+    userForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      saveUser();
+    });
+    if (closeAlertBtn) closeAlertBtn.addEventListener('click', () => alertContainer.classList.add('hidden'));
+    if (closeDeleteModalBtn) closeDeleteModalBtn.addEventListener('click', () => deleteModal.classList.add('hidden'));
+    cancelDeleteBtn.addEventListener('click', () => deleteModal.classList.add('hidden'));
+    confirmDeleteBtn.addEventListener('click', deleteUser);
+
+    // Init
+    buildRoleVisualOptions();
+    setSelectedRole(UI.DEFAULT_NEW_USER_ROLE);
+    renderUsers(true);
+    requestAnimationFrame(updateTabIndicator);
   });
-</script> 
+</script>
