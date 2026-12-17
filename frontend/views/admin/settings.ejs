@@ -1,16 +1,16 @@
 <%- contentFor('body') %>
 
 <div class="w-full">
-  <h1 class="text-2xl font-bold text-gray-800 mb-8">Settings</h1>
+  <h1 class="text-2xl font-bold text-gray-800 mb-8">Cài Đặt Hệ Thống</h1>
   
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
     <!-- User Settings -->
     <div class="bg-white rounded-lg shadow p-6">
-      <h2 class="text-xl font-semibold text-gray-800 mb-6">Admin Profile</h2>
+      <h2 class="text-xl font-semibold text-gray-800 mb-6">Hồ Sơ Quản Trị Viên</h2>
       
       <form id="settings-form" class="space-y-6">
         <div>
-          <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+          <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Họ và tên</label>
           <input type="text" id="fullName" name="fullName" value="<%= fullName %>" autocomplete="name" class="form-input w-full rounded-md">
         </div>
         
@@ -20,27 +20,27 @@
         </div>
         
         <div>
-          <label for="bio" class="block text-sm font-medium text-gray-700 mb-1">Bio</label>
+          <label for="bio" class="block text-sm font-medium text-gray-700 mb-1">Giới thiệu</label>
           <textarea id="bio" name="bio" rows="3" class="form-input w-full rounded-md"><%= bio %></textarea>
         </div>
         
         <div class="pt-4 border-t border-gray-200">
-          <h3 class="text-lg font-medium text-gray-800 mb-4">Change Password</h3>
+          <h3 class="text-lg font-medium text-gray-800 mb-4">Đổi Mật Khẩu</h3>
           
           <div class="space-y-4">
             <div>
-              <label for="currentPassword" class="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+              <label for="currentPassword" class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu hiện tại</label>
               <input type="password" id="currentPassword" name="currentPassword" autocomplete="current-password" class="form-input w-full rounded-md">
               <p id="currentPassword-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
             </div>
             
             <div>
-              <label for="password" class="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+              <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Mật khẩu mới</label>
               <input type="password" id="password" name="password" autocomplete="new-password" class="form-input w-full rounded-md">
             </div>
             
             <div>
-              <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+              <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Xác nhận mật khẩu mới</label>
               <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" class="form-input w-full rounded-md">
               <p id="confirmPassword-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
             </div>
@@ -48,7 +48,7 @@
         </div>
         
         <div>
-          <button type="submit" class="btn bg-blue-600 hover:bg-blue-700 text-white">Save Changes</button>
+          <button type="submit" id="save-settings-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white">Lưu Thay Đổi</button>
         </div>
       </form>
     </div>
@@ -56,19 +56,30 @@
     <!-- Location Management -->
     <div class="bg-white rounded-lg shadow p-6">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-        <h2 class="text-xl font-semibold text-gray-800">Conference Locations</h2>
-        <button id="add-location-btn" class="btn bg-green-600 hover:bg-green-700 text-white flex items-center self-start sm:self-auto">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <h2 class="text-xl font-semibold text-gray-800">Địa Điểm Tổ Chức Hội Nghị</h2>
+        <button type="button" id="add-location-btn" class="btn bg-emerald-700 hover:bg-emerald-800 text-white flex items-center self-start sm:self-auto">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
           </svg>
-          Add Location
+          Thêm Địa Điểm
         </button>
       </div>
       
-      <div id="locations-container" class="space-y-4">
-        <!-- Locations will be loaded dynamically -->
-        <div class="text-center py-8 text-gray-500">
-          <p>Loading locations...</p>
+      <div id="locations-container" class="space-y-4" aria-busy="true">
+        <!-- Skeleton cards while loading -->
+        <div class="animate-pulse space-y-3" aria-label="Đang tải danh sách địa điểm">
+          <div class="bg-slate-100 rounded-lg p-4 border border-slate-200">
+            <div class="h-4 bg-slate-200 rounded w-1/3 mb-2"></div>
+            <div class="h-3 bg-slate-200 rounded w-2/3"></div>
+          </div>
+          <div class="bg-slate-100 rounded-lg p-4 border border-slate-200">
+            <div class="h-4 bg-slate-200 rounded w-2/5 mb-2"></div>
+            <div class="h-3 bg-slate-200 rounded w-1/2"></div>
+          </div>
+          <div class="bg-slate-100 rounded-lg p-4 border border-slate-200">
+            <div class="h-4 bg-slate-200 rounded w-1/4 mb-2"></div>
+            <div class="h-3 bg-slate-200 rounded w-3/5"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -79,9 +90,9 @@
 <div id="location-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="location-modal-title">
   <div class="bg-white rounded-lg w-full max-w-md mx-4">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-      <h3 id="location-modal-title" class="text-lg font-semibold text-gray-800">Add Location</h3>
+      <h3 id="location-modal-title" class="text-lg font-semibold text-gray-800">Thêm Địa Điểm</h3>
       <button type="button" id="close-location-modal" aria-label="Đóng hộp thoại" class="text-gray-500 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
-        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
+        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
       </button>
@@ -92,26 +103,26 @@
       
       <div class="space-y-4">
         <div>
-          <label for="location-name" class="block text-sm font-medium text-gray-700 mb-1">Location Name <span class="text-red-500">*</span></label>
+          <label for="location-name" class="block text-sm font-medium text-gray-700 mb-1">Tên địa điểm <span class="text-red-500">*</span></label>
           <input type="text" id="location-name" name="name" class="form-input w-full rounded-md" required>
           <p id="location-name-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
         </div>
         
         <div>
-          <label for="location-address" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+          <label for="location-address" class="block text-sm font-medium text-gray-700 mb-1">Địa chỉ</label>
           <input type="text" id="location-address" name="address" class="form-input w-full rounded-md">
         </div>
         
         <div>
-          <label for="location-capacity" class="block text-sm font-medium text-gray-700 mb-1">Capacity</label>
+          <label for="location-capacity" class="block text-sm font-medium text-gray-700 mb-1">Sức chứa</label>
           <input type="number" id="location-capacity" name="capacity" min="0" class="form-input w-full rounded-md">
         </div>
       </div>
     </form>
     
     <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
-      <button type="button" id="cancel-location-btn" class="btn bg-gray-500 hover:bg-gray-600 text-white mr-2">Cancel</button>
-      <button type="button" id="save-location-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white">Save</button>
+      <button type="button" id="cancel-location-btn" class="btn border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 mr-2">Hủy</button>
+      <button type="button" id="save-location-btn" class="btn bg-blue-600 hover:bg-blue-700 text-white">Lưu</button>
     </div>
   </div>
 </div>
@@ -120,16 +131,16 @@
 <div id="confirm-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
   <div class="bg-white rounded-lg w-full max-w-md mx-4">
     <div class="px-6 py-4 border-b border-gray-200">
-      <h3 id="confirm-modal-title" class="text-lg font-semibold text-gray-800">Confirm Delete</h3>
+      <h3 id="confirm-modal-title" class="text-lg font-semibold text-gray-800">Xác Nhận Xóa</h3>
     </div>
     
     <div class="px-6 py-4">
-      <p id="confirm-message">Are you sure you want to delete this location? This action cannot be undone.</p>
+      <p id="confirm-message" class="text-sm text-gray-700">Bạn có chắc chắn muốn xóa địa điểm này? Hành động này không thể hoàn tác.</p>
     </div>
     
     <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
-      <button type="button" id="cancel-confirm-btn" class="btn bg-gray-500 hover:bg-gray-600 text-white mr-2">Cancel</button>
-      <button type="button" id="confirm-action-btn" class="btn bg-red-600 hover:bg-red-700 text-white">Delete</button>
+      <button type="button" id="cancel-confirm-btn" class="btn border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 mr-2">Hủy</button>
+      <button type="button" id="confirm-action-btn" class="btn bg-red-600 hover:bg-red-700 text-white">Xóa</button>
     </div>
   </div>
 </div>
@@ -145,6 +156,7 @@
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     const settingsForm = document.getElementById('settings-form');
+    const saveSettingsBtn = document.getElementById('save-settings-btn');
     const addLocationBtn = document.getElementById('add-location-btn');
     const locationModal = document.getElementById('location-modal');
     const closeLocationModal = document.getElementById('close-location-modal');
@@ -162,6 +174,7 @@
     const currentPasswordError = document.getElementById('currentPassword-error');
     const confirmPasswordError = document.getElementById('confirmPassword-error');
     const locationNameError = document.getElementById('location-name-error');
+    const spinnerSvg = '<svg class="animate-spin h-4 w-4 mr-2 inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
 
     function clearInlineErrors() {
       [currentPasswordError, confirmPasswordError, locationNameError].forEach(el => {
@@ -197,7 +210,7 @@
             currentPasswordError.textContent = 'Vui lòng nhập mật khẩu hiện tại.';
             currentPasswordError.classList.remove('hidden');
           }
-          showAlert('Please enter your current password', 'error');
+          showAlert('Vui lòng nhập mật khẩu hiện tại.', 'error');
           return;
         }
         
@@ -206,7 +219,7 @@
             confirmPasswordError.textContent = 'Mật khẩu mới xác nhận không khớp.';
             confirmPasswordError.classList.remove('hidden');
           }
-          showAlert('New passwords do not match', 'error');
+          showAlert('Mật khẩu mới xác nhận không khớp.', 'error');
           return;
         }
       }
@@ -215,6 +228,10 @@
       delete settingsData.confirmPassword;
       
       try {
+        if (saveSettingsBtn) {
+          saveSettingsBtn.disabled = true;
+          saveSettingsBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
+        }
         const response = await fetch('/admin/settings', {
           method: 'POST',
           headers: {
@@ -226,18 +243,23 @@
         const data = await response.json();
         
         if (data.success) {
-          showAlert('Settings updated successfully', 'success');
+          showAlert('Đã cập nhật cài đặt thành công.', 'success');
           
           // Clear password fields
           document.getElementById('currentPassword').value = '';
           document.getElementById('password').value = '';
           document.getElementById('confirmPassword').value = '';
         } else {
-          showAlert(data.message || 'Error updating settings', 'error');
+          showAlert(data.message || 'Không thể cập nhật cài đặt.', 'error');
         }
       } catch (error) {
         console.error('Error updating settings:', error);
-        showAlert('An error occurred while updating settings', 'error');
+        showAlert('Đã xảy ra lỗi khi cập nhật cài đặt.', 'error');
+      } finally {
+        if (saveSettingsBtn) {
+          saveSettingsBtn.disabled = false;
+          saveSettingsBtn.textContent = 'Lưu Thay Đổi';
+        }
       }
     });
     
@@ -246,21 +268,23 @@
       try {
         const response = await fetch('/admin/locations');
         const data = await response.json();
+        locationsContainer.setAttribute('aria-busy', 'false');
         
         if (data.success) {
           renderLocations(data.locations);
         } else {
           locationsContainer.innerHTML = `
-            <div class="text-center py-8 text-red-500">
-              <p>Failed to load locations: ${data.message}</p>
+            <div class="text-center py-8 text-red-600">
+              <p>Không thể tải danh sách địa điểm: ${data.message || 'Lỗi không xác định'}</p>
             </div>
           `;
         }
       } catch (error) {
         console.error('Error loading locations:', error);
+        locationsContainer.setAttribute('aria-busy', 'false');
         locationsContainer.innerHTML = `
-          <div class="text-center py-8 text-red-500">
-            <p>Error loading locations. Please try again.</p>
+          <div class="text-center py-8 text-red-600">
+            <p>Đã xảy ra lỗi khi tải danh sách địa điểm. Vui lòng thử lại.</p>
           </div>
         `;
       }
@@ -270,10 +294,16 @@
     function renderLocations(locations) {
       if (!locations || locations.length === 0) {
         locationsContainer.innerHTML = `
-          <div class="text-center py-8 text-gray-500">
-            <p>No locations added yet. Add your first location!</p>
+          <div class="text-center py-8 px-4 border border-dashed border-gray-300 rounded-lg">
+            <p class="text-base font-medium text-gray-800">Chưa có địa điểm nào được thêm.</p>
+            <p class="text-sm text-gray-500 mt-1">Thêm địa điểm tổ chức để sử dụng khi tạo hội nghị mới.</p>
+            <button type="button" id="empty-add-location-btn" class="mt-4 inline-flex items-center px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-medium">
+              Thêm Địa Điểm
+            </button>
           </div>
         `;
+        const emptyAddBtn = document.getElementById('empty-add-location-btn');
+        if (emptyAddBtn) emptyAddBtn.addEventListener('click', () => openLocationModal());
         return;
       }
       
@@ -286,7 +316,7 @@
               <div>
                 <h3 class="font-medium text-gray-800">${location.name}</h3>
                 ${location.address ? `<p class="text-sm text-gray-600">${location.address}</p>` : ''}
-                ${location.capacity ? `<p class="text-sm text-gray-600">Capacity: ${location.capacity}</p>` : ''}
+                ${location.capacity ? `<p class="text-sm text-gray-600">Sức chứa: ${location.capacity}</p>` : ''}
               </div>
               <div class="flex space-x-2">
                 <button type="button" class="edit-location-btn text-blue-600 hover:text-blue-800 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500" aria-label="Sửa địa điểm">
@@ -344,14 +374,14 @@
       
       if (location) {
         // Edit mode
-        modalTitle.textContent = 'Edit Location';
+        modalTitle.textContent = 'Chỉnh Sửa Địa Điểm';
         locationId.value = location._id;
         locationName.value = location.name;
         locationAddress.value = location.address || '';
         locationCapacity.value = location.capacity || '';
       } else {
         // Add mode
-        modalTitle.textContent = 'Add Location';
+        modalTitle.textContent = 'Thêm Địa Điểm';
         locationForm.reset();
         locationId.value = '';
       }
@@ -361,7 +391,7 @@
     
     // Confirm delete location
     function confirmDelete(location) {
-      confirmMessage.textContent = `Are you sure you want to delete "${location.name}"? This action cannot be undone.`;
+      confirmMessage.textContent = `Bạn có chắc chắn muốn xóa địa điểm "${location.name}"? Hành động này không thể hoàn tác.`;
       deleteLocationId = location._id;
       confirmModal.classList.remove('hidden');
     }
@@ -377,17 +407,33 @@
         locationModal.classList.add('hidden');
       });
     });
+    locationModal.addEventListener('click', (e) => {
+      if (e.target === locationModal) locationModal.classList.add('hidden');
+    });
     
     // Close confirm modal
     cancelConfirmBtn.addEventListener('click', function() {
       confirmModal.classList.add('hidden');
       deleteLocationId = null;
     });
+    confirmModal.addEventListener('click', (e) => {
+      if (e.target === confirmModal) {
+        confirmModal.classList.add('hidden');
+        deleteLocationId = null;
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!locationModal.classList.contains('hidden')) locationModal.classList.add('hidden');
+      if (!confirmModal.classList.contains('hidden')) {
+        confirmModal.classList.add('hidden');
+        deleteLocationId = null;
+      }
+    });
     
     // Save location
     saveLocationBtn.addEventListener('click', async function() {
       clearInlineErrors();
-      // Get form data
       const formData = new FormData(locationForm);
       const locationData = {};
       
@@ -395,13 +441,12 @@
         locationData[key] = value;
       });
       
-      // Validate name
       if (!locationData.name.trim()) {
         if (locationNameError) {
           locationNameError.textContent = 'Vui lòng nhập tên địa điểm.';
           locationNameError.classList.remove('hidden');
         }
-        showAlert('Location name is required', 'error');
+        showAlert('Vui lòng nhập tên địa điểm.', 'error');
         return;
       }
       
@@ -411,7 +456,7 @@
       
       try {
         saveLocationBtn.disabled = true;
-        saveLocationBtn.textContent = 'Saving...';
+        saveLocationBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
         
         const response = await fetch(url, {
           method,
@@ -424,18 +469,18 @@
         const data = await response.json();
         
         if (data.success) {
-          showAlert(`Location ${isEdit ? 'updated' : 'created'} successfully`, 'success');
+          showAlert(isEdit ? 'Đã cập nhật địa điểm thành công.' : 'Đã thêm địa điểm thành công.', 'success');
           locationModal.classList.add('hidden');
           loadLocations();
         } else {
-          showAlert(data.message || `Error ${isEdit ? 'updating' : 'creating'} location`, 'error');
+          showAlert(data.message || 'Không thể lưu địa điểm.', 'error');
         }
       } catch (error) {
         console.error(`Error ${isEdit ? 'updating' : 'creating'} location:`, error);
-        showAlert(`An error occurred while ${isEdit ? 'updating' : 'creating'} the location`, 'error');
+        showAlert('Đã xảy ra lỗi khi lưu địa điểm.', 'error');
       } finally {
         saveLocationBtn.disabled = false;
-        saveLocationBtn.textContent = 'Save';
+        saveLocationBtn.textContent = 'Lưu';
       }
     });
     
@@ -445,7 +490,7 @@
       
       try {
         confirmActionBtn.disabled = true;
-        confirmActionBtn.textContent = 'Deleting...';
+        confirmActionBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
         
         const response = await fetch(`/admin/locations/${deleteLocationId}`, {
           method: 'DELETE'
@@ -454,18 +499,18 @@
         const data = await response.json();
         
         if (data.success) {
-          showAlert('Location deleted successfully', 'success');
+          showAlert('Đã xóa địa điểm thành công.', 'success');
           confirmModal.classList.add('hidden');
           loadLocations();
         } else {
-          showAlert(data.message || 'Error deleting location', 'error');
+          showAlert(data.message || 'Không thể xóa địa điểm.', 'error');
         }
       } catch (error) {
         console.error('Error deleting location:', error);
-        showAlert('An error occurred while deleting the location', 'error');
+        showAlert('Đã xảy ra lỗi khi xóa địa điểm.', 'error');
       } finally {
         confirmActionBtn.disabled = false;
-        confirmActionBtn.textContent = 'Delete';
+        confirmActionBtn.textContent = 'Xóa';
         deleteLocationId = null;
       }
     });

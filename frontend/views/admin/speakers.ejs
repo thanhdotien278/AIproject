@@ -2,10 +2,10 @@
 
 <div class="w-full">
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-    <h1 class="text-3xl font-bold text-gray-800">Manage Speakers</h1>
-    <button id="addSpeakerBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-150 ease-in-out flex items-center self-start sm:self-auto">
-      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-      Add Speaker
+    <h1 class="text-2xl font-bold text-gray-800">Quản Lý Diễn Giả</h1>
+    <button type="button" id="addSpeakerBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg shadow-sm transition duration-150 ease-in-out flex items-center self-start sm:self-auto">
+      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+      Thêm Diễn Giả
     </button>
   </div>
 
@@ -17,13 +17,13 @@
     <table class="min-w-full divide-y divide-gray-200">
       <thead class="bg-gray-100">
         <tr>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Avatar</th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Speaker ID</th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Full Name</th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mobile</th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Speech Title</th>
-          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Ảnh đại diện</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Mã diễn giả</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Họ và tên</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Email</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Số điện thoại</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Tên bài tham luận</th>
+          <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">Thao tác</th>
         </tr>
       </thead>
       <tbody class="bg-white divide-y divide-gray-200">
@@ -34,16 +34,16 @@
                 <% if (speaker.avatarUrl) { %>
                   <img src="<%= speaker.avatarUrl %>" alt="<%= speaker.fullName %>" class="h-10 w-10 rounded-full object-cover">
                 <% } else { %>
-                  <span class="h-10 w-10 rounded-full bg-gray-300 flex items-center justify-center text-gray-600 text-sm">No Img</span>
+                  <span class="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 text-xs font-medium">Trống</span>
                 <% } %>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700"><%= speaker.speakerID %></td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900"><%= speaker.fullName %></td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700"><%= speaker.email %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700"><%= speaker.mobile || 'N/A' %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700"><%= speaker.speechTitle || 'N/A' %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700"><%= speaker.mobile || '-' %></td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700"><%= speaker.speechTitle || '-' %></td>
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                <button class="text-indigo-600 hover:text-indigo-900 mr-3 editSpeakerBtn" 
+                <button type="button" class="text-indigo-600 hover:text-indigo-900 mr-3 editSpeakerBtn" 
                         data-id="<%= speaker._id %>"
                         data-speakerid="<%= speaker.speakerID %>"
                         data-fullname="<%= speaker.fullName %>"
@@ -58,15 +58,21 @@
                         data-speechtitle="<%= speaker.speechTitle %>"
                         data-speechtime="<%= speaker.speechTime ? new Date(speaker.speechTime).toISOString().slice(0, 16) : '' %>" 
                         data-avatarurl="<%= speaker.avatarUrl %>">
-                  Edit
+                  Sửa
                 </button>
-                <button type="button" class="deleteSpeakerBtn text-red-600 hover:text-red-900" data-id="<%= speaker._id %>" data-name="<%= speaker.fullName %>">Delete</button>
+                <button type="button" class="deleteSpeakerBtn text-red-600 hover:text-red-900" data-id="<%= speaker._id %>" data-name="<%= speaker.fullName %>">Xóa</button>
               </td>
             </tr>
           <% }) %>
         <% } else { %>
           <tr>
-            <td colspan="7" class="px-6 py-4 text-center text-sm text-gray-500">No speakers found.</td>
+            <td colspan="7" class="p-8 text-center">
+              <p class="text-base font-medium text-gray-800">Chưa có diễn giả nào được thêm.</p>
+              <p class="text-sm text-gray-500 mt-1">Thêm thông tin diễn giả và bài tham luận để hiển thị trên chương trình hội nghị.</p>
+              <button type="button" id="emptyAddSpeakerBtn" class="mt-4 inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">
+                Thêm Diễn Giả
+              </button>
+            </td>
           </tr>
         <% } %>
       </tbody>
@@ -85,60 +91,67 @@
         <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
           <div class="sm:flex sm:items-start">
             <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-              <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4" id="modalTitle">Add Speaker</h3>
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg leading-6 font-medium text-gray-900" id="modalTitle">Thêm Diễn Giả Mới</h3>
+                <button type="button" id="closeSpeakerModalBtn" aria-label="Đóng hộp thoại" class="text-gray-500 hover:text-gray-700 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+                  <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+                  </svg>
+                </button>
+              </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label for="speakerID" class="block text-sm font-medium text-gray-700">Speaker ID <span class="text-red-500">*</span></label>
-                  <input type="text" name="speakerID" id="speakerID" required class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <label for="speakerID" class="block text-sm font-medium text-gray-700">Mã diễn giả <span class="text-red-500">*</span></label>
+                  <input type="text" name="speakerID" id="speakerID" required class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2">
                 </div>
                 <div>
-                  <label for="fullName" class="block text-sm font-medium text-gray-700">Full Name <span class="text-red-500">*</span></label>
-                  <input type="text" name="fullName" id="fullName" autocomplete="name" required class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <label for="fullName" class="block text-sm font-medium text-gray-700">Họ và tên <span class="text-red-500">*</span></label>
+                  <input type="text" name="fullName" id="fullName" autocomplete="name" required class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2">
                 </div>
                 <div>
                   <label for="email" class="block text-sm font-medium text-gray-700">Email <span class="text-red-500">*</span></label>
-                  <input type="email" name="email" id="email" autocomplete="email" required class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <input type="email" name="email" id="email" autocomplete="email" required class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2">
                 </div>
                 <div>
-                  <label for="mobile" class="block text-sm font-medium text-gray-700">Mobile</label>
-                  <input type="tel" name="mobile" id="mobile" autocomplete="tel" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <label for="mobile" class="block text-sm font-medium text-gray-700">Số điện thoại</label>
+                  <input type="tel" name="mobile" id="mobile" autocomplete="tel" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2">
                 </div>
                 <div>
-                  <label for="birthday" class="block text-sm font-medium text-gray-700">Birthday</label>
-                  <input type="date" name="birthday" id="birthday" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <label for="birthday" class="block text-sm font-medium text-gray-700">Ngày sinh</label>
+                  <input type="date" name="birthday" id="birthday" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2">
                 </div>
                 <div>
-                  <label for="rank" class="block text-sm font-medium text-gray-700">Rank</label>
-                  <input type="text" name="rank" id="rank" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <label for="rank" class="block text-sm font-medium text-gray-700">Cấp bậc</label>
+                  <input type="text" name="rank" id="rank" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2">
                 </div>
                 <div>
-                  <label for="academic" class="block text-sm font-medium text-gray-700">Academic</label>
-                  <input type="text" name="academic" id="academic" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <label for="academic" class="block text-sm font-medium text-gray-700">Học hàm / Học vị</label>
+                  <input type="text" name="academic" id="academic" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2">
                 </div>
                 <div>
-                  <label for="position" class="block text-sm font-medium text-gray-700">Position</label>
-                  <input type="text" name="position" id="position" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <label for="position" class="block text-sm font-medium text-gray-700">Chức vụ</label>
+                  <input type="text" name="position" id="position" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2">
                 </div>
                 <div>
-                  <label for="speciality" class="block text-sm font-medium text-gray-700">Speciality</label>
-                  <input type="text" name="speciality" id="speciality" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <label for="speciality" class="block text-sm font-medium text-gray-700">Chuyên ngành</label>
+                  <input type="text" name="speciality" id="speciality" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2">
                 </div>
                 <div>
-                  <label for="workUnit" class="block text-sm font-medium text-gray-700">Work Unit</label>
-                  <input type="text" name="workUnit" id="workUnit" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <label for="workUnit" class="block text-sm font-medium text-gray-700">Đơn vị công tác</label>
+                  <input type="text" name="workUnit" id="workUnit" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2">
                 </div>
                 <div>
-                  <label for="speechTitle" class="block text-sm font-medium text-gray-700">Speech Title</label>
-                  <input type="text" name="speechTitle" id="speechTitle" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <label for="speechTitle" class="block text-sm font-medium text-gray-700">Tên bài tham luận</label>
+                  <input type="text" name="speechTitle" id="speechTitle" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2">
                 </div>
                 <div>
-                  <label for="speechTime" class="block text-sm font-medium text-gray-700">Speech Time</label>
-                  <input type="datetime-local" name="speechTime" id="speechTime" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border-gray-300 rounded-md p-2">
+                  <label for="speechTime" class="block text-sm font-medium text-gray-700">Thời gian phát biểu</label>
+                  <input type="datetime-local" name="speechTime" id="speechTime" class="mt-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full shadow-sm sm:text-sm border border-gray-300 rounded-md p-2">
                 </div>
                 <div class="md:col-span-2">
-                  <label for="avatar" class="block text-sm font-medium text-gray-700">Avatar</label>
+                  <label for="avatar" class="block text-sm font-medium text-gray-700">Ảnh đại diện</label>
                   <input type="file" name="avatar" id="avatar" accept="image/*" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"/>
-                  <img id="avatarPreview" src="#" alt="Avatar Preview" class="mt-2 h-20 w-20 rounded-full object-cover hidden"/>
+                  <img id="avatarPreview" alt="Xem trước ảnh đại diện" class="mt-2 h-20 w-20 rounded-full object-cover hidden"/>
                   <input type="hidden" name="currentAvatarUrl" id="currentAvatarUrl">
                 </div>
               </div>
@@ -146,11 +159,11 @@
           </div>
         </div>
         <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-          <button type="submit" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
-            Save Speaker
+          <button type="submit" id="saveSpeakerBtn" class="w-full inline-flex justify-center items-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:ml-3 sm:w-auto sm:text-sm">
+            Lưu Diễn Giả
           </button>
           <button type="button" id="cancelBtn" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm">
-            Cancel
+            Hủy
           </button>
         </div>
       </form>
@@ -176,7 +189,7 @@
       </div>
       <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
         <button type="button" id="cancelDeleteSpeakerBtn" class="btn border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 px-4 py-2 rounded-md">Hủy</button>
-        <button type="submit" class="btn bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md">Xóa</button>
+        <button type="submit" id="confirmDeleteSpeakerBtn" class="btn bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-md">Xóa</button>
       </div>
     </form>
   </div>
@@ -186,15 +199,18 @@
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     const addSpeakerBtn = document.getElementById('addSpeakerBtn');
+    const emptyAddSpeakerBtn = document.getElementById('emptyAddSpeakerBtn');
     const speakerModal = document.getElementById('speakerModal');
+    const closeSpeakerModalBtn = document.getElementById('closeSpeakerModalBtn');
     const cancelBtn = document.getElementById('cancelBtn');
     const speakerForm = document.getElementById('speakerForm');
+    const saveSpeakerBtn = document.getElementById('saveSpeakerBtn');
     const modalTitle = document.getElementById('modalTitle');
-    const formMethodField = document.getElementById('formMethodField'); // Not used, form action is changed
-    const speakerIdField = document.getElementById('speakerIdField'); // Hidden field for speaker ID during edit
+    const speakerIdField = document.getElementById('speakerIdField');
     const avatarInput = document.getElementById('avatar');
     const avatarPreview = document.getElementById('avatarPreview');
     const currentAvatarUrlField = document.getElementById('currentAvatarUrl');
+    const spinnerSvg = '<svg class="animate-spin h-4 w-4 mr-2 inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
 
     function openModal() {
       speakerModal.classList.remove('hidden');
@@ -204,21 +220,25 @@
       speakerModal.classList.add('hidden');
       speakerForm.reset();
       avatarPreview.classList.add('hidden');
-      avatarPreview.src = '#';
+      avatarPreview.removeAttribute('src');
       currentAvatarUrlField.value = '';
-      speakerIdField.value = ''; 
+      speakerIdField.value = '';
     }
 
-    addSpeakerBtn.addEventListener('click', () => {
-      modalTitle.textContent = 'Add New Speaker';
+    function openAddSpeakerModal() {
+      modalTitle.textContent = 'Thêm Diễn Giả Mới';
       speakerForm.action = '/admin/speakers/add';
-      // formMethodField.value = 'POST'; // Not strictly needed if action is set
-      speakerIdField.value = ''; 
+      speakerIdField.value = '';
       openModal();
-    });
+    }
 
+    addSpeakerBtn.addEventListener('click', openAddSpeakerModal);
+    if (emptyAddSpeakerBtn) {
+      emptyAddSpeakerBtn.addEventListener('click', openAddSpeakerModal);
+    }
+
+    if (closeSpeakerModalBtn) closeSpeakerModalBtn.addEventListener('click', closeModal);
     cancelBtn.addEventListener('click', closeModal);
-    // Also close modal if backdrop is clicked (optional)
     speakerModal.addEventListener('click', (event) => {
       if (event.target === speakerModal) {
         closeModal();
@@ -232,19 +252,24 @@
         avatarPreview.classList.remove('hidden');
       } else {
         avatarPreview.classList.add('hidden');
-        avatarPreview.src = '#';
+        avatarPreview.removeAttribute('src');
+      }
+    });
+
+    speakerForm.addEventListener('submit', function() {
+      if (saveSpeakerBtn) {
+        saveSpeakerBtn.disabled = true;
+        saveSpeakerBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
       }
     });
 
     document.querySelectorAll('.editSpeakerBtn').forEach(button => {
       button.addEventListener('click', function() {
-        modalTitle.textContent = 'Edit Speaker';
+        modalTitle.textContent = 'Chỉnh Sửa Diễn Giả';
         const speakerId = this.dataset.id;
         speakerForm.action = `/admin/speakers/update/${speakerId}`;
-        // formMethodField.value = 'POST'; // HTML forms only support GET/POST, method override handled by server or specific hidden field if needed
-        speakerIdField.value = speakerId; 
+        speakerIdField.value = speakerId;
 
-        // Populate form
         document.getElementById('speakerID').value = this.dataset.speakerid || '';
         document.getElementById('fullName').value = this.dataset.fullname || '';
         document.getElementById('email').value = this.dataset.email || '';
@@ -264,7 +289,7 @@
           avatarPreview.src = currentAvatar;
           avatarPreview.classList.remove('hidden');
         } else {
-          avatarPreview.src = '#';
+          avatarPreview.removeAttribute('src');
           avatarPreview.classList.add('hidden');
         }
         openModal();
@@ -273,12 +298,22 @@
 
     const deleteSpeakerModal = document.getElementById('deleteSpeakerModal');
     const deleteSpeakerForm = document.getElementById('deleteSpeakerForm');
+    const confirmDeleteSpeakerBtn = document.getElementById('confirmDeleteSpeakerBtn');
     const deleteSpeakerName = document.getElementById('deleteSpeakerName');
     const closeDeleteSpeakerModal = document.getElementById('closeDeleteSpeakerModal');
     const cancelDeleteSpeakerBtn = document.getElementById('cancelDeleteSpeakerBtn');
 
     function closeDeleteModal() {
       if (deleteSpeakerModal) deleteSpeakerModal.classList.add('hidden');
+    }
+
+    if (deleteSpeakerForm) {
+      deleteSpeakerForm.addEventListener('submit', function() {
+        if (confirmDeleteSpeakerBtn) {
+          confirmDeleteSpeakerBtn.disabled = true;
+          confirmDeleteSpeakerBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
+        }
+      });
     }
 
     document.querySelectorAll('.deleteSpeakerBtn').forEach(button => {
@@ -298,5 +333,10 @@
         if (event.target === deleteSpeakerModal) closeDeleteModal();
       });
     }
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (speakerModal && !speakerModal.classList.contains('hidden')) closeModal();
+      if (deleteSpeakerModal && !deleteSpeakerModal.classList.contains('hidden')) closeDeleteModal();
+    });
   });
 </script> 
