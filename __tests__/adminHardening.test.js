@@ -20,6 +20,55 @@ describe('admin hardening fixes', () => {
     expect(res.redirect).not.toHaveBeenCalled();
   });
 
+  test('isAuthenticated returns 401 JSON for unauthenticated API/AJAX requests and redirects HTML requests', () => {
+    const adminController = require('../backend/controllers/adminController');
+
+    const apiReq = {
+      session: {},
+      path: '/api/conferences/123',
+      originalUrl: '/admin/api/conferences/123',
+      method: 'GET',
+      headers: { accept: 'application/json' }
+    };
+    const apiRes = {
+      status: jest.fn().mockReturnThis(),
+      json: jest.fn(),
+      redirect: jest.fn()
+    };
+    const apiNext = jest.fn();
+
+    adminController.isAuthenticated(apiReq, apiRes, apiNext);
+
+    expect(apiNext).not.toHaveBeenCalled();
+    expect(apiRes.redirect).not.toHaveBeenCalled();
+    expect(apiRes.status).toHaveBeenCalledWith(401);
+    expect(apiRes.json).toHaveBeenCalledWith(expect.objectContaining({
+      success: false,
+      authRequired: true,
+      loginUrl: '/admin/login'
+    }));
+
+    const pageReq = {
+      session: {},
+      path: '/conferences',
+      originalUrl: '/admin/conferences',
+      method: 'GET',
+      headers: { accept: 'text/html,application/xhtml+xml' }
+    };
+    const pageRes = {
+      status: jest.fn().mockReturnThis(),
+      json: jest.fn(),
+      redirect: jest.fn()
+    };
+    const pageNext = jest.fn();
+
+    adminController.isAuthenticated(pageReq, pageRes, pageNext);
+
+    expect(pageNext).not.toHaveBeenCalled();
+    expect(pageRes.status).not.toHaveBeenCalled();
+    expect(pageRes.redirect).toHaveBeenCalledWith('/admin/login');
+  });
+
   test('sendBulkEmails filters pending participants by req.body.conferenceCode', async () => {
     jest.resetModules();
 

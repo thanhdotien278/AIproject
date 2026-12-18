@@ -301,11 +301,35 @@ exports._resolveUpdatedQrConfig = resolveUpdatedQrConfig;
 
 // Auth middleware
 exports.isAuthenticated = (req, res, next) => {
-  if (req.session.isAuthenticated) {
+  if (req.session && req.session.isAuthenticated) {
     res.locals.username = req.session.username || '';
     return next();
   }
-  res.redirect('/admin/login');
+
+  const reqPath = String(req.path || '');
+  const originalUrl = String(req.originalUrl || '');
+  const acceptHeader = String(req.headers?.accept || '').toLowerCase();
+  const xRequestedWith = String(req.headers?.['x-requested-with'] || '').toLowerCase();
+  const method = String(req.method || 'GET').toUpperCase();
+  const isApiRequest =
+    reqPath.startsWith('/api/') ||
+    originalUrl.startsWith('/admin/api/') ||
+    Boolean(req.xhr) ||
+    xRequestedWith === 'xmlhttprequest' ||
+    (acceptHeader.includes('application/json') && !acceptHeader.includes('text/html')) ||
+    method === 'PUT' ||
+    method === 'DELETE';
+
+  if (isApiRequest) {
+    return res.status(401).json({
+      success: false,
+      authRequired: true,
+      loginUrl: '/admin/login',
+      message: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+    });
+  }
+
+  return res.redirect('/admin/login');
 };
 
 exports.getClientIp = (req, res) => {
