@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software in your work, please cite it using the metadata below."
+title: "Conference Registration System"
+type: software
+authors:
+  - alias: "thanhdotien278"
+    given-names: "Tien Thanh"
+    family-names: "Do"
+repository-code: "https://github.com/thanhdotien278/AIproject"
+url: "https://aiproject-pi.vercel.app"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-18"
+keywords:
+  - conference-registration
+  - qr-checkin
+  - nodejs
+  - express
+  - mongodb
+  - react

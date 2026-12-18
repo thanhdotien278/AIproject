@@ -1,140 +1,112 @@
 # Conference Registration System
 
-A mobile-friendly conference registration website built with Node.js, Express, MongoDB, and Tailwind CSS.
+[![CI](https://github.com/thanhdotien278/AIproject/actions/workflows/ci.yml/badge.svg)](https://github.com/thanhdotien278/AIproject/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+A mobile-friendly conference registration, dynamic QR check-in, admin management, and real-time analytics platform built with **Node.js**, **Express**, **MongoDB**, **Tailwind CSS**, **EJS**, **Socket.IO**, and **React**.
 
 ## Features
 
-- Responsive design optimized for mobile devices
-- Four main pages: Home, Registration, Thank You, and Admin Dashboard
-- Email confirmations for registrants
-- PDF invitation generation and download
-- Admin dashboard with participant management
-- Excel export functionality
+- **Public Event Portal & Configurable Registration (`/` & `/register`)**: Mobile-responsive registration forms with per-conference field toggles, server-side validation, and atomic participant ID generation.
+- **Dynamic QR Check-In (`/qrcode` & `/api/attendance-qr`)**: Rotating TOTP-based QR codes with configurable availability windows and optional Wi-Fi/IP subnet filtering.
+- **Admin Management Dashboard (`/admin/*`)**: Manage conferences, locations, speakers (with avatar uploads), document attachments (validated by magic bytes), users, and participants.
+- **Real-Time Analytics (`/dashboard`)**: Live React + Recharts analytics dashboard updated in real time via Socket.IO.
+- **Notifications & Exports**: Automated confirmation emails with optional attachments (Nodemailer), PDF invitations (`jspdf`), and Excel participant exports (`write-excel-file`).
 
 ## Prerequisites
 
-- Node.js (v14 or later)
-- MongoDB (local installation or MongoDB Atlas)
-- npm or yarn
+- **Node.js** >= 18 (Node 22 recommended)
+- **MongoDB** (local instance or MongoDB Atlas)
+- **npm**
 
-## Installation
+## Quick Start
 
-1. Clone the repository:
-   ```
-   git clone <repository-url>
-   cd conference-registration
-   ```
-
-2. Install dependencies:
-   ```
+1. **Clone and install dependencies:**
+   ```bash
+   git clone https://github.com/thanhdotien278/AIproject.git
+   cd AIproject
    npm install
    ```
 
-3. Create a `.env` file in the root directory with the following variables:
+2. **Configure environment variables:**
+   ```bash
+   cp .env.example .env
    ```
-   # Server Configuration
-   PORT=3100
-   NODE_ENV=development
+   Edit `.env` with your MongoDB URI, session secret, and optional SMTP credentials.
 
-   # MongoDB Connection
-   MONGODB_URI=mongodb://localhost:27017/conference-registration
-
-   # Session Secret
-   SESSION_SECRET=your-super-secret-session-key
-
-   # Admin Credentials
-   ADMIN_USERNAME=admin
-   ADMIN_PASSWORD=admin123
-
-   # Email Configuration (Gmail example)
-   EMAIL_SERVICE=gmail
-   EMAIL_USER=your-email@gmail.com
-   EMAIL_PASS=your-app-password
-   ```
-
-4. Build the CSS:
-   ```
+3. **Build frontend assets:**
+   ```bash
    npm run build:css
+   npm run dashboard:build
    ```
 
-5. Seed the admin user:
-   ```
+4. **Seed initial admin user (optional):**
+   ```bash
    npm run seed
    ```
 
-## Running the Application
+5. **Run the application:**
+   ```bash
+   # Development (hot-reload server + Tailwind CSS watcher)
+   npm run dev:all
 
-### Development Mode
+   # Production
+   npm start
+   ```
 
-Run the application with hot reloading for both server and CSS:
-```
-npm run dev:all
-```
-
-Or run them separately:
-```
-npm run watch:css
-npm run dev
-```
-
-### Production Mode
-
-For production deployment:
-```
-npm run build:css
-npm start
-```
-
-## Usage
-
-- Access the website: `http://localhost:3100`
+- Public portal: `http://localhost:3100`
 - Registration page: `http://localhost:3100/register`
+- Dynamic QR display: `http://localhost:3100/qrcode`
+- Real-time analytics dashboard: `http://localhost:3100/dashboard`
 - Admin login: `http://localhost:3100/admin/login`
-  - Default credentials: admin / admin123 (unless changed in .env)
 
-## Admin Features
+## Environment Variables
 
-- View all registrations in a table format
-- Send confirmation emails to individual participants or in bulk
-- Export registration data to Excel
-- See statistics on the dashboard
+| Variable | Description | Default / Example |
+| --- | --- | --- |
+| `PORT` | HTTP server port | `3100` |
+| `NODE_ENV` | Runtime environment (`development` / `production`) | `development` |
+| `BASE_URL` | Public base URL used in QR check-in links | `http://localhost:3100` |
+| `MONGODB_URI` | MongoDB connection string | `mongodb://localhost:27017/conference-registration` |
+| `SESSION_SECRET` | Express session signing secret | `replace-with-a-strong-random-secret` |
+| `ADMIN_USERNAME` | Initial admin username for `npm run seed` | `admin` |
+| `ADMIN_PASSWORD` | Initial admin password for `npm run seed` | `change-me-before-production` |
+| `EMAIL_SERVICE` | Nodemailer transport service | `gmail` |
+| `EMAIL_USER` | SMTP sender email address | `your-email@example.com` |
+| `EMAIL_PASS` | SMTP password or app password | `your-app-password` |
+| `SUPPORT_EMAIL` | Optional support contact displayed on error pages | `support@example.com` |
 
-## Customization
+## Available Scripts
 
-### Conference Details
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Start Express + Socket.IO server (`backend/server.js`) |
+| `npm run dev:all` | Run Tailwind CSS watcher and Nodemon server concurrently |
+| `npm run build:css` | Compile Tailwind CSS bundle (`frontend/public/css/styles.css`) |
+| `npm run dashboard:build` | Build React analytics dashboard (`frontend/public/dashboard/`) |
+| `npx jest --verbose` | Run all Jest unit and integration test suites |
+| `npm run seed` | Create the initial admin user (`backend/config/seedAdmin.js`) |
+| `npm run seed:locations` | Seed initial venue locations (`backend/seedLocations.js`) |
+| `npm run seed:import` | Import sample dataset from `backend/seed-data/` |
+| `npm run seed:export` | Export database collections to `backend/seed-data/` |
 
-Update the conference details in the following files:
-- `frontend/views/index.ejs` - Main content and schedule
-- `frontend/views/layouts/main.ejs` - Footer contact information
+## Documentation
 
-### Email Templates
+- [Documentation Index](docs/index.md)
+- [Architecture Overview](docs/architecture.md)
+- [API Routes](docs/api-routes.md)
+- [Data Models](docs/data-models.md)
+- [Deployment Guide (DigitalOcean / Nginx / PM2)](DEPLOYMENT_GUIDE.md)
 
-Modify the email templates in:
-- `backend/controllers/registerController.js` - Initial confirmation email
-- `backend/controllers/adminController.js` - Admin-triggered emails
+## Community & Governance
 
-## Technology Stack
-
-- **Frontend**: HTML, CSS (Tailwind CSS), JavaScript
-- **Backend**: Node.js, Express
-- **Database**: MongoDB with Mongoose
-- **Templating**: EJS
-- **Email**: Nodemailer
-- **Excel Export**: xlsx
-- **PDF Generation**: jsPDF
+- [Contributing Guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security Policy](SECURITY.md)
+- [Roadmap](ROADMAP.md)
+- [Changelog](CHANGELOG.md)
+- [GitHub Discussions](https://github.com/thanhdotien278/AIproject/discussions)
 
 ## License
 
-ISC License
-
-## Author
-
-Time format: "9:00 - 12:00, 14:00 - 17:00". Good   ok 2
-
-## Acknowledgements
-
-- Tailwind CSS
-- Express.js
-- MongoDB
-- Nodemailer
-- All other open-source libraries used in this project  
+This project is licensed under the [MIT License](LICENSE).
