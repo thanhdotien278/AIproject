@@ -3,7 +3,7 @@ jest.mock('../backend/models/User', () => ({}));
 jest.mock('../backend/models/Conference', () => ({}));
 jest.mock('../backend/models/Location', () => ({}));
 jest.mock('nodemailer', () => ({ createTransport: jest.fn(() => ({})) }));
-jest.mock('xlsx', () => ({}));
+jest.mock('write-excel-file/universal', () => jest.fn());
 
 const { _normalizeQrConfig, _resolveUpdatedQrConfig } = require('../backend/controllers/adminController');
 

@@ -62,9 +62,8 @@ const speakerSchema = new mongoose.Schema({
 });
 
 // Middleware to update `updatedAt` field before saving
-speakerSchema.pre('save', function(next) {
+speakerSchema.pre('save', function() {
   this.updatedAt = Date.now();
-  next();
 });
 
 const Speaker = mongoose.model('Speaker', speakerSchema);

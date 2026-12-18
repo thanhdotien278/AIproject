@@ -1,7 +1,7 @@
 const Participant = require('../models/Participant');
 const User = require('../models/User');
 const Conference = require('../models/Conference');
-const XLSX = require('xlsx');
+const writeXlsxFile = require('write-excel-file/universal');
 const path = require('path');
 const fs = require('fs');
 const Location = require('../models/Location');
@@ -421,35 +421,46 @@ exports.exportToExcel = async (req, res) => {
 
     const participants = await Participant.find(query).sort({ registrationDate: -1 });
 
-    // Create workbook and worksheet
-    const workbook = XLSX.utils.book_new();
-
     // Convert participants to array of objects for Excel
     const worksheetData = participants.map(p => ({
-      ID: p.participantId || 'N/A', // Use participantId instead of old ID
-      Name: p.name,
-      Email: p.email,
-      Phone: p.phone || '',
-      WorkUnit: p.workunit || '',
-      Position: p.position || '',
-      Rank: p.rank || '',
-      Academic: p.academic || '',
-      'Target Audience': p.targetAudience || '',
-      Role: p.role || '',
-      Speech: p.speech ? 'Yes' : 'No',
-      Lunch: p.lunch ? 'Yes' : 'No',
-      Dinner: p.dinner ? 'Yes' : 'No',
-      Transport: p.transport ? 'Yes' : 'No',
-      'Registration Date': p.registrationDate ? new Date(p.registrationDate).toLocaleString() : '',
-      'Email Sent': p.emailSent ? 'Yes' : 'No',
-      'Conference': p.conferenceCode
+      id: String(p.participantId || 'N/A'),
+      name: String(p.name || ''),
+      email: String(p.email || ''),
+      phone: String(p.phone || ''),
+      workunit: String(p.workunit || ''),
+      position: String(p.position || ''),
+      rank: String(p.rank || ''),
+      academic: String(p.academic || ''),
+      targetAudience: String(p.targetAudience || ''),
+      role: String(p.role || ''),
+      speech: p.speech ? 'Yes' : 'No',
+      lunch: p.lunch ? 'Yes' : 'No',
+      dinner: p.dinner ? 'Yes' : 'No',
+      transport: p.transport ? 'Yes' : 'No',
+      registrationDate: p.registrationDate ? new Date(p.registrationDate).toLocaleString() : '',
+      emailSent: p.emailSent ? 'Yes' : 'No',
+      conference: String(p.conferenceCode || '')
     }));
 
-    // Create worksheet
-    const worksheet = XLSX.utils.json_to_sheet(worksheetData);
-
-    // Add worksheet to workbook
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Participants');
+    const columns = [
+      { column: 'ID', type: String, value: row => row.id },
+      { column: 'Name', type: String, value: row => row.name },
+      { column: 'Email', type: String, value: row => row.email },
+      { column: 'Phone', type: String, value: row => row.phone },
+      { column: 'WorkUnit', type: String, value: row => row.workunit },
+      { column: 'Position', type: String, value: row => row.position },
+      { column: 'Rank', type: String, value: row => row.rank },
+      { column: 'Academic', type: String, value: row => row.academic },
+      { column: 'Target Audience', type: String, value: row => row.targetAudience },
+      { column: 'Role', type: String, value: row => row.role },
+      { column: 'Speech', type: String, value: row => row.speech },
+      { column: 'Lunch', type: String, value: row => row.lunch },
+      { column: 'Dinner', type: String, value: row => row.dinner },
+      { column: 'Transport', type: String, value: row => row.transport },
+      { column: 'Registration Date', type: String, value: row => row.registrationDate },
+      { column: 'Email Sent', type: String, value: row => row.emailSent },
+      { column: 'Conference', type: String, value: row => row.conference }
+    ];
 
     // Generate Excel file
     const filename = `conference_participants_${Date.now()}.xlsx`;
@@ -462,7 +473,12 @@ exports.exportToExcel = async (req, res) => {
     }
 
     // Write file
-    XLSX.writeFile(workbook, filePath);
+    const excelOutput = await writeXlsxFile(worksheetData, {
+      columns,
+      sheet: 'Participants'
+    });
+    const excelBuffer = Buffer.from(await excelOutput.toArrayBuffer());
+    await fs.promises.writeFile(filePath, excelBuffer);
 
     // Send file
     res.download(filePath, (err) => {
@@ -471,7 +487,7 @@ exports.exportToExcel = async (req, res) => {
       }
 
       // Delete file after sending
-      fs.unlinkSync(filePath);
+      fs.promises.unlink(filePath).catch(() => {});
     });
   } catch (error) {
     console.error('Error exporting to Excel:', error);
