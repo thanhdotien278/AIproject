@@ -31,6 +31,8 @@ jobs:
         run: node --check backend/server.js
 
       - name: Run Jest test suite
+        env:
+          TZ: Asia/Ho_Chi_Minh
         run: npx jest --verbose
 
       - name: Build Tailwind CSS
