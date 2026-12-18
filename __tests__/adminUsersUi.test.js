@@ -21,8 +21,8 @@ describe('admin-users-ui helpers', () => {
       _id: '1',
       username: 'admin',
       fullName: 'Đỗ Tiến Thành',
-      userPhone: '0985834366',
-      email: 'thanh@vmmu.edu.vn',
+      userPhone: '0900000001',
+      email: 'admin@example.com',
       userRole: 'admin',
       shortBio: 'Trung tá, Giảng viên K60'
     },
