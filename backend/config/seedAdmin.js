@@ -12,10 +12,10 @@ dotenv.config();
 
 // Default admin credentials
 const adminUsername = process.env.ADMIN_USERNAME || 'admin';
-const adminPassword = process.env.ADMIN_PASSWORD || 'Hanoi@1234';
+const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI || 'mongodb+srv://thanhdt:0VahNbqkvY9Xpby3@vmmuconference.ht9r2zy.mongodb.net/?retryWrites=true&w=majority&appName=vmmuconference')
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/conference-registration')
   .then(() => console.log('Connected to MongoDB'))
   .catch(err => {
     console.error('Could not connect to MongoDB', err);
@@ -41,7 +41,9 @@ async function createAdminUser() {
     await adminUser.save();
     
     console.log(`Admin user '${adminUsername}' created successfully.`);
-    console.log(`Password: ${adminPassword}`);
+    if (!process.env.ADMIN_PASSWORD) {
+      console.warn('Warning: Using default development password. Set ADMIN_PASSWORD in .env for production.');
+    }
     console.log('Login at: /admin/login');
     
     return true;

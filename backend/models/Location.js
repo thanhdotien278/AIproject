@@ -26,9 +26,8 @@ const locationSchema = new mongoose.Schema({
 });
 
 // Update the updatedAt field before saving
-locationSchema.pre('save', function(next) {
+locationSchema.pre('save', function() {
   this.updatedAt = Date.now();
-  next();
 });
 
 const Location = mongoose.model('Location', locationSchema);

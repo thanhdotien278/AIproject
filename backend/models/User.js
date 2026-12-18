@@ -50,20 +50,14 @@ const userSchema = new mongoose.Schema({
 });
 
 // Update the updatedAt field before saving
-userSchema.pre('save', async function(next) {
+userSchema.pre('save', async function() {
   this.updatedAt = new Date();
-  
+
   // Hash password if modified
   if (this.isModified('password')) {
-    try {
-      const salt = await bcrypt.genSalt(10);
-      this.password = await bcrypt.hash(this.password, salt);
-    } catch (error) {
-      return next(error);
-    }
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
   }
-  
-  next();
 });
 
 // Method to compare passwords

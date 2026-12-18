@@ -150,7 +150,7 @@ describe('adminController conference speakers lifecycle', () => {
     jest.dontMock('../backend/models/Conference');
     jest.dontMock('../backend/models/Location');
     jest.dontMock('nodemailer');
-    jest.dontMock('xlsx');
+    jest.dontMock('write-excel-file/universal');
   });
 
   test('saves speakers with uploaded avatars on create and cleans up files on duplicate code or missing fields', async () => {
@@ -182,7 +182,7 @@ describe('adminController conference speakers lifecycle', () => {
       jest.doMock('../backend/models/Conference', () => ConferenceMock);
       jest.doMock('../backend/models/Location', () => ({}));
       jest.doMock('nodemailer', () => ({ createTransport: jest.fn(() => ({})) }));
-      jest.doMock('xlsx', () => ({}));
+      jest.doMock('write-excel-file/universal', () => jest.fn());
 
       const adminController = require('../backend/controllers/adminController');
 
@@ -346,7 +346,7 @@ describe('adminController conference speakers lifecycle', () => {
       jest.doMock('../backend/models/Conference', () => ConferenceMock);
       jest.doMock('../backend/models/Location', () => ({}));
       jest.doMock('nodemailer', () => ({ createTransport: jest.fn(() => ({})) }));
-      jest.doMock('xlsx', () => ({}));
+      jest.doMock('write-excel-file/universal', () => jest.fn());
 
       const adminController = require('../backend/controllers/adminController');
 

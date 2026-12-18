@@ -250,7 +250,7 @@ const conferenceSchema = new mongoose.Schema({
   }
 });
 
-conferenceSchema.pre('validate', function(next) {
+conferenceSchema.pre('validate', function() {
   if (!this.qrConfig) {
     this.qrConfig = {};
   }
@@ -278,13 +278,11 @@ conferenceSchema.pre('validate', function(next) {
     );
   }
 
-  next();
 });
 
 // Update the updatedAt field before saving
-conferenceSchema.pre('save', function(next) {
+conferenceSchema.pre('save', function() {
   this.updatedAt = Date.now();
-  next();
 });
 
 // Create model
