@@ -132,7 +132,7 @@ describe('adminController conference background lifecycle', () => {
     jest.dontMock('../backend/models/Conference');
     jest.dontMock('../backend/models/Location');
     jest.dontMock('nodemailer');
-    jest.dontMock('xlsx');
+    jest.dontMock('write-excel-file/universal');
   });
 
   test('saves backgroundImageUrl on create, cleans up on duplicate code, replaces/removes on update, and deletes on deleteConference', async () => {
@@ -184,7 +184,7 @@ describe('adminController conference background lifecycle', () => {
       jest.doMock('../backend/models/Conference', () => ConferenceMock);
       jest.doMock('../backend/models/Location', () => ({}));
       jest.doMock('nodemailer', () => ({ createTransport: jest.fn(() => ({})) }));
-      jest.doMock('xlsx', () => ({}));
+      jest.doMock('write-excel-file/universal', () => jest.fn());
 
       const adminController = require('../backend/controllers/adminController');
 
