@@ -35,6 +35,11 @@
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                 <div><%= conference.name %></div>
                 <div class="flex flex-wrap gap-1.5 mt-1">
+                  <% if (conference.isActive) { %>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                      Đang mở
+                    </span>
+                  <% } %>
                   <% if (Array.isArray(conference.documents) && conference.documents.length > 0) { %>
                     <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
                       <%= conference.documents.length %> tài liệu đính kèm
@@ -352,7 +357,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 class="conf-section-heading">Hình nền trang chủ</h3>
-                <p class="text-xs text-slate-600 mt-1">Thay thế ảnh nền hiển thị trên trang chủ khi hội nghị này đang mở. Khuyên dùng tỷ lệ 16:9 (JPG, PNG, WEBP, GIF ≤ 10MB).</p>
+                <p class="text-xs text-slate-600 mt-1">Thay thế ảnh nền trang chủ (http://localhost:3100). Ưu tiên ảnh nền của hội nghị đang mở, hoặc ảnh nền mới cập nhật nhất nếu hội nghị đang mở chưa đặt ảnh riêng. Khuyên dùng tỷ lệ 16:9 (JPG, PNG, WEBP, GIF ≤ 10MB).</p>
               </div>
               <button type="button" id="clear-conference-background-btn" class="text-xs font-semibold text-red-600 hover:text-red-800 hidden">
                 Dùng ảnh mặc định

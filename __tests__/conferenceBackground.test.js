@@ -39,14 +39,87 @@ describe('Conference backgroundImageUrl schema & homepage wiring', () => {
     expect(confWithBg.backgroundImageUrl).toBe('/uploads/conference-backgrounds/hero.png');
   });
 
-  test('homepage prioritizes active conference and falls back to /images/backdrop.jpg', () => {
+  test('homepage uses resolveHomepageConferenceAndBackdrop with Cache-Control no-store and backdropUrl fallback', () => {
     const serverSrc = fs.readFileSync(path.join(__dirname, '..', 'backend', 'server.js'), 'utf8');
     const indexSrc = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'views', 'index.ejs'), 'utf8');
 
-    expect(serverSrc).toContain('findOne({ isActive: true })');
+    expect(serverSrc).toContain('resolveHomepageConferenceAndBackdrop');
+    expect(serverSrc).toContain("res.set('Cache-Control', 'no-store')");
+    expect(indexSrc).toContain('backdropUrl');
     expect(indexSrc).toContain('conference.backgroundImageUrl');
     expect(indexSrc).toContain("'/images/backdrop.jpg'");
     expect(indexSrc).toContain('onerror=');
+  });
+
+  test('resolveHomepageConferenceAndBackdrop prioritizes active conference, falls back to latest uploaded backdrop, and skips missing files', async () => {
+    fs.mkdirSync(CONFERENCE_BACKGROUNDS_DIR, { recursive: true });
+    const activeFile = `test-home-active-${Date.now()}.png`;
+    const fallbackFile = `test-home-fallback-${Date.now()}.png`;
+    const activePath = path.join(CONFERENCE_BACKGROUNDS_DIR, activeFile);
+    const fallbackPath = path.join(CONFERENCE_BACKGROUNDS_DIR, fallbackFile);
+    fs.writeFileSync(activePath, PNG_MAGIC);
+    fs.writeFileSync(fallbackPath, PNG_MAGIC);
+
+    try {
+      const {
+        DEFAULT_HOMEPAGE_BACKDROP_URL,
+        resolveHomepageConferenceAndBackdrop
+      } = require('../backend/services/homepageBackdrop');
+
+      const buildQuery = (result) => ({
+        sort: jest.fn().mockReturnValue({
+          populate: jest.fn().mockResolvedValue(result),
+          limit: jest.fn().mockReturnValue({
+            select: jest.fn().mockReturnValue({
+              lean: jest.fn().mockResolvedValue(result)
+            })
+          })
+        })
+      });
+
+      // Case 1: Active conference has its own existing backdrop
+      const Model1 = {
+        findOne: jest.fn().mockReturnValueOnce(buildQuery({
+          code: 'YDT5',
+          isActive: true,
+          backgroundImageUrl: `${CONFERENCE_BACKGROUND_URL_PREFIX}${activeFile}`
+        })),
+        find: jest.fn()
+      };
+      const res1 = await resolveHomepageConferenceAndBackdrop(Model1);
+      expect(res1.conference.code).toBe('YDT5');
+      expect(res1.backdropUrl).toBe(`${CONFERENCE_BACKGROUND_URL_PREFIX}${activeFile}`);
+
+      // Case 2: Active conference (YDT5) has no backdrop, inactive conference (NCKH) has latest uploaded backdrop
+      const Model2 = {
+        findOne: jest.fn().mockReturnValueOnce(buildQuery({
+          code: 'YDT5',
+          isActive: true,
+          backgroundImageUrl: ''
+        })),
+        find: jest.fn().mockReturnValueOnce(buildQuery([
+          { backgroundImageUrl: `${CONFERENCE_BACKGROUND_URL_PREFIX}missing-file.png` },
+          { backgroundImageUrl: `${CONFERENCE_BACKGROUND_URL_PREFIX}${fallbackFile}` }
+        ]))
+      };
+      const res2 = await resolveHomepageConferenceAndBackdrop(Model2);
+      expect(res2.conference.code).toBe('YDT5');
+      expect(res2.backdropUrl).toBe(`${CONFERENCE_BACKGROUND_URL_PREFIX}${fallbackFile}`);
+
+      // Case 3: No conference has a usable backdrop -> default /images/backdrop.jpg
+      const Model3 = {
+        findOne: jest.fn()
+          .mockReturnValueOnce(buildQuery(null))
+          .mockReturnValueOnce(buildQuery(null)),
+        find: jest.fn().mockReturnValueOnce(buildQuery([]))
+      };
+      const res3 = await resolveHomepageConferenceAndBackdrop(Model3);
+      expect(res3.conference).toBeNull();
+      expect(res3.backdropUrl).toBe(DEFAULT_HOMEPAGE_BACKDROP_URL);
+    } finally {
+      if (fs.existsSync(activePath)) fs.unlinkSync(activePath);
+      if (fs.existsSync(fallbackPath)) fs.unlinkSync(fallbackPath);
+    }
   });
 });
 

@@ -2,9 +2,11 @@
 
 <!-- Conference Landing Page - Single-screen layout for auditorium projection -->
 <%
-  const homepageBackdropUrl = (typeof conference !== 'undefined' && conference && conference.backgroundImageUrl)
-    ? conference.backgroundImageUrl
-    : '/images/backdrop.jpg';
+  const homepageBackdropUrl = (typeof backdropUrl !== 'undefined' && backdropUrl)
+    ? backdropUrl
+    : ((typeof conference !== 'undefined' && conference && conference.backgroundImageUrl)
+      ? conference.backgroundImageUrl
+      : '/images/backdrop.jpg');
 %>
 <div class="h-screen w-screen flex flex-col relative">
   <!-- Background with conference backdrop or default image -->
