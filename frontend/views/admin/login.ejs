@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
   <title>Đăng Nhập Quản Trị - Đăng Ký Hội Nghị</title>
   
   <!-- Favicon -->
@@ -122,10 +123,12 @@
         
         try {
           // Submit login request
+          const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
           const response = await fetch('/admin/login', {
             method: 'POST',
             headers: {
-              'Content-Type': 'application/json'
+              'Content-Type': 'application/json',
+              'X-CSRF-Token': csrfToken
             },
             body: JSON.stringify({ username, password })
           });

@@ -50,7 +50,11 @@ app.use(session({
   secret: process.env.SESSION_SECRET || 'conference-registration-secret',
   resave: false,
   saveUninitialized: true,
-  cookie: { secure: process.env.NODE_ENV === 'production' }
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production'
+  }
 }));
 
 // Flash middleware

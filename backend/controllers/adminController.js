@@ -10,6 +10,7 @@ const { deriveScheduleQrWindow, parseVietnamDateTimeInput } = require('../servic
 const { normalizeRank } = require('../../frontend/public/js/rank-normalization');
 const { formatAcademicSelection } = require('../../frontend/public/js/academic-selection');
 const { detectWifiAllowedIp } = require('../middleware/ipFilter');
+const { generateCsrfToken } = require('../middleware/adminCsrf');
 const {
   isRegistrationEmailConfigured,
   sendRegistrationConfirmationEmail
@@ -452,6 +453,8 @@ exports.login = async (req, res) => {
     // Regenerate before setting auth state to prevent session fixation
     await regenerateSession(req);
 
+    // Issue a fresh CSRF token bound to the regenerated session
+    req.session.csrfToken = generateCsrfToken();
     req.session.isAuthenticated = true;
     req.session.userId = String(user._id);
     req.session.username = user.username;

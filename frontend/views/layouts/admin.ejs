@@ -3,10 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
   <title><%= typeof title !== 'undefined' ? title : 'Quản Trị - Đăng Ký Hội Nghị' %></title>
 
   <!-- Favicon -->
   <link rel="icon" href="/images/HVQYicon.png">
+
+  <!-- Attach CSRF token to same-origin mutating fetch requests -->
+  <script>
+    (function() {
+      var originalFetch = window.fetch;
+      if (typeof originalFetch !== 'function') return;
+      var mutatingMethods = { POST: true, PUT: true, PATCH: true, DELETE: true };
+
+      window.fetch = function(input, init) {
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        var token = meta ? meta.getAttribute('content') : '';
+        var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+
+        if (!token || !mutatingMethods[method]) {
+          return originalFetch.call(this, input, init);
+        }
+
+        var url = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+        try {
+          if (url && new URL(url, window.location.origin).origin !== window.location.origin) {
+            return originalFetch.call(this, input, init);
+          }
+        } catch (e) {
+          return originalFetch.call(this, input, init);
+        }
+
+        var nextInit = Object.assign({}, init);
+        if (nextInit.headers instanceof Headers) {
+          var clonedHeaders = new Headers(nextInit.headers);
+          if (!clonedHeaders.has('X-CSRF-Token')) clonedHeaders.set('X-CSRF-Token', token);
+          nextInit.headers = clonedHeaders;
+        } else if (Array.isArray(nextInit.headers)) {
+          var hasToken = nextInit.headers.some(function(entry) {
+            return String(entry[0] || '').toLowerCase() === 'x-csrf-token';
+          });
+          nextInit.headers = hasToken
+            ? nextInit.headers.slice()
+            : nextInit.headers.concat([['X-CSRF-Token', token]]);
+        } else {
+          var plainHeaders = Object.assign({}, nextInit.headers);
+          var hasPlainToken = Object.keys(plainHeaders).some(function(key) {
+            return key.toLowerCase() === 'x-csrf-token';
+          });
+          if (!hasPlainToken) plainHeaders['X-CSRF-Token'] = token;
+          nextInit.headers = plainHeaders;
+        }
+
+        return originalFetch.call(this, input, nextInit);
+      };
+    })();
+  </script>
 
   <!-- Theme init before paint -->
   <script>
