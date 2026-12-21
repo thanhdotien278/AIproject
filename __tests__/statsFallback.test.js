@@ -157,9 +157,10 @@ describe('stats API participant/manual fallback', () => {
     expect(payload.recentCheckIns[0]).toMatchObject({
       id: 'p6',
       rank: 'Đại tá',
-      academic: 'PGS.TS.',
+      academic: 'PGS. TS.',
       fullName: 'Nguyễn Văn 6',
       position: 'Chủ nhiệm khoa',
+      workunit: 'Học viện Quân y',
       type: 'Nội bộ',
       services: { lunch: true, dinner: false, transport: false },
       conferenceCode: 'CONF',
@@ -184,6 +185,37 @@ describe('stats API participant/manual fallback', () => {
     expect(payload.checkedInCount).toBe(0);
     expect(payload.notCheckedInCount).toBe(0);
     expect(JSON.stringify(payload)).not.toContain('NaN');
+  });
+
+  test('normalizes shorthand rank and academic order in recentCheckIns', async () => {
+    const { controller } = loadController({
+      participants: [
+        {
+          _id: 'p10',
+          name: 'Nguyen anh',
+          rank: '3//',
+          academic: 'TS, PGS',
+          position: 'PGĐ',
+          workunit: 'Bệnh viện Trung ương',
+          conferenceCode: 'CONF',
+          registrationDate: new Date('2026-01-10T08:00:00.000Z'),
+        },
+      ],
+      count: 1,
+      conference: { code: 'CONF', expectedParticipants: 20 },
+    });
+    const res = mockResponse();
+
+    await controller.getStatsApi({ query: { conferenceCode: 'CONF' } }, res);
+
+    const payload = res.json.mock.calls[0][0];
+    expect(payload.recentCheckIns[0]).toMatchObject({
+      id: 'p10',
+      rank: 'Thượng tá',
+      academic: 'PGS. TS.',
+      workunit: 'Bệnh viện Trung ương',
+      fullName: 'Nguyen anh',
+    });
   });
 
   test('defaults stats API to the active conference', async () => {

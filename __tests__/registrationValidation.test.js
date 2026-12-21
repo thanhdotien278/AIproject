@@ -68,6 +68,26 @@ describe('registration validation', () => {
     expect(formatErrors.email).toBe('Email không đúng định dạng');
   });
 
+  test.each([
+    ['3//', 'Thượng tá'],
+    ['1/', 'Thiếu úy'],
+    ['1*', 'Thiếu tướng'],
+    ['thiếu uý', 'Thiếu úy'],
+  ])('normalizes rank %s to %s before it is saved', (rank, expected) => {
+    const result = validateRegistrationForm(
+      {
+        name: 'Nguyen Van A',
+        email: 'a@example.com',
+        phone: '0123456789',
+        rank,
+      },
+      { requiredFields: ['rank'] },
+    );
+
+    expect(result.isValid).toBe(true);
+    expect(result.sanitized.rank).toBe(expected);
+  });
+
   test('normalizes academic before it is saved', () => {
     const result = validateRegistrationForm(
       {

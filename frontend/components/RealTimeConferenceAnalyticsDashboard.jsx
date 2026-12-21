@@ -11,7 +11,6 @@ import {
   BarChart3,
   Building2,
   Calendar,
-  CheckCircle2,
   Clock3,
   Download,
   Globe,
@@ -20,6 +19,8 @@ import {
   UserCheck,
   UserX,
 } from 'lucide-react';
+import '../public/js/rank-normalization.js';
+import '../public/js/academic-selection.js';
 
 const DEFAULT_SOCKET_TRANSPORTS = ['websocket'];
 const DEFAULT_QR_TTL_SECONDS = 30;
@@ -114,36 +115,24 @@ function formatClock(date) {
   }).format(date);
 }
 
-function formatShortTime(value) {
-  if (!value) return '--:--';
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return '--:--';
-  return new Intl.DateTimeFormat('vi-VN', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  }).format(date);
-}
-
 function displayText(value, fallback = '—') {
   if (value === undefined || value === null) return fallback;
   const text = String(value).trim();
   return text || fallback;
 }
 
-function formatParticipantDisplayName(participant) {
-  return [participant.rank, participant.academic, participant.fullName || participant.name]
+function formatRecentParticipantName(participant) {
+  const rankHelper = globalThis.__rankNormalization;
+  const academicHelper = globalThis.__academicSelection;
+  if (rankHelper?.formatParticipantDisplayName) {
+    return rankHelper.formatParticipantDisplayName(participant, {
+      formatAcademic: academicHelper?.formatAcademicSelection,
+    });
+  }
+  return [participant?.rank, participant?.academic, participant?.fullName || participant?.name]
     .map(value => (value === undefined || value === null ? '' : String(value).trim()))
     .filter(Boolean)
-    .join(', ') || '—';
-}
-
-function formatServices(services = {}) {
-  const labels = [];
-  if (services.lunch) labels.push('Ăn trưa');
-  if (services.dinner) labels.push('Ăn tối');
-  if (services.transport) labels.push('Xe đưa đón');
-  return labels.length ? labels.join(', ') : '—';
+    .join(' ') || '—';
 }
 
 function getQrRefreshDelayMs(data) {
@@ -373,30 +362,23 @@ function RecentCheckInsTable({ rows, conferenceCode }) {
             <table className="min-w-full text-left text-sm">
               <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
                 <tr>
-                  <th className="w-10 py-2 pr-3">TT</th>
-                  <th className="py-2 pr-3">Time</th>
                   <th className="py-2 pr-3">Họ tên</th>
                   <th className="py-2 pr-3">Chức vụ</th>
-                  <th className="py-2 pr-3">Type</th>
-                  <th className="py-2">Dịch vụ</th>
+                  <th className="py-2 pr-3">Đơn vị</th>
+                  <th className="py-2">Đại biểu</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {rows.map(row => (
                   <tr key={row.id || `${row.fullName}-${row.time}`} className="align-top">
-                    <td className="py-2 pr-3">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-500" aria-hidden="true" />
-                      <span className="sr-only">Đã ghi nhận</span>
-                    </td>
-                    <td className="whitespace-nowrap py-2 pr-3 font-mono text-xs text-slate-600">{formatShortTime(row.time)}</td>
-                    <td className="py-2 pr-3 font-semibold text-slate-900">{formatParticipantDisplayName(row)}</td>
+                    <td className="py-2 pr-3 font-semibold text-slate-900">{formatRecentParticipantName(row)}</td>
                     <td className="py-2 pr-3 text-slate-600">{displayText(row.position)}</td>
-                    <td className="py-2 pr-3">
+                    <td className="py-2 pr-3 text-slate-600">{displayText(row.workunit || row.workUnit)}</td>
+                    <td className="py-2">
                       <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-1 text-xs font-bold ${row.type === 'Nội bộ' ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-700'}`}>
                         {displayText(row.type)}
                       </span>
                     </td>
-                    <td className="py-2 text-slate-600">{formatServices(row.services)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -405,14 +387,12 @@ function RecentCheckInsTable({ rows, conferenceCode }) {
           <div className="space-y-3 md:hidden">
             {rows.map(row => (
               <div key={row.id || `${row.fullName}-${row.time}`} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" aria-hidden="true" />
-                  <span className="sr-only">Đã ghi nhận</span>
-                  <div className="min-w-0">
-                    <div className="font-semibold text-slate-900">{formatParticipantDisplayName(row)}</div>
-                    <div className="mt-1 text-xs text-slate-500">{formatShortTime(row.time)} · {displayText(row.position)}</div>
-                    <div className="mt-2 text-xs text-slate-600">{displayText(row.type)} · {formatServices(row.services)}</div>
-                  </div>
+                <div className="font-semibold text-slate-900">{formatRecentParticipantName(row)}</div>
+                <div className="mt-1 text-xs text-slate-600">{displayText(row.position)} · {displayText(row.workunit || row.workUnit)}</div>
+                <div className="mt-2">
+                  <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-1 text-xs font-bold ${row.type === 'Nội bộ' ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-700'}`}>
+                    {displayText(row.type)}
+                  </span>
                 </div>
               </div>
             ))}

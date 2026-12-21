@@ -2,6 +2,8 @@ const Participant = require('../models/Participant');
 const Conference = require('../models/Conference');
 const Counter = require('../models/Counter');
 const { validateRegistrationForm } = require('../middleware/registrationValidation');
+const { normalizeRank } = require('../../frontend/public/js/rank-normalization');
+const { formatAcademicSelection } = require('../../frontend/public/js/academic-selection');
 const { checkConferenceWifiAccess } = require('../middleware/ipFilter');
 const { getQrAvailabilityState } = require('../services/qrConfigTime');
 const {
@@ -384,10 +386,11 @@ function mapRecentParticipant(participant) {
   return {
     id: String(participant._id || participant.id || participant.participantId || ''),
     time,
-    rank: participant.rank || '',
-    academic: participant.academic || '',
+    rank: normalizeRank(participant.rank),
+    academic: formatAcademicSelection(participant.academic),
     fullName: participant.fullName || participant.name || '',
     position: participant.position || '',
+    workunit: participant.workunit || participant.workUnit || '',
     type: participantType(participant),
     services: {
       lunch: participant.lunch === true,

@@ -2,6 +2,7 @@ const Speaker = require('../models/Speaker');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const { normalizeRank } = require('../../frontend/public/js/rank-normalization');
 
 // Configure Multer for avatar uploads
 const storage = multer.diskStorage({
@@ -70,7 +71,7 @@ exports.createSpeaker = async (req, res) => {
       mobile,
       email,
       birthday,
-      rank,
+      rank: normalizeRank(rank),
       academic,
       position,
       speciality,
@@ -139,7 +140,7 @@ exports.updateSpeaker = async (req, res) => {
     speaker.mobile = mobile;
     speaker.email = email;
     speaker.birthday = birthday ? new Date(birthday) : null;
-    speaker.rank = rank;
+    speaker.rank = normalizeRank(rank);
     speaker.academic = academic;
     speaker.position = position;
     speaker.speciality = speciality;

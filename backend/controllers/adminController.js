@@ -7,6 +7,8 @@ const fs = require('fs');
 const Location = require('../models/Location');
 const mongoose = require('mongoose');
 const { deriveScheduleQrWindow, parseVietnamDateTimeInput } = require('../services/qrConfigTime');
+const { normalizeRank } = require('../../frontend/public/js/rank-normalization');
+const { formatAcademicSelection } = require('../../frontend/public/js/academic-selection');
 const { detectWifiAllowedIp } = require('../middleware/ipFilter');
 const {
   isRegistrationEmailConfigured,
@@ -468,8 +470,8 @@ exports.exportToExcel = async (req, res) => {
       phone: String(p.phone || ''),
       workunit: String(p.workunit || ''),
       position: String(p.position || ''),
-      rank: String(p.rank || ''),
-      academic: String(p.academic || ''),
+      rank: normalizeRank(p.rank),
+      academic: formatAcademicSelection(p.academic),
       targetAudience: String(p.targetAudience || ''),
       role: String(p.role || ''),
       speech: p.speech ? 'Yes' : 'No',
@@ -1699,6 +1701,10 @@ exports.updateParticipant = async (req, res) => {
     delete updatedData.participantId;
     delete updatedData.conferenceCode;
     delete updatedData._id;
+
+    if (updatedData.rank !== undefined) {
+      updatedData.rank = normalizeRank(updatedData.rank);
+    }
 
     // Handle boolean fields properly
     ['speech', 'lunch', 'dinner', 'transport', 'emailSent'].forEach(field => {

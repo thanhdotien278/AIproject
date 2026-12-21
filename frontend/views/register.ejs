@@ -166,7 +166,7 @@
               <div class="font-bold text-sm leading-tight whitespace-nowrap">Cấp bậc</div>
               <div class="text-xs leading-tight whitespace-nowrap">Rank</div>
             </div>
-            <input type="text" id="rank" name="rank" class="flex-grow bg-transparent focus:outline-none text-gray-700 placeholder-gray-500 px-4 py-3 text-sm" placeholder=" ">
+            <input type="text" id="rank" name="rank" class="flex-grow bg-transparent focus:outline-none text-gray-700 placeholder-gray-500 px-4 py-3 text-sm" placeholder="VD: Thiếu úy, 1/, 3//, 1*">
             <div class="pr-4"></div> <!-- Right padding -->
           </div>
         </div>
@@ -482,6 +482,7 @@
     registrationFields: <%- JSON.stringify(registrationFields || []) %>,
   };
 </script>
+<script src="/js/rank-normalization.js"></script>
 <script src="/js/academic-selection.js"></script>
 <script src="/js/register-validation.js" defer></script>
 <script>
