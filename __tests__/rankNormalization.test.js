@@ -119,5 +119,19 @@ describe('dashboard recent check-ins table', () => {
     const normalQrCard = source.match(/function CheckInQrCard[\s\S]*?function ZoomedQrPanel/);
     expect(normalQrCard).not.toBeNull();
     expect(normalQrCard[0]).not.toContain('Quét mã để check-in tham dự');
+
+    const zoomedQrCard = source.match(/function ZoomedQrPanel[\s\S]*?function QuickSummaryCard/);
+    expect(zoomedQrCard).not.toBeNull();
+    expect(zoomedQrCard[0]).toContain('lg:col-span-2');
+    expect(zoomedQrCard[0]).toContain('max-w-[520px]');
+    expect(zoomedQrCard[0]).not.toContain('Tải QR code');
+
+    const stylesCss = fs.readFileSync(
+      path.join(__dirname, '../frontend/public/css/styles.css'),
+      'utf8',
+    );
+    expect(stylesCss).toContain('.lg\\:grid-cols-3');
+    expect(stylesCss).toContain('.lg\\:col-span-2');
+    expect(stylesCss).toContain('.max-w-\\[520px\\]');
   });
 });

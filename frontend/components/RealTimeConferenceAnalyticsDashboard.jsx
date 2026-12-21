@@ -370,8 +370,8 @@ function ZoomedQrPanel({ qr, countdown, showCountdown, onToggleCountdown, onTogg
   const hasQr = qr?.state === 'available' && qr?.qrCodeDataUrl;
 
   return (
-    <section className="flex flex-col gap-5 rounded-2xl border-2 border-blue-500 bg-white p-5 shadow-[0_18px_45px_rgba(37,99,235,0.14)] sm:p-6 md:flex-row md:items-stretch xl:col-span-2">
-      <div className="flex flex-col justify-between gap-5 md:w-[220px] md:shrink-0 md:border-r md:border-slate-200 md:pr-5">
+    <section className="flex flex-col gap-5 rounded-2xl border-2 border-blue-500 bg-white p-5 shadow-[0_18px_45px_rgba(37,99,235,0.14)] sm:p-6 md:flex-row md:items-stretch lg:col-span-2">
+      <div className="flex flex-col justify-between gap-5 md:w-[200px] md:shrink-0 md:border-r md:border-slate-200 md:pr-5 xl:w-[220px]">
         <div className="space-y-4">
           <h2 className="text-xl font-extrabold leading-snug text-slate-950">Quét mã để check-in tham dự</h2>
           {hasQr ? (
@@ -398,6 +398,7 @@ function ZoomedQrPanel({ qr, countdown, showCountdown, onToggleCountdown, onTogg
         <button
           type="button"
           onClick={onToggleZoom}
+          title="Thu gọn (Esc)"
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-slate-800"
         >
           <Minimize2 className="h-4 w-4" aria-hidden="true" />
@@ -405,16 +406,17 @@ function ZoomedQrPanel({ qr, countdown, showCountdown, onToggleCountdown, onTogg
         </button>
       </div>
 
-      <div className="flex flex-1 items-center justify-center">
-        <div className="rounded-3xl border-[6px] border-blue-500 bg-white p-3 shadow-inner">
+      <div className="flex flex-1 min-w-0 items-center justify-center">
+        <div className="w-full max-w-[544px] rounded-3xl border-[6px] border-blue-500 bg-white p-3 shadow-inner">
           {hasQr ? (
             <img
               src={qr.qrCodeDataUrl}
               alt="QR code check-in tham dự hội nghị phóng to"
-              className="h-[300px] w-[300px] max-w-full object-contain sm:h-[420px] sm:w-[420px] lg:h-[480px] lg:w-[480px] xl:h-[520px] xl:w-[520px]"
+              className="aspect-square w-full max-w-[520px] object-contain"
+              style={{ imageRendering: 'pixelated' }}
             />
           ) : (
-            <div className="flex h-[300px] w-[300px] max-w-full items-center justify-center rounded-2xl bg-slate-100 px-6 text-center text-base font-semibold text-slate-600 sm:h-[420px] sm:w-[420px]">
+            <div className="flex aspect-square w-full max-w-[520px] items-center justify-center rounded-2xl bg-slate-100 px-6 text-center text-base font-semibold text-slate-600">
               {getQrStateMessage(qr)}
             </div>
           )}
@@ -886,7 +888,7 @@ export default function RealTimeConferenceAnalyticsDashboard({
       ) : null}
 
       {isQrZoomed ? (
-        <div className="mt-5 grid grid-cols-1 gap-4 xl:grid-cols-3 xl:items-stretch">
+        <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3 lg:items-stretch">
           <ZoomedQrPanel
             qr={qr}
             countdown={countdown}
