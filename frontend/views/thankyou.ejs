@@ -238,14 +238,14 @@
           <% if (registrationFields.includes('feedback') && participant && participant.feedback) { %>
           <div class="md:col-span-2">
             <h3 class="font-semibold text-gray-700 mb-1">Góp ý về công tác tổ chức:</h3>
-            <p class="text-gray-600"><%- participant.feedback %></p>
+            <p class="text-gray-600 whitespace-pre-line"><%= participant.feedback %></p>
           </div>
           <% } %>
           
           <% if (registrationFields.includes('questions') && participant && participant.questions) { %>
           <div class="md:col-span-2">
             <h3 class="font-semibold text-gray-700 mb-1">Câu hỏi:</h3>
-            <p class="text-gray-600"><%- participant.questions %></p>
+            <p class="text-gray-600 whitespace-pre-line"><%= participant.questions %></p>
           </div>
           <% } %>
           
@@ -324,17 +324,26 @@
     const downloadBtn = document.getElementById('download-ticket');
     
     // Ensure all EJS variables are defined and JS-escaped before being used in the script
-    const pdfParticipantName = <%- JSON.stringify((participant && participant.name) ? participant.name : (typeof participantName !== 'undefined' ? participantName : "Quý vị")) %>;
-    const pdfParticipantEmail = <%- JSON.stringify((participant && participant.email) ? participant.email : (typeof participantEmail !== 'undefined' ? participantEmail : "---")) %>;
-    const pdfParticipantPhone = <%- JSON.stringify(participant && participant.phone ? participant.phone : "") %>;
-    const pdfParticipantWorkunit = <%- JSON.stringify(participant && participant.workunit ? participant.workunit : "") %>;
-    const pdfConferenceCode = <%- JSON.stringify(conference && conference.code ? conference.code : "N/A") %>;
-    const pdfParticipantId = <%- JSON.stringify(typeof participantId !== 'undefined' ? participantId : "N/A") %>; // Using the new participantId
-    const pdfConferenceName = <%- JSON.stringify(conference ? conference.name : "Hội Nghị") %>;
-    const pdfConferenceStartDate = <%- JSON.stringify(conference && conference.startDate ? new Date(conference.startDate).toLocaleDateString("vi-VN", {year: "numeric", month: "long", day: "numeric"}) : "---") %>;
-    const pdfConferenceTime = <%- JSON.stringify(conference && conference.time ? conference.time : "---") %>;
-    const pdfLocationName = <%- JSON.stringify(typeof locationName !== 'undefined' ? locationName : "---") %>;
-    const pdfMainSpeaker = <%- JSON.stringify(conference && conference.mainSpeaker ? conference.mainSpeaker : "") %>;
+    <%
+      // Escape characters that can break out of an inline <script> tag or JS string literal
+      const safeJson = (value) => JSON.stringify(value)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
+    %>
+    const pdfParticipantName = <%- safeJson((participant && participant.name) ? participant.name : (typeof participantName !== 'undefined' ? participantName : "Quý vị")) %>;
+    const pdfParticipantEmail = <%- safeJson((participant && participant.email) ? participant.email : (typeof participantEmail !== 'undefined' ? participantEmail : "---")) %>;
+    const pdfParticipantPhone = <%- safeJson(participant && participant.phone ? participant.phone : "") %>;
+    const pdfParticipantWorkunit = <%- safeJson(participant && participant.workunit ? participant.workunit : "") %>;
+    const pdfConferenceCode = <%- safeJson(conference && conference.code ? conference.code : "N/A") %>;
+    const pdfParticipantId = <%- safeJson(typeof participantId !== 'undefined' ? participantId : "N/A") %>; // Using the new participantId
+    const pdfConferenceName = <%- safeJson(conference ? conference.name : "Hội Nghị") %>;
+    const pdfConferenceStartDate = <%- safeJson(conference && conference.startDate ? new Date(conference.startDate).toLocaleDateString("vi-VN", {year: "numeric", month: "long", day: "numeric"}) : "---") %>;
+    const pdfConferenceTime = <%- safeJson(conference && conference.time ? conference.time : "---") %>;
+    const pdfLocationName = <%- safeJson(typeof locationName !== 'undefined' ? locationName : "---") %>;
+    const pdfMainSpeaker = <%- safeJson(conference && conference.mainSpeaker ? conference.mainSpeaker : "") %>;
 
 
     if (downloadBtn) { // Check if the button exists before adding event listener

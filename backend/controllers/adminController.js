@@ -411,6 +411,27 @@ exports.showLoginPage = (req, res) => {
   });
 };
 
+function regenerateSession(req) {
+  return new Promise((resolve, reject) => {
+    req.session.regenerate((err) => {
+      if (err) return reject(err);
+      return resolve();
+    });
+  });
+}
+
+function saveSession(req) {
+  if (typeof req.session.save !== 'function') {
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    req.session.save((err) => {
+      if (err) return reject(err);
+      return resolve();
+    });
+  });
+}
+
 // Process login
 exports.login = async (req, res) => {
   try {
@@ -428,12 +449,16 @@ exports.login = async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
 
-    // Set session
+    // Regenerate before setting auth state to prevent session fixation
+    await regenerateSession(req);
+
     req.session.isAuthenticated = true;
     req.session.userId = String(user._id);
     req.session.username = user.username;
     req.session.userRole = user.userRole;
     req.session.sessionVersion = user.sessionVersion || 0;
+
+    await saveSession(req);
 
     res.status(200).json({ success: true, redirectUrl: '/admin/dashboard' });
   } catch (error) {
