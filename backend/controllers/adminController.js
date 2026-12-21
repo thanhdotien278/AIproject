@@ -9,6 +9,7 @@ const mongoose = require('mongoose');
 const { deriveScheduleQrWindow, parseVietnamDateTimeInput } = require('../services/qrConfigTime');
 const { normalizeRank } = require('../../frontend/public/js/rank-normalization');
 const { formatAcademicSelection } = require('../../frontend/public/js/academic-selection');
+const { buildParticipantExcelPayload } = require('../services/participantExcelExport');
 const { detectWifiAllowedIp } = require('../middleware/ipFilter');
 const { generateCsrfToken } = require('../middleware/adminCsrf');
 const {
@@ -548,47 +549,15 @@ exports.exportToExcel = async (req, res) => {
     const query = conferenceCode !== 'all' ? { conferenceCode } : {};
 
     const participants = await Participant.find(query).sort({ registrationDate: -1 });
+    const conference = conferenceCode !== 'all' && typeof Conference.findOne === 'function'
+      ? await Conference.findOne({ code: conferenceCode })
+      : null;
 
-    // Convert participants to array of objects for Excel
-    const worksheetData = participants.map(p => ({
-      id: String(p.participantId || 'N/A'),
-      name: String(p.name || ''),
-      email: String(p.email || ''),
-      phone: String(p.phone || ''),
-      workunit: String(p.workunit || ''),
-      position: String(p.position || ''),
-      rank: normalizeRank(p.rank),
-      academic: formatAcademicSelection(p.academic),
-      targetAudience: String(p.targetAudience || ''),
-      role: String(p.role || ''),
-      speech: p.speech ? 'Yes' : 'No',
-      lunch: p.lunch ? 'Yes' : 'No',
-      dinner: p.dinner ? 'Yes' : 'No',
-      transport: p.transport ? 'Yes' : 'No',
-      registrationDate: p.registrationDate ? new Date(p.registrationDate).toLocaleString() : '',
-      emailSent: p.emailSent ? 'Yes' : 'No',
-      conference: String(p.conferenceCode || '')
-    }));
-
-    const columns = [
-      { column: 'ID', type: String, value: row => row.id },
-      { column: 'Name', type: String, value: row => row.name },
-      { column: 'Email', type: String, value: row => row.email },
-      { column: 'Phone', type: String, value: row => row.phone },
-      { column: 'WorkUnit', type: String, value: row => row.workunit },
-      { column: 'Position', type: String, value: row => row.position },
-      { column: 'Rank', type: String, value: row => row.rank },
-      { column: 'Academic', type: String, value: row => row.academic },
-      { column: 'Target Audience', type: String, value: row => row.targetAudience },
-      { column: 'Role', type: String, value: row => row.role },
-      { column: 'Speech', type: String, value: row => row.speech },
-      { column: 'Lunch', type: String, value: row => row.lunch },
-      { column: 'Dinner', type: String, value: row => row.dinner },
-      { column: 'Transport', type: String, value: row => row.transport },
-      { column: 'Registration Date', type: String, value: row => row.registrationDate },
-      { column: 'Email Sent', type: String, value: row => row.emailSent },
-      { column: 'Conference', type: String, value: row => row.conference }
-    ];
+    const { sheetData, sheetOptions, globalOptions } = buildParticipantExcelPayload({
+      participants,
+      conference,
+      conferenceCode
+    });
 
     // Generate Excel file
     const filename = `conference_participants_${Date.now()}.xlsx`;
@@ -601,10 +570,7 @@ exports.exportToExcel = async (req, res) => {
     }
 
     // Write file
-    const excelOutput = await writeXlsxFile(worksheetData, {
-      columns,
-      sheet: 'Participants'
-    });
+    const excelOutput = await writeXlsxFile(sheetData, sheetOptions, globalOptions);
     const excelBuffer = Buffer.from(await excelOutput.toArrayBuffer());
     await fs.promises.writeFile(filePath, excelBuffer);
 
@@ -725,9 +691,6 @@ exports.sendBulkEmails = async (req, res) => {
 // Create new conference
 exports.createConference = async (req, res) => {
   try {
-    // Log request body for debugging
-    console.log('Request body:', req.body);
-
     // Extract registration fields
     let registrationFields = req.body.registrationFields || [];
     // Handle single value vs array from form submission
@@ -746,10 +709,6 @@ exports.createConference = async (req, res) => {
       targetAudience = [];
     }
 
-    console.log('Raw Registration fields:', req.body.registrationFields);
-    console.log('Initial registrationFields array:', registrationFields);
-    console.log('Target audience:', targetAudience);
-
     // Make sure required fields are always included
     const requiredFields = ['name', 'email', 'phone'];
     requiredFields.forEach(field => {
@@ -759,8 +718,6 @@ exports.createConference = async (req, res) => {
     });
     // Remove duplicates
     registrationFields = [...new Set(registrationFields)];
-
-    console.log('Processed registration fields:', registrationFields);
 
     // Check for conference code uniqueness
     const conferenceCodeUpper = req.body.code.toUpperCase();
@@ -818,8 +775,6 @@ exports.createConference = async (req, res) => {
       documents: uploadedDocuments,
       speakers: speakersResult.provided ? speakersResult.speakers : []
     });
-
-    console.log('Conference object before save:', conference);
 
     // Save the conference to the database
     await conference.save();
@@ -1589,14 +1544,12 @@ exports.downloadConferenceDocument = async (req, res) => {
 exports.getDashboardData = async (req, res) => {
   try {
     const { conferenceCode } = req.query;
-    console.log(`Fetching dashboard data for conferenceCode: ${conferenceCode || 'all'}`);
 
     let conferenceDetails = null;
     let query = {};
 
     if (conferenceCode && conferenceCode !== 'all') {
       query.conferenceCode = conferenceCode;
-      console.log(`Filtering participants by conference code: ${conferenceCode}`);
 
       conferenceDetails = await Conference.findOne({ code: conferenceCode }).populate('location');
       if (conferenceDetails) {
@@ -1605,16 +1558,11 @@ exports.getDashboardData = async (req, res) => {
         const endDate = new Date(conferenceDetails.endDate);
         const options = { year: 'numeric', month: 'long', day: 'numeric' };
         conferenceDetails.formattedDates = `${startDate.toLocaleDateString('vi-VN', options)} - ${endDate.toLocaleDateString('vi-VN', options)}`;
-      } else {
-        console.log(`Warning: Conference not found for code: ${conferenceCode}`);
       }
-    } else {
-      console.log('Fetching all participants (no conference filter)');
     }
 
     // Sort by registration time descending for consistent ordering
     const participants = await Participant.find(query).sort({ registrationTime: -1 });
-    console.log(`Found ${participants.length} participants matching the query`);
 
     const totalParticipants = participants.length;
     const emailSentCount = participants.filter(p => p.emailSent).length;
@@ -1635,7 +1583,6 @@ exports.getDashboardData = async (req, res) => {
 
     // Get all conferences with their active status for UI display
     const allConferences = await Conference.find().select('code name isActive').sort({ createdAt: -1 });
-    console.log(`Found ${allConferences.length} conferences to display in dropdown`);
 
     const responseData = {
       success: true,
@@ -1654,7 +1601,6 @@ exports.getDashboardData = async (req, res) => {
       }
     };
 
-    console.log(`Sending response with ${participantsWithFormattedId.length} participants`);
     res.json(responseData);
 
   } catch (error) {
