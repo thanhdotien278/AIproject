@@ -528,3 +528,51 @@ exports.getStatsApi = async (req, res) => {
     res.status(500).json({ success: false, message: 'Failed to fetch stats' });
   }
 };
+
+exports.getParticipantsApi = async (req, res) => {
+  try {
+    const conferenceCodeRaw = req.query.conferenceCode;
+    let conferenceCode =
+      typeof conferenceCodeRaw === 'string' && conferenceCodeRaw.toLowerCase() !== 'all'
+        ? conferenceCodeRaw.toUpperCase()
+        : 'all';
+
+    if (conferenceCode === 'all') {
+      const activeConference = await Conference.findOne({ isActive: true }).lean();
+      if (activeConference?.code) conferenceCode = activeConference.code;
+    }
+
+    const query = conferenceCode === 'all' ? {} : { conferenceCode };
+    const docs = await Participant.find(query)
+      .select('participantId name rank academic position workunit workUnit registrationTime registrationDate createdAt conferenceCode')
+      .lean();
+
+    const participants = docs
+      .slice()
+      .sort((a, b) => participantTimestampMs(b) - participantTimestampMs(a) || String(b._id || '').localeCompare(String(a._id || '')))
+      .map(participant => {
+        const mapped = mapRecentParticipant(participant);
+        return {
+          id: mapped.id,
+          time: mapped.time,
+          rank: mapped.rank,
+          academic: mapped.academic,
+          fullName: mapped.fullName,
+          position: mapped.position,
+          workunit: mapped.workunit,
+          type: mapped.type,
+          conferenceCode: mapped.conferenceCode,
+        };
+      });
+
+    res.json({
+      success: true,
+      conferenceCode,
+      total: participants.length,
+      participants,
+    });
+  } catch (error) {
+    console.error('Error fetching participants for API:', error);
+    res.status(500).json({ success: false, message: 'Failed to fetch participants' });
+  }
+};

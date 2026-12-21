@@ -73,6 +73,7 @@ describe('rank normalization helper', () => {
     [{ rank: 'Đại tá', academic: 'PGS. TS.', fullName: 'Nguyễn Văn A' }, 'Đại tá, PGS. TS. Nguyễn Văn A'],
     [{ rank: '3//', academic: 'PGS. TS.', fullName: 'Nguyen anh' }, 'Thượng tá, PGS. TS. Nguyen anh'],
     [{ rank: '3/', academic: 'Khác', fullName: 'Nguyễn Lê Thanh Thư' }, 'Thượng úy Nguyễn Lê Thanh Thư'],
+    [{ rank: 'Thượng tá', academic: 'Cử nhân', fullName: 'Lê Bá Huấn' }, 'Thượng tá Lê Bá Huấn'],
     [{ rank: 'Đại úy', academic: 'ThS', fullName: 'TẠ VĂN PHƯƠNG' }, 'Đại úy, ThS. TẠ VĂN PHƯƠNG'],
     [{ rank: '1*', academic: '', fullName: 'Trần Văn C' }, 'Thiếu tướng Trần Văn C'],
     [{ rank: '', academic: 'PGS. TS.', fullName: 'Lê Văn D' }, 'PGS. TS. Lê Văn D'],
@@ -84,7 +85,7 @@ describe('rank normalization helper', () => {
 });
 
 describe('dashboard recent check-ins table', () => {
-  test('only shows Họ tên, Chức vụ, Đơn vị, and Đại biểu columns', () => {
+  test('only shows TT, Thời gian, Họ tên, Chức vụ, Đơn vị, and Đại biểu columns', () => {
     const source = fs.readFileSync(
       path.join(__dirname, '../frontend/components/RealTimeConferenceAnalyticsDashboard.jsx'),
       'utf8',
@@ -94,10 +95,29 @@ describe('dashboard recent check-ins table', () => {
     const tableSource = tableMatch[0];
     const headers = Array.from(tableSource.matchAll(/<th[^>]*>([^<]+)<\/th>/g)).map(m => m[1].trim());
 
-    expect(headers).toEqual(['Họ tên', 'Chức vụ', 'Đơn vị', 'Đại biểu']);
-    expect(headers).not.toContain('TT');
+    expect(headers).toEqual(['TT', 'Thời gian', 'Họ tên', 'Chức vụ', 'Đơn vị', 'Đại biểu']);
     expect(headers).not.toContain('Time');
     expect(headers).not.toContain('Type');
     expect(headers).not.toContain('Dịch vụ');
+  });
+
+  test('applies UI canvas layout edits for header, donut title, and QR cards', () => {
+    const source = fs.readFileSync(
+      path.join(__dirname, '../frontend/components/RealTimeConferenceAnalyticsDashboard.jsx'),
+      'utf8',
+    );
+
+    expect(source).toContain('Khách trong và ngoài Học viện');
+    expect(source).not.toContain('Nội bộ vs Bên ngoài');
+    expect(source).toContain('Học viện Quân y');
+    expect(source).toContain('Phóng to');
+    expect(source).toContain('Thu gọn');
+    expect(source).toContain('Xem tất cả');
+    expect(source).not.toContain('<select');
+    expect(source).not.toContain('Làm mới');
+
+    const normalQrCard = source.match(/function CheckInQrCard[\s\S]*?function ZoomedQrPanel/);
+    expect(normalQrCard).not.toBeNull();
+    expect(normalQrCard[0]).not.toContain('Quét mã để check-in tham dự');
   });
 });

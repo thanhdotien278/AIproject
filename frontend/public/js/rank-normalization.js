@@ -83,7 +83,8 @@
       ? toStringOrEmpty(formatAcademic(rawAcademic)).trim()
       : rawAcademic;
 
-    if (omitOtherAcademic && foldVietnamese(normalizedAcademic) === 'khac') {
+    const foldedAcademic = foldVietnamese(normalizedAcademic);
+    if (omitOtherAcademic && (foldedAcademic === 'khac' || foldedAcademic === 'cu nhan')) {
       normalizedAcademic = '';
     }
 

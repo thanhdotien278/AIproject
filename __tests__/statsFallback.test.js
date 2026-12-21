@@ -218,6 +218,61 @@ describe('stats API participant/manual fallback', () => {
     });
   });
 
+  test('returns public participants list with only necessary fields', async () => {
+    const selectMock = jest.fn().mockReturnValue({
+      lean: jest.fn().mockResolvedValue([
+        {
+          _id: 'p1',
+          name: 'Lê Bá Huấn',
+          rank: '3//',
+          academic: 'Cử nhân',
+          position: 'Phó hệ trưởng hệ 1',
+          workunit: 'Học viện Quân y',
+          conferenceCode: 'CONF',
+          registrationDate: new Date('2026-01-01T08:00:00.000Z'),
+          email: 'secret@example.com',
+          phone: '0900000001',
+        },
+        {
+          _id: 'p2',
+          name: 'Nguyễn Anh',
+          rank: '3//',
+          academic: 'TS, PGS',
+          position: 'PGĐ',
+          workunit: 'Bệnh viện Trung ương',
+          conferenceCode: 'CONF',
+          registrationDate: new Date('2026-01-02T08:00:00.000Z'),
+          email: 'secret2@example.com',
+          phone: '0900000002',
+        },
+      ]),
+    });
+    const { controller, Participant } = loadController({
+      conference: { code: 'CONF', expectedParticipants: 10 },
+    });
+    Participant.find.mockReturnValue({ select: selectMock });
+    const res = mockResponse();
+
+    await controller.getParticipantsApi({ query: { conferenceCode: 'conf' } }, res);
+
+    expect(Participant.find).toHaveBeenCalledWith({ conferenceCode: 'CONF' });
+    expect(selectMock).toHaveBeenCalledWith(
+      'participantId name rank academic position workunit workUnit registrationTime registrationDate createdAt conferenceCode',
+    );
+    const payload = res.json.mock.calls[0][0];
+    expect(payload.success).toBe(true);
+    expect(payload.total).toBe(2);
+    expect(payload.participants.map(p => p.id)).toEqual(['p2', 'p1']);
+    expect(payload.participants[0]).toMatchObject({
+      rank: 'Thượng tá',
+      academic: 'PGS. TS.',
+      workunit: 'Bệnh viện Trung ương',
+      type: 'Khách ngoài Học viện',
+    });
+    expect(JSON.stringify(payload.participants)).not.toContain('secret@example.com');
+    expect(JSON.stringify(payload.participants)).not.toContain('0900000001');
+  });
+
   test('defaults stats API to the active conference', async () => {
     const { controller, Participant, Conference } = loadController({
       participants: [],
