@@ -16,13 +16,13 @@ router.get('/logout', adminController.logout);
 router.get('/dashboard', adminController.isAuthenticated, adminController.showDashboard);
 
 // GET /admin/export - Export to Excel (protected)
-router.get('/export', adminController.isAuthenticated, adminController.exportToExcel);
+router.get('/export', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.exportToExcel);
 
 // POST /admin/send-email/:participantId - Send email to participant (protected)
 router.post('/send-email/:participantId', adminController.isAuthenticated, adminController.sendEmail);
 
 // POST /admin/send-bulk-emails - Send emails to all participants (protected)
-router.post('/send-bulk-emails', adminController.isAuthenticated, adminController.sendBulkEmails);
+router.post('/send-bulk-emails', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.sendBulkEmails);
 
 // GET /admin/settings - Show settings page (protected)
 router.get('/settings', adminController.isAuthenticated, adminController.showSettings);
@@ -31,32 +31,32 @@ router.get('/settings', adminController.isAuthenticated, adminController.showSet
 router.post('/settings', adminController.isAuthenticated, adminController.updateSettings);
 
 // POST /admin/conferences/create - Create new conference (protected)
-router.post('/conferences/create', adminController.isAuthenticated, uploadConferenceDocuments, adminController.createConference);
+router.post('/conferences/create', adminController.isAuthenticated, adminController.requireRole('admin'), uploadConferenceDocuments, adminController.createConference);
 
 // GET /admin/conferences - Show conference management page (protected) 
 router.get('/conferences', adminController.isAuthenticated, adminController.showConferencesPage);
 
 // POST /admin/conferences/update/:id - Update conference (protected)
-router.post('/conferences/update/:id', adminController.isAuthenticated, uploadConferenceDocuments, adminController.updateConference);
+router.post('/conferences/update/:id', adminController.isAuthenticated, adminController.requireRole('admin'), uploadConferenceDocuments, adminController.updateConference);
 
 // GET /admin/conferences/:id/documents/:docId - Download conference document (protected)
 router.get('/conferences/:id/documents/:docId', adminController.isAuthenticated, adminController.downloadConferenceDocument);
 
 // DELETE /admin/conferences/delete/:id - Delete conference (protected)
-router.delete('/conferences/delete/:id', adminController.isAuthenticated, adminController.deleteConference);
+router.delete('/conferences/delete/:id', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.deleteConference);
 
 // Add routes for locations
 router.get('/locations', adminController.isAuthenticated, adminController.getLocations);
-router.post('/locations', adminController.isAuthenticated, adminController.createLocation);
-router.put('/locations/:id', adminController.isAuthenticated, adminController.updateLocation);
-router.delete('/locations/:id', adminController.isAuthenticated, adminController.deleteLocation);
+router.post('/locations', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.createLocation);
+router.put('/locations/:id', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.updateLocation);
+router.delete('/locations/:id', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.deleteLocation);
 
 // Add routes for user management
-router.get('/users', adminController.isAuthenticated, adminController.showUsers);
-router.get('/api/users', adminController.isAuthenticated, adminController.getUsers);
-router.post('/api/users', adminController.isAuthenticated, adminController.createUser);
-router.put('/api/users/:id', adminController.isAuthenticated, adminController.updateUser);
-router.delete('/api/users/:id', adminController.isAuthenticated, adminController.deleteUser);
+router.get('/users', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.showUsers);
+router.get('/api/users', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.getUsers);
+router.post('/api/users', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.createUser);
+router.put('/api/users/:id', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.updateUser);
+router.delete('/api/users/:id', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.deleteUser);
 
 // API route to get single conference details (for editing)
 router.get('/api/conferences/:id', adminController.isAuthenticated, adminController.getConferenceDetails);
@@ -66,13 +66,13 @@ router.get('/api/client-ip', adminController.isAuthenticated, adminController.ge
 router.get('/api/dashboard-data', adminController.isAuthenticated, adminController.getDashboardData);
 
 // Routes for activating and deactivating conferences
-router.post('/api/conferences/:conferenceCode/activate', adminController.isAuthenticated, adminController.activateConference);
-router.post('/api/conferences/:conferenceCode/deactivate', adminController.isAuthenticated, adminController.deactivateConference);
+router.post('/api/conferences/:conferenceCode/activate', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.activateConference);
+router.post('/api/conferences/:conferenceCode/deactivate', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.deactivateConference);
 
 // API routes for participant management
 router.get('/api/participants/:id', adminController.isAuthenticated, adminController.getParticipantDetails);
 router.put('/api/participants/:id', adminController.isAuthenticated, adminController.updateParticipant);
-router.delete('/api/participants/:id', adminController.isAuthenticated, adminController.deleteParticipant);
+router.delete('/api/participants/:id', adminController.isAuthenticated, adminController.requireRole('admin'), adminController.deleteParticipant);
 
 // Send confirmation email to a participant
 router.post('/api/participants/:participantId/send-email', adminController.isAuthenticated, adminController.sendEmail);

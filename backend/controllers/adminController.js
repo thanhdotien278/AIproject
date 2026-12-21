@@ -301,28 +301,25 @@ function resolveUpdatedQrConfig(existingConference, nextSchedule, incomingQrConf
 exports._normalizeQrConfig = normalizeQrConfig;
 exports._resolveUpdatedQrConfig = resolveUpdatedQrConfig;
 
-// Auth middleware
-exports.isAuthenticated = (req, res, next) => {
-  if (req.session && req.session.isAuthenticated) {
-    res.locals.username = req.session.username || '';
-    return next();
-  }
-
+function isApiRequest(req) {
   const reqPath = String(req.path || '');
   const originalUrl = String(req.originalUrl || '');
   const acceptHeader = String(req.headers?.accept || '').toLowerCase();
   const xRequestedWith = String(req.headers?.['x-requested-with'] || '').toLowerCase();
   const method = String(req.method || 'GET').toUpperCase();
-  const isApiRequest =
+  return (
     reqPath.startsWith('/api/') ||
     originalUrl.startsWith('/admin/api/') ||
     Boolean(req.xhr) ||
     xRequestedWith === 'xmlhttprequest' ||
     (acceptHeader.includes('application/json') && !acceptHeader.includes('text/html')) ||
     method === 'PUT' ||
-    method === 'DELETE';
+    method === 'DELETE'
+  );
+}
 
-  if (isApiRequest) {
+function rejectUnauthenticated(req, res) {
+  if (isApiRequest(req)) {
     return res.status(401).json({
       success: false,
       authRequired: true,
@@ -332,6 +329,65 @@ exports.isAuthenticated = (req, res, next) => {
   }
 
   return res.redirect('/admin/login');
+}
+
+// Auth middleware
+exports.isAuthenticated = async (req, res, next) => {
+  if (!req.session || !req.session.isAuthenticated) {
+    return rejectUnauthenticated(req, res);
+  }
+
+  try {
+    const query = req.session.userId
+      ? User.findById(req.session.userId)
+      : User.findOne({ username: req.session.username });
+    // Support lightweight test mocks that return a resolved value without .select().
+    const user = query && typeof query.select === 'function'
+      ? await query.select('_id username userRole isAdmin sessionVersion')
+      : await query;
+
+    const sessionVersionMismatch = (user?.sessionVersion || 0) !== (req.session.sessionVersion || 0);
+    const usernameMismatch = Boolean(req.session.username && user?.username !== req.session.username);
+
+    if (!user || usernameMismatch || sessionVersionMismatch) {
+      req.session.isAuthenticated = false;
+      if (typeof req.session.destroy === 'function') {
+        req.session.destroy(() => {});
+      }
+      return rejectUnauthenticated(req, res);
+    }
+
+    req.currentUser = user;
+    res.locals.username = user.username;
+    res.locals.userRole = user.userRole;
+    return next();
+  } catch (error) {
+    console.error('Authentication check error:', error);
+    if (isApiRequest(req)) {
+      return res.status(500).json({
+        success: false,
+        message: 'Không thể xác thực phiên đăng nhập.'
+      });
+    }
+    return res.redirect('/admin/login');
+  }
+};
+
+exports.requireRole = (...allowedRoles) => (req, res, next) => {
+  const role = req.currentUser?.userRole || req.session?.userRole;
+  if (allowedRoles.includes(role)) {
+    return next();
+  }
+
+  const message = 'Bạn không có quyền thực hiện thao tác này.';
+  if (isApiRequest(req)) {
+    return res.status(403).json({
+      success: false,
+      message
+    });
+  }
+
+  return res.status(403).send(message);
 };
 
 exports.getClientIp = (req, res) => {
@@ -374,7 +430,10 @@ exports.login = async (req, res) => {
 
     // Set session
     req.session.isAuthenticated = true;
+    req.session.userId = String(user._id);
     req.session.username = user.username;
+    req.session.userRole = user.userRole;
+    req.session.sessionVersion = user.sessionVersion || 0;
 
     res.status(200).json({ success: true, redirectUrl: '/admin/dashboard' });
   } catch (error) {
@@ -831,6 +890,7 @@ exports.updateSettings = async (req, res) => {
     user.bio = bio || user.bio;
 
     // If password is being changed, verify the current password first
+    let passwordChanged = false;
     if (password && currentPassword) {
       const isMatch = await user.comparePassword(currentPassword);
 
@@ -839,9 +899,16 @@ exports.updateSettings = async (req, res) => {
       }
 
       user.password = password;
+      // Bump sessionVersion so other active sessions are invalidated while this one stays valid.
+      user.sessionVersion = (user.sessionVersion || 0) + 1;
+      passwordChanged = true;
     }
 
     await user.save();
+
+    if (passwordChanged && req.session) {
+      req.session.sessionVersion = user.sessionVersion;
+    }
 
     res.status(200).json({ success: true, message: 'Settings updated successfully' });
   } catch (error) {
@@ -1057,15 +1124,16 @@ exports.createUser = async (req, res) => {
     }
 
     // Create new user
+    const normalizedRole = userRole || 'user';
     const user = new User({
       username,
       password,
       fullName: fullName || '',
       email: email || '',
       userPhone: userPhone || '',
-      userRole: userRole || 'admin',
+      userRole: normalizedRole,
       shortBio: shortBio || '',
-      isAdmin: userRole === 'admin'
+      isAdmin: normalizedRole === 'admin'
     });
 
     await user.save();
@@ -1110,6 +1178,8 @@ exports.updateUser = async (req, res) => {
       });
     }
 
+    let shouldInvalidateSessions = false;
+
     // Check if updating with a username that already exists
     if (username && username !== user.username) {
       const existingUser = await User.findOne({ username });
@@ -1122,18 +1192,29 @@ exports.updateUser = async (req, res) => {
       }
 
       user.username = username;
+      shouldInvalidateSessions = true;
     }
 
     // Update fields if provided
-    if (password) user.password = password;
+    if (password) {
+      user.password = password;
+      shouldInvalidateSessions = true;
+    }
     if (fullName !== undefined) user.fullName = fullName;
     if (email !== undefined) user.email = email;
     if (userPhone !== undefined) user.userPhone = userPhone;
     if (userRole) {
+      if (userRole !== user.userRole) {
+        shouldInvalidateSessions = true;
+      }
       user.userRole = userRole;
       user.isAdmin = userRole === 'admin';
     }
     if (shortBio !== undefined) user.shortBio = shortBio;
+
+    if (shouldInvalidateSessions) {
+      user.sessionVersion = (user.sessionVersion || 0) + 1;
+    }
 
     await user.save();
 
@@ -1177,7 +1258,10 @@ exports.deleteUser = async (req, res) => {
     }
 
     // Don't allow deleting the currently logged in user
-    if (user.username === req.session.username) {
+    if (
+      (req.session.userId && String(user._id) === String(req.session.userId)) ||
+      user.username === req.session.username
+    ) {
       return res.status(400).json({
         success: false,
         message: 'You cannot delete your own account'

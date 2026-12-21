@@ -1,26 +1,41 @@
 describe('admin hardening fixes', () => {
   afterEach(() => {
     jest.resetModules();
+    jest.dontMock('../backend/models/User');
     jest.dontMock('../backend/models/Participant');
     jest.dontMock('../backend/models/Conference');
     jest.dontMock('../backend/services/registrationEmail');
     jest.dontMock('../backend/controllers/speakerController');
   });
 
-  test('isAuthenticated sets res.locals.username from req.session.username', () => {
+  test('isAuthenticated sets res.locals.username from verified User record', async () => {
+    const user = {
+      _id: '507f1f77bcf86cd799439011',
+      username: 'admin_vmmu',
+      userRole: 'admin',
+      isAdmin: true,
+      sessionVersion: 0
+    };
+    jest.doMock('../backend/models/User', () => ({
+      findOne: jest.fn(() => ({ select: jest.fn().mockResolvedValue(user) })),
+      findById: jest.fn(() => ({ select: jest.fn().mockResolvedValue(user) }))
+    }));
+
     const adminController = require('../backend/controllers/adminController');
-    const req = { session: { isAuthenticated: true, username: 'admin_vmmu' } };
+    const req = { session: { isAuthenticated: true, username: 'admin_vmmu', sessionVersion: 0 } };
     const res = { locals: {}, redirect: jest.fn() };
     const next = jest.fn();
 
-    adminController.isAuthenticated(req, res, next);
+    await adminController.isAuthenticated(req, res, next);
 
     expect(res.locals.username).toBe('admin_vmmu');
+    expect(res.locals.userRole).toBe('admin');
+    expect(req.currentUser).toBe(user);
     expect(next).toHaveBeenCalledTimes(1);
     expect(res.redirect).not.toHaveBeenCalled();
   });
 
-  test('isAuthenticated returns 401 JSON for unauthenticated API/AJAX requests and redirects HTML requests', () => {
+  test('isAuthenticated returns 401 JSON for unauthenticated API/AJAX requests and redirects HTML requests', async () => {
     const adminController = require('../backend/controllers/adminController');
 
     const apiReq = {
@@ -37,7 +52,7 @@ describe('admin hardening fixes', () => {
     };
     const apiNext = jest.fn();
 
-    adminController.isAuthenticated(apiReq, apiRes, apiNext);
+    await adminController.isAuthenticated(apiReq, apiRes, apiNext);
 
     expect(apiNext).not.toHaveBeenCalled();
     expect(apiRes.redirect).not.toHaveBeenCalled();
@@ -62,7 +77,7 @@ describe('admin hardening fixes', () => {
     };
     const pageNext = jest.fn();
 
-    adminController.isAuthenticated(pageReq, pageRes, pageNext);
+    await adminController.isAuthenticated(pageReq, pageRes, pageNext);
 
     expect(pageNext).not.toHaveBeenCalled();
     expect(pageRes.status).not.toHaveBeenCalled();
