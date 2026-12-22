@@ -125,6 +125,9 @@ describe('Admin Dashboard Premium UX DOM & A11y Contracts', () => {
     expect(dashboardSrc).toContain('id="new-conference-btn"');
     expect(dashboardSrc).toContain('h-10');
 
+    expect(cssSrc).toContain('.ux-sidebar-header');
+    expect(cssSrc).toContain('position: sticky;');
+    expect(cssSrc).toContain('height: 100vh;');
     expect(cssSrc).toContain('.ux-sidebar-toggle-btn:hover');
     expect(cssSrc).toContain('scale(1.5)');
     expect(cssSrc).toContain('body[data-sidebar-collapsed="true"]');

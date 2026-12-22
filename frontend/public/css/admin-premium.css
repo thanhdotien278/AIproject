@@ -620,6 +620,18 @@ body.admin-shell {
 }
 
 @media (min-width: 768px) {
+  .ux-shell-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    align-self: flex-start;
+    z-index: 20;
+  }
+
+  .ux-shell-sidebar nav {
+    overflow-y: auto;
+  }
+
   body[data-sidebar-collapsed="true"] .ux-shell-sidebar {
     width: 4.5rem !important;
     min-width: 4.5rem !important;
