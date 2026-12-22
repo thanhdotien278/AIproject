@@ -30,64 +30,58 @@
   const initialHocVienPct = pct(stats.hocVienCount);
   const initialDonViNgoaiPct = pct(stats.donViNgoaiCount);
 %>
-<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
-  <div class="flex-1 min-w-0">
-    <div class="flex flex-wrap items-center gap-3 mb-2">
-      <h1 class="admin-page-title ux-font-display text-2xl sm:text-3xl tracking-tight">Bảng Điều Khiển</h1>
-      <span id="realtime-sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
-        <span>Trực tuyến</span>
-      </span>
-    </div>
-    <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-        <label for="conference-select" class="text-slate-700 text-sm font-medium sm:mr-2 shrink-0">Chọn hội nghị:</label>
-        <div class="relative flex-1 min-w-0">
-          <select id="conference-select" class="block w-full sm:min-w-[260px] appearance-none rounded-xl border border-slate-200 bg-white px-4 py-2.5 pr-10 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500/60 focus:ring-4 focus:ring-teal-500/15">
-            <% if (typeof conferences !== 'undefined' && conferences.length > 0) { %>
-              <% conferences.forEach((conference) => { %>
-                <option value="<%= conference.code %>"
-                        data-is-active="<%= conference.isActive ? 'true' : 'false' %>"
-                        <%= conference.code === activeConfCode ? 'selected' : '' %>>
-                  <%= conference.name %><%= conference.isActive ? ' (Đang mở)' : '' %>
-                </option>
-              <% }); %>
-            <% } else { %>
-              <option value="" disabled>Chưa có hội nghị nào</option>
-            <% } %>
-          </select>
-          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
-            <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
-            </svg>
-          </div>
+<div class="mb-5">
+  <div class="flex flex-wrap items-center gap-3 mb-2">
+    <h1 class="admin-page-title ux-font-display text-2xl sm:text-3xl tracking-tight">Bảng Điều Khiển</h1>
+    <span id="realtime-sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+      <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
+      <span>Trực tuyến</span>
+    </span>
+  </div>
+  <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+      <label for="conference-select" class="text-slate-700 text-sm font-medium sm:mr-2 shrink-0">Chọn hội nghị:</label>
+      <div class="relative flex-1 min-w-0">
+        <select id="conference-select" class="block w-full sm:min-w-[260px] h-10 appearance-none rounded-xl border border-slate-200 bg-white px-4 py-2 pr-10 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500/60 focus:ring-4 focus:ring-teal-500/15">
+          <% if (typeof conferences !== 'undefined' && conferences.length > 0) { %>
+            <% conferences.forEach((conference) => { %>
+              <option value="<%= conference.code %>"
+                      data-is-active="<%= conference.isActive ? 'true' : 'false' %>"
+                      <%= conference.code === activeConfCode ? 'selected' : '' %>>
+                <%= conference.name %><%= conference.isActive ? ' (Đang mở)' : '' %>
+              </option>
+            <% }); %>
+          <% } else { %>
+            <option value="" disabled>Chưa có hội nghị nào</option>
+          <% } %>
+        </select>
+        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
+          <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+          </svg>
         </div>
       </div>
-
-      <!-- Conference Status Badge & Contextual Action Button -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <span id="conference-status-badge"
-              class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold <%= initialIsActive ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-slate-100 text-slate-700 border border-slate-200' %> <%= initialConf ? '' : 'hidden' %>">
-          <%= initialIsActive ? 'Đang mở đăng ký' : 'Đã đóng đăng ký' %>
-        </span>
-        <button type="button"
-                id="toggle-conference-btn"
-                data-active="<%= initialIsActive ? 'true' : 'false' %>"
-                class="ux-btn-press btn inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 <%= initialIsActive ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-500' : 'bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500' %> <%= initialConf ? '' : 'hidden' %>">
-          <%= initialIsActive ? 'Đóng đăng ký hội nghị' : 'Mở đăng ký hội nghị' %>
-        </button>
-      </div>
     </div>
-  </div>
 
-  <div class="flex items-center justify-start sm:justify-end">
-    <!-- New Conference Button -->
-    <button type="button" id="new-conference-btn" class="ux-btn-press btn inline-flex items-center rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-sm font-semibold text-teal-900 shadow-sm transition hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-      </svg>
-      Tạo Hội Nghị Mới
-    </button>
+    <!-- Contextual Toggle Action Button -->
+    <div class="flex flex-wrap items-center gap-2.5">
+      <button type="button"
+              id="toggle-conference-btn"
+              data-active="<%= initialIsActive ? 'true' : 'false' %>"
+              class="ux-btn-press btn h-10 inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 <%= initialIsActive ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-500' : 'bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500' %> <%= initialConf ? '' : 'hidden' %>">
+        <%= initialIsActive ? 'Đóng đăng ký hội nghị' : 'Mở đăng ký hội nghị' %>
+      </button>
+    </div>
+
+    <div class="flex items-center sm:justify-end ml-auto">
+      <!-- New Conference Button -->
+      <button type="button" id="new-conference-btn" class="ux-btn-press btn h-10 inline-flex items-center justify-center rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-900 shadow-sm transition hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+        </svg>
+        Tạo Hội Nghị Mới
+      </button>
+    </div>
   </div>
 </div>
 
@@ -96,7 +90,9 @@
   <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
     <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-700 min-w-0">
       <span id="conf-name" class="sr-only"><%= initialConf ? (initialConf.name || '-') : '-' %></span>
-      <span id="conf-code" class="ux-font-mono inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200 tabular-nums"><%= initialConf ? initialConf.code : '' %></span>
+      <span id="conf-code"
+            title="<%= initialIsActive ? 'Đang mở đăng ký' : 'Đã đóng đăng ký' %>"
+            class="ux-font-mono inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border tabular-nums <%= initialIsActive ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-red-100 text-red-800 border-red-200' %>"><%= initialConf ? initialConf.code : '' %></span>
       <span class="inline-flex items-center gap-1.5 min-w-0">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -817,8 +813,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const closeModalBtn = document.getElementById('close-modal');
     const closeModalFooterBtn = document.getElementById('close-modal-btn');
 
-    // Conference status badge & contextual toggle button + confirmation modal
-    const statusBadgeEl = document.getElementById('conference-status-badge');
+    // Contextual conference toggle button + confirmation modal
     const toggleConferenceBtn = document.getElementById('toggle-conference-btn');
     const toggleConferenceModal = document.getElementById('toggle-conference-modal');
     const toggleConfModalTitle = document.getElementById('toggle-conf-modal-title');
@@ -895,27 +890,27 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updateConferenceStatusUI(isActive, hasConference = true) {
-        if (!statusBadgeEl || !toggleConferenceBtn) return;
+        if (!toggleConferenceBtn && !confCodeEl) return;
         if (!hasConference) {
-            statusBadgeEl.classList.add('hidden');
-            toggleConferenceBtn.classList.add('hidden');
+            if (toggleConferenceBtn) toggleConferenceBtn.classList.add('hidden');
             return;
         }
-        statusBadgeEl.classList.remove('hidden');
-        toggleConferenceBtn.classList.remove('hidden');
-
-        if (isActive) {
-            statusBadgeEl.textContent = 'Đang mở đăng ký';
-            statusBadgeEl.className = 'inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200';
-            toggleConferenceBtn.textContent = 'Đóng đăng ký hội nghị';
-            toggleConferenceBtn.dataset.active = 'true';
-            toggleConferenceBtn.className = 'btn inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-red-600 hover:bg-red-700 focus-visible:ring-red-500';
-        } else {
-            statusBadgeEl.textContent = 'Đã đóng đăng ký';
-            statusBadgeEl.className = 'inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200';
-            toggleConferenceBtn.textContent = 'Mở đăng ký hội nghị';
-            toggleConferenceBtn.dataset.active = 'false';
-            toggleConferenceBtn.className = 'btn inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500';
+        if (toggleConferenceBtn) {
+            toggleConferenceBtn.classList.remove('hidden');
+            if (isActive) {
+                toggleConferenceBtn.textContent = 'Đóng đăng ký hội nghị';
+                toggleConferenceBtn.dataset.active = 'true';
+                toggleConferenceBtn.className = 'ux-btn-press btn h-10 inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-red-600 hover:bg-red-700 focus-visible:ring-red-500';
+            } else {
+                toggleConferenceBtn.textContent = 'Mở đăng ký hội nghị';
+                toggleConferenceBtn.dataset.active = 'false';
+                toggleConferenceBtn.className = 'ux-btn-press btn h-10 inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500';
+            }
+        }
+        if (confCodeEl) {
+            confCodeEl.title = isActive ? 'Đang mở đăng ký' : 'Đã đóng đăng ký';
+            confCodeEl.className = 'ux-font-mono inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border tabular-nums '
+                + (isActive ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-red-100 text-red-800 border-red-200');
         }
     }
 

@@ -573,6 +573,121 @@ body.admin-shell {
   background-color: var(--ux-accent-soft);
 }
 
+/* Collapsible Desktop Sidebar & Edge Toggle */
+.ux-shell-sidebar {
+  position: relative;
+  transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ux-sidebar-toggle-btn {
+  position: absolute;
+  top: 50%;
+  right: -14px;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 9999px;
+  z-index: 30;
+  color: var(--ux-text-secondary);
+  border: 1px solid var(--ux-border-strong);
+  background-color: var(--ux-bg-card);
+  box-shadow: 0 2px 8px rgba(15, 28, 28, 0.14);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1.16, 0.36, 1),
+    background-color 160ms ease,
+    color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.ux-sidebar-toggle-btn:hover {
+  transform: translateY(-50%) scale(1.5);
+  background-color: var(--ux-bg-card);
+  color: var(--ux-accent);
+  border-color: var(--ux-accent);
+  box-shadow:
+    0 6px 16px -4px rgba(15, 118, 110, 0.28),
+    0 0 0 2px var(--ux-accent-soft);
+}
+
+.ux-sidebar-toggle-btn svg {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  body[data-sidebar-collapsed="true"] .ux-shell-sidebar {
+    width: 4.5rem !important;
+    min-width: 4.5rem !important;
+  }
+
+  body[data-sidebar-collapsed="true"] .ux-shell-sidebar .ux-sidebar-header {
+    justify-content: center;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  body[data-sidebar-collapsed="true"] .ux-shell-sidebar .ux-sidebar-brand-text,
+  body[data-sidebar-collapsed="true"] .ux-shell-sidebar .ux-nav-item span {
+    display: none;
+  }
+
+  body[data-sidebar-collapsed="true"] .ux-shell-sidebar .ux-nav-item {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  body[data-sidebar-collapsed="true"] .ux-shell-sidebar .ux-nav-item svg {
+    margin-right: 0 !important;
+  }
+
+  body[data-sidebar-collapsed="true"] .ux-sidebar-toggle-btn svg {
+    transform: rotate(180deg);
+  }
+}
+
+/* Cố định độ rộng nút Gửi Email / Đã gửi trong bảng để cột nút Xóa thẳng hàng dọc */
+#participants-table-body .send-email-btn {
+  min-width: 84px;
+}
+
+/* Hiệu ứng hover giống .ux-kpi-card:hover cho 3 nút thao tác hội nghị */
+#copy-register-link-btn,
+#open-qrcode-link,
+#open-dashboard-link {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 220ms ease,
+    background-color 180ms ease;
+}
+
+#copy-register-link-btn:hover,
+#open-qrcode-link:hover,
+#open-dashboard-link:hover {
+  transform: translateY(-3px);
+  border-color: var(--ux-accent-border);
+  box-shadow:
+    0 12px 24px -14px rgba(15, 118, 110, 0.28),
+    0 0 0 1px var(--ux-accent-soft);
+}
+
+#copy-register-link-btn svg,
+#open-qrcode-link svg,
+#open-dashboard-link svg {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1.16, 0.36, 1),
+    color 180ms ease;
+}
+
+#copy-register-link-btn:hover svg,
+#open-qrcode-link:hover svg,
+#open-dashboard-link:hover svg {
+  color: var(--ux-accent) !important;
+  transform: scale(1.06);
+}
+
 /* Mandatory Accessibility Guard */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
