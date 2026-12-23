@@ -202,12 +202,17 @@
       .slice(0, 6)
       .map((p) => {
         const code = p.displayId || p.participantId || 'N/A';
+        const rawWorkunit = typeof p.workunit === 'string' ? p.workunit.trim() : '';
+        const hasSensitiveWorkunit = rawWorkunit.includes('@') || /\d{7,}/.test(rawWorkunit.replace(/[\s.-]/g, ''));
+        const subtitle = privacyMasked
+          ? `${code} · ${rawWorkunit && !hasSensitiveWorkunit ? rawWorkunit : '••••••'}`
+          : `${code} · ${p.workunit || p.email || '-'}`;
         return {
           id: `part-${p._id}`,
           kind: 'participant',
           participantId: p._id,
           label: p.name || 'Không rõ tên',
-          subtitle: `${code} · ${p.workunit || p.email || '-'}`,
+          subtitle,
           shortcut: p.emailSent ? 'Đã gửi' : 'Chưa gửi',
         };
       });

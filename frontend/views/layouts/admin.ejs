@@ -94,6 +94,7 @@
   <%- typeof style !== 'undefined' ? style : '' %>
 </head>
 <body class="admin-shell bg-slate-50 text-slate-900">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-teal-700 focus:text-white focus:text-sm focus:font-semibold focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-teal-500">Chuyển đến nội dung chính</a>
   <%
     const activePath = typeof currentPath !== 'undefined' ? currentPath : '';
     const adminUsername = typeof username !== 'undefined' && username ? username : 'Admin';
@@ -157,7 +158,7 @@
         %>
           <a href="<%= item.href %>"
              title="<%= item.label %>"
-             class="ux-nav-item flex items-center px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 <%= isActive ? 'bg-teal-50 text-teal-800 font-semibold border-l-4 border-teal-600 rounded-r-xl' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 rounded-xl' %>"
+             class="ux-nav-item flex items-center px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 <%= isActive ? 'bg-teal-50 text-teal-800 font-semibold rounded-xl ring-1 ring-teal-200/80' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 rounded-xl' %>"
              <%= isActive ? 'aria-current="page"' : '' %>>
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <%- item.icon %>
@@ -185,7 +186,7 @@
             const isActive = activePath === item.href;
           %>
             <a href="<%= item.href %>"
-               class="ux-nav-item flex items-center px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 <%= isActive ? 'bg-teal-50 text-teal-800 font-semibold border-l-4 border-teal-600 rounded-r-xl' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 rounded-xl' %>"
+               class="ux-nav-item flex items-center px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 <%= isActive ? 'bg-teal-50 text-teal-800 font-semibold rounded-xl ring-1 ring-teal-200/80' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 rounded-xl' %>"
                <%= isActive ? 'aria-current="page"' : '' %>>
               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <%- item.icon %>
@@ -244,7 +245,7 @@
       </header>
 
       <!-- Main content container -->
-      <main class="flex-1 p-4 sm:p-6">
+      <main id="main-content" class="flex-1 p-4 sm:p-6">
         <%- body %>
       </main>
 

@@ -286,7 +286,7 @@ body.admin-shell {
 .ux-tab-btn {
   position: relative;
   z-index: 1;
-  min-height: 34px;
+  min-height: 36px;
   padding: 0 12px;
   border-radius: 9px;
   font-size: 0.75rem;
@@ -302,7 +302,7 @@ body.admin-shell {
 
 /* Working Memory Quick Chips */
 .ux-chip {
-  min-height: 32px;
+  min-height: 36px;
   border-radius: 9999px;
   border: 1px solid var(--ux-border-subtle);
   background-color: var(--ux-bg-card);
@@ -837,6 +837,22 @@ body.admin-shell {
 #open-dashboard-link:hover svg {
   color: var(--ux-accent) !important;
   transform: scale(1.06);
+}
+
+#prev-page-btn,
+#next-page-btn,
+#participants-page-size {
+  min-height: 36px;
+}
+
+@media (max-width: 639px), (pointer: coarse) {
+  .ux-tab-btn,
+  .ux-chip,
+  #prev-page-btn,
+  #next-page-btn,
+  #participants-page-size {
+    min-height: 44px;
+  }
 }
 
 /* Mandatory Accessibility Guard */

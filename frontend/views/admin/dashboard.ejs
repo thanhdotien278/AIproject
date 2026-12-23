@@ -196,12 +196,12 @@
     <div>
       <div class="flex items-center justify-between text-xs text-slate-600 mb-1.5 tabular-nums">
         <span id="kpi-email-coverage-text">Đã gửi: <%= initialEmailSent %> / <%= initialTotal %></span>
-        <button type="button" id="kpi-pending-email-btn" class="font-semibold text-amber-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded">
+        <button type="button" id="kpi-pending-email-btn" class="font-semibold text-amber-700 hover:underline py-1.5 px-1.5 -my-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded">
           Chờ gửi: <span id="kpi-pending-email-count"><%= initialPendingEmail %></span>
         </button>
       </div>
       <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
-        <div id="kpi-email-progress-bar" class="h-full rounded-full bg-teal-600 transition-all duration-500" style="width: <%= initialEmailPct %>%"></div>
+        <div id="kpi-email-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialEmailPct %>" aria-label="Tỷ lệ đã gửi email xác nhận" class="h-full rounded-full bg-teal-600 transition-all duration-500" style="width: <%= initialEmailPct %>%"></div>
       </div>
     </div>
   </div>
@@ -227,7 +227,7 @@
           <span id="lunch-ratio"><%= initialLunchPct %>%</span>
         </div>
         <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
-          <div id="lunch-ratio-bar" class="h-full rounded-full bg-teal-600/80 transition-all duration-500" style="width: <%= initialLunchPct %>%"></div>
+          <div id="lunch-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialLunchPct %>" aria-label="Tỷ lệ đăng ký ăn trưa" class="h-full rounded-full bg-teal-600/80 transition-all duration-500" style="width: <%= initialLunchPct %>%"></div>
         </div>
       </div>
     </button>
@@ -249,7 +249,7 @@
           <span id="dinner-ratio"><%= initialDinnerPct %>%</span>
         </div>
         <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
-          <div id="dinner-ratio-bar" class="h-full rounded-full bg-amber-500/80 transition-all duration-500" style="width: <%= initialDinnerPct %>%"></div>
+          <div id="dinner-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialDinnerPct %>" aria-label="Tỷ lệ đăng ký ăn tối" class="h-full rounded-full bg-amber-500/80 transition-all duration-500" style="width: <%= initialDinnerPct %>%"></div>
         </div>
       </div>
     </button>
@@ -273,7 +273,7 @@
           <span id="transport-ratio"><%= initialTransportPct %>%</span>
         </div>
         <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
-          <div id="transport-ratio-bar" class="h-full rounded-full bg-sky-600/80 transition-all duration-500" style="width: <%= initialTransportPct %>%"></div>
+          <div id="transport-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialTransportPct %>" aria-label="Tỷ lệ đăng ký xe đưa đón" class="h-full rounded-full bg-sky-600/80 transition-all duration-500" style="width: <%= initialTransportPct %>%"></div>
         </div>
       </div>
     </button>
@@ -295,7 +295,7 @@
           <span id="hocvien-ratio"><%= initialHocVienPct %>%</span>
         </div>
         <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
-          <div id="hocvien-ratio-bar" class="h-full rounded-full bg-emerald-600/80 transition-all duration-500" style="width: <%= initialHocVienPct %>%"></div>
+          <div id="hocvien-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialHocVienPct %>" aria-label="Tỷ lệ <%= orgInternalLabel %>" class="h-full rounded-full bg-emerald-600/80 transition-all duration-500" style="width: <%= initialHocVienPct %>%"></div>
         </div>
       </div>
     </button>
@@ -317,7 +317,7 @@
           <span id="donvingoai-ratio"><%= initialDonViNgoaiPct %>%</span>
         </div>
         <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
-          <div id="donvingoai-ratio-bar" class="h-full rounded-full bg-indigo-600/80 transition-all duration-500" style="width: <%= initialDonViNgoaiPct %>%"></div>
+          <div id="donvingoai-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialDonViNgoaiPct %>" aria-label="Tỷ lệ đơn vị ngoài" class="h-full rounded-full bg-indigo-600/80 transition-all duration-500" style="width: <%= initialDonViNgoaiPct %>%"></div>
         </div>
       </div>
     </button>
@@ -340,6 +340,7 @@
                 role="switch"
                 aria-checked="false"
                 aria-label="Ẩn thông tin nhạy cảm"
+                title="Chỉ làm mờ hiển thị trên màn hình này"
                 class="ux-btn-press inline-flex items-center gap-2 h-10 px-3 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
           <span class="ux-switch-track" aria-hidden="true"><span class="ux-switch-thumb"></span></span>
           <span>Ẩn liên hệ</span>
@@ -386,14 +387,14 @@
         <!-- Sliding-Pill Email Filter Tabs -->
         <div id="email-filter-tabs" class="ux-tab-track" role="tablist" aria-label="Lọc trạng thái email">
           <div id="email-filter-pill" class="ux-tab-pill" aria-hidden="true"></div>
-          <button type="button" role="tab" aria-selected="true" data-email-tab="all" class="ux-tab-btn">Tất cả (<span id="tab-count-all"><%= initialTotal %></span>)</button>
-          <button type="button" role="tab" aria-selected="false" data-email-tab="sent" class="ux-tab-btn">Đã gửi (<span id="tab-count-sent"><%= initialEmailSent %></span>)</button>
-          <button type="button" role="tab" aria-selected="false" data-email-tab="unsent" class="ux-tab-btn">Chưa gửi (<span id="tab-count-unsent"><%= initialPendingEmail %></span>)</button>
+          <button type="button" role="tab" tabindex="0" aria-selected="true" data-email-tab="all" class="ux-tab-btn">Tất cả (<span id="tab-count-all"><%= initialTotal %></span>)</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" data-email-tab="sent" class="ux-tab-btn">Đã gửi (<span id="tab-count-sent"><%= initialEmailSent %></span>)</button>
+          <button type="button" role="tab" tabindex="-1" aria-selected="false" data-email-tab="unsent" class="ux-tab-btn">Chưa gửi (<span id="tab-count-unsent"><%= initialPendingEmail %></span>)</button>
         </div>
 
         <div class="sr-only">
           <label for="filter-email-status">Lọc trạng thái Email</label>
-          <select id="filter-email-status" class="admin-input w-auto">
+          <select id="filter-email-status" tabindex="-1" aria-hidden="true" class="admin-input w-auto">
             <option value="all">Email: Tất cả</option>
             <option value="sent">Email: Đã gửi</option>
             <option value="unsent">Email: Chưa gửi</option>
@@ -461,7 +462,9 @@
           <div class="text-xs text-slate-600 space-y-1">
             <div class="ux-sensitive break-all"><%= participant.email %> · <span class="tabular-nums"><%= participant.phone || '-' %></span></div>
             <div class="text-slate-700 break-words"><%= participant.workunit || '-' %><% if (participant.targetAudience) { %> · <span class="text-slate-600"><%= participant.targetAudience %></span><% } %></div>
-            <div class="tabular-nums text-slate-500">ĐK: <%= new Date(participant.registrationTime).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %></div>
+            <% const ssrRegTime = participant.registrationTime || participant.registrationDate || participant.createdAt; %>
+            <% const ssrRegIso = ssrRegTime && !Number.isNaN(new Date(ssrRegTime).getTime()) ? new Date(ssrRegTime).toISOString() : ''; %>
+            <div class="tabular-nums text-slate-500" <% if (ssrRegIso) { %>data-timestamp="<%= ssrRegIso %>" data-timestamp-prefix="ĐK: "<% } %>>ĐK: <%= new Date(participant.registrationTime).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %></div>
           </div>
           <% if (logistics.length > 0) { %>
             <div class="flex flex-wrap gap-1.5">
@@ -550,7 +553,9 @@
                   </span>
                 <% } %>
               </td>
-              <td class="px-4 py-3.5 whitespace-nowrap text-xs text-slate-600 tabular-nums">
+              <% const ssrDesktopRegTime = participant.registrationTime || participant.registrationDate || participant.createdAt; %>
+              <% const ssrDesktopRegIso = ssrDesktopRegTime && !Number.isNaN(new Date(ssrDesktopRegTime).getTime()) ? new Date(ssrDesktopRegTime).toISOString() : ''; %>
+              <td class="px-4 py-3.5 whitespace-nowrap text-xs text-slate-600 tabular-nums" <% if (ssrDesktopRegIso) { %>data-timestamp="<%= ssrDesktopRegIso %>"<% } %>>
                 <%= new Date(participant.registrationTime).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
               </td>
               <td class="px-4 py-3.5 whitespace-nowrap text-sm font-medium">
@@ -595,11 +600,11 @@
 </div>
 
 <!-- Modal to view participant details -->
-<div id="participant-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+<div id="participant-modal" data-static-backdrop="true" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
   <div class="ux-modal-panel bg-white rounded-2xl max-w-3xl w-full mx-4 max-h-[90vh] flex flex-col shadow-2xl">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
       <h3 class="text-lg font-semibold text-gray-800" id="modal-title">Chi Tiết Đại Biểu</h3>
-      <button type="button" id="close-modal" data-modal-close aria-label="Đóng" class="text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded">
+      <button type="button" id="close-modal" data-modal-close aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
@@ -740,7 +745,7 @@
   <div class="ux-modal-panel bg-white rounded-2xl max-w-md w-full mx-4 shadow-2xl">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
       <h3 class="text-lg font-semibold text-gray-900" id="toggle-conf-modal-title">Xác nhận thay đổi trạng thái</h3>
-      <button type="button" id="close-toggle-conf-modal" data-modal-close aria-label="Đóng" class="text-slate-500 hover:text-slate-700 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+      <button type="button" id="close-toggle-conf-modal" data-modal-close aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
@@ -761,7 +766,7 @@
   <div class="ux-modal-panel bg-white rounded-2xl max-w-md w-full mx-4 shadow-2xl">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
       <h3 class="text-lg font-semibold text-gray-900" id="bulk-email-modal-title">Xác nhận gửi Email hàng loạt</h3>
-      <button type="button" id="close-bulk-email-modal" data-modal-close aria-label="Đóng" class="text-slate-500 hover:text-slate-700 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+      <button type="button" id="close-bulk-email-modal" data-modal-close aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
@@ -787,12 +792,24 @@
       </svg>
       <input type="search"
              id="cmd-palette-input"
+             role="combobox"
+             aria-expanded="true"
+             aria-controls="cmd-palette-list"
+             aria-autocomplete="list"
+             aria-activedescendant=""
              autocomplete="off"
              placeholder="Tìm đại biểu, chuyển hội nghị hoặc chạy thao tác nhanh..."
              class="w-full h-14 bg-transparent border-0 text-base font-medium text-slate-900 placeholder-slate-500 focus:outline-none">
-      <kbd class="ux-font-mono text-[11px] px-2 py-1 rounded-md border border-slate-200 bg-slate-50 text-slate-500 shrink-0">ESC</kbd>
+      <kbd class="hidden sm:inline-block ux-font-mono text-[11px] px-2 py-1 rounded-md border border-slate-200 bg-slate-50 text-slate-500 shrink-0">ESC</kbd>
+      <button type="button" id="close-cmd-palette" data-modal-close aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 shrink-0">
+        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+      </button>
     </div>
-    <div id="cmd-palette-results" class="max-h-[52vh] overflow-y-auto p-2 space-y-3" role="listbox" aria-label="Kết quả lệnh nhanh"></div>
+    <div id="cmd-palette-results" class="max-h-[52vh] overflow-y-auto p-2">
+      <div id="cmd-palette-list" class="space-y-3" role="listbox" aria-label="Kết quả lệnh nhanh"></div>
+    </div>
     <div class="px-4 py-2.5 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 bg-slate-50/70">
       <span>Dùng <kbd class="ux-font-mono px-1 py-0.5 rounded border border-slate-200 bg-white">↑</kbd> <kbd class="ux-font-mono px-1 py-0.5 rounded border border-slate-200 bg-white">↓</kbd> để chọn, <kbd class="ux-font-mono px-1 py-0.5 rounded border border-slate-200 bg-white">Enter</kbd> để thực thi</span>
       <span class="ux-font-mono">⌘K / Ctrl+K</span>
@@ -897,6 +914,12 @@ document.addEventListener('DOMContentLoaded', function() {
     let lastEmailSentCount = <%= initialEmailSent %>;
     let realtimeRefreshTimer = null;
     let bulkEmailDefaultConfirmLabel = 'Gửi Email';
+    let searchDebounceTimer = null;
+    let isEditFormDirty = false;
+    let isSavingParticipant = false;
+    const PRIVACY_MASK_STORAGE_KEY = 'vmmu-admin-privacy-masked';
+    const cmdPaletteList = document.getElementById('cmd-palette-list');
+    const closeCmdPaletteBtn = document.getElementById('close-cmd-palette');
 
     const ORG_INTERNAL_KEYWORD = <%- JSON.stringify(orgInternalKeyword) %>;
     const isHocVienParticipant = (p) => Boolean(p && p.workunit && p.workunit.toLowerCase().includes(ORG_INTERNAL_KEYWORD));
@@ -1220,7 +1243,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     currentParticipants = data.participants || [];
                     currentPage = 1;
                     updateStatsDisplay(data.stats);
-                    renderParticipantsTable(currentParticipants);
+                    renderParticipantsTable(currentParticipants, { stagger: !silent });
+                    if (cmdPalette && !cmdPalette.classList.contains('hidden')) {
+                        renderCommandPaletteResults();
+                    }
 
                     if (data.conferences && data.conferences.length > 0) {
                         currentConferences = data.conferences;
@@ -1312,7 +1338,11 @@ document.addEventListener('DOMContentLoaded', function() {
             };
             const setWidth = (id, pctVal) => {
                 const el = document.getElementById(id);
-                if (el) el.style.width = `${pctVal}%`;
+                if (!el) return;
+                el.style.width = `${pctVal}%`;
+                if (el.getAttribute('role') === 'progressbar') {
+                    el.setAttribute('aria-valuenow', String(pctVal));
+                }
             };
             setText('kpi-email-coverage-pct', `${ratios.emailPct}% đã gửi email`);
             setText('kpi-email-coverage-text', `Đã gửi: ${ratios.emailSent} / ${ratios.total}`);
@@ -1416,7 +1446,7 @@ document.addEventListener('DOMContentLoaded', function() {
         resetFiltersToolbarBtn.addEventListener('click', resetParticipantFilters);
     }
 
-    function renderParticipantsTable(participants) {
+    function renderParticipantsTable(participants, { stagger = false } = {}) {
         if (!participantsTableBody) return;
         syncResetFiltersButton();
         participantsTableBody.innerHTML = '';
@@ -1517,6 +1547,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 : '<span class="text-slate-400 text-xs">-</span>';
 
             const regDate = participant.registrationTime || participant.registrationDate || participant.createdAt;
+            const regDateObj = regDate ? new Date(regDate) : null;
+            const regDateIso = regDateObj && !Number.isNaN(regDateObj.getTime()) ? regDateObj.toISOString() : '';
+            const timestampAttr = regDateIso ? `data-timestamp="${escapeHtml(regDateIso)}"` : '';
             const dateMeta = UX.formatRelativeOrFullDate
                 ? UX.formatRelativeOrFullDate(regDate)
                 : {
@@ -1528,9 +1561,11 @@ document.addEventListener('DOMContentLoaded', function() {
             const statusBadgeContent = participant.emailSent
                 ? 'Đã gửi'
                 : '<span class="ux-pending-dot" aria-hidden="true"></span>Chưa gửi';
+            const staggerClass = stagger ? 'ux-stagger-item' : '';
+            const staggerStyle = stagger ? `style="--stagger-i:${staggerIndex}"` : '';
 
             const row = `
-                <tr class="ux-stagger-item" style="--stagger-i:${staggerIndex}" data-id="${escapedId}" data-conference="${escapedConf}">
+                <tr class="${staggerClass}" ${staggerStyle} data-id="${escapedId}" data-conference="${escapedConf}">
                     <td class="ux-font-mono px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-900 tabular-nums">${participantIdToDisplay}</td>
                     <td class="px-4 py-3.5 text-sm">
                         <div class="font-medium text-slate-900">${highlightedName}</div>
@@ -1546,7 +1581,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             ${statusBadgeContent}
                         </span>
                     </td>
-                    <td class="px-4 py-3.5 whitespace-nowrap text-xs text-slate-600 tabular-nums" title="${escapeHtml(dateMeta.full)}">${escapeHtml(dateMeta.primary)}</td>
+                    <td class="px-4 py-3.5 whitespace-nowrap text-xs text-slate-600 tabular-nums" title="${escapeHtml(dateMeta.full)}" ${timestampAttr}>${escapeHtml(dateMeta.primary)}</td>
                     <td class="px-4 py-3.5 whitespace-nowrap text-sm font-medium">
                         <div class="flex items-center gap-1.5">
                             <button type="button" class="ux-btn-press edit-participant-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-600 hover:text-indigo-900 hover:bg-indigo-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
@@ -1565,7 +1600,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     ? `<div class="flex flex-wrap gap-1.5">${logistics.map(item => `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">${item}</span>`).join('')}</div>`
                     : '';
                 const mobileCard = `
-                    <div class="ux-stagger-item p-4 bg-white space-y-2.5" style="--stagger-i:${staggerIndex}" data-id="${escapedId}" data-conference="${escapedConf}">
+                    <div class="${staggerClass} p-4 bg-white space-y-2.5" ${staggerStyle} data-id="${escapedId}" data-conference="${escapedConf}">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0 flex-1">
                                 <span class="ux-font-mono inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-800 tabular-nums">${participantIdToDisplay}</span>
@@ -1578,7 +1613,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <div class="text-xs text-slate-600 space-y-1">
                             <div class="ux-sensitive break-all">${highlightedEmail} · <span class="tabular-nums">${highlightedPhone}</span></div>
                             <div class="text-slate-700 break-words">${highlightedWorkunit}${escapedAudience ? ` · <span class="text-slate-600">${escapedAudience}</span>` : ''}</div>
-                            <div class="tabular-nums text-slate-500" title="${escapeHtml(dateMeta.full)}">ĐK: ${escapeHtml(dateMeta.primary)}</div>
+                            <div class="tabular-nums text-slate-500" title="${escapeHtml(dateMeta.full)}" ${timestampAttr} data-timestamp-prefix="ĐK: ">ĐK: ${escapeHtml(dateMeta.primary)}</div>
                         </div>
                         ${mobileLogisticsHtml}
                         <div class="pt-1 flex items-center gap-2">
@@ -1599,9 +1634,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (searchInput) {
         searchInput.addEventListener('input', (e) => {
-            searchQuery = e.target.value || '';
-            currentPage = 1;
-            renderParticipantsTable(currentParticipants);
+            const nextQuery = e.target.value || '';
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => {
+                searchQuery = nextQuery;
+                currentPage = 1;
+                renderParticipantsTable(currentParticipants, { stagger: false });
+            }, 180);
         });
     }
     if (emailStatusFilter) {
@@ -1840,6 +1879,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     registrationTime = new Date(registrationTime).toLocaleString('vi-VN');
                 }
                 document.getElementById('participant-registration-time').value = registrationTime || 'Không rõ';
+                isEditFormDirty = false;
 
                 if (window.adminModal) {
                     window.adminModal.open(participantModal);
@@ -1855,9 +1895,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    // Track unsaved edits on participant form (F12)
+    if (editParticipantForm) {
+        const markEditFormDirty = () => { isEditFormDirty = true; };
+        editParticipantForm.addEventListener('input', markEditFormDirty);
+        editParticipantForm.addEventListener('change', markEditFormDirty);
+    }
+
     // Save participant changes
     editParticipantForm.addEventListener('submit', async function(e) {
         e.preventDefault();
+        if (isSavingParticipant) return;
         if (!editParticipantForm.checkValidity()) {
             editParticipantForm.reportValidity();
             return;
@@ -1883,7 +1931,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
 
+            isSavingParticipant = true;
+            participantModal.dataset.staticBackdrop = 'true';
             saveParticipantBtn.disabled = true;
+            if (closeModalBtn) closeModalBtn.disabled = true;
+            if (closeModalFooterBtn) closeModalFooterBtn.disabled = true;
             saveParticipantBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
 
             const response = await fetch(`/admin/api/participants/${participantId}`, {
@@ -1897,6 +1949,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const result = await response.json();
 
             if (result.success) {
+                isEditFormDirty = false;
                 closeModal();
                 showAdminAlert('Đã cập nhật thông tin đại biểu.', 'success');
                 fetchDashboardData(conferenceSelect.value, { silent: true });
@@ -1907,16 +1960,43 @@ document.addEventListener('DOMContentLoaded', function() {
             console.error('Error updating participant:', error);
             showAdminAlert('Đã xảy ra lỗi khi cập nhật thông tin đại biểu.', 'error');
         } finally {
+            isSavingParticipant = false;
             saveParticipantBtn.disabled = false;
+            if (closeModalBtn) closeModalBtn.disabled = false;
+            if (closeModalFooterBtn) closeModalFooterBtn.disabled = false;
             saveParticipantBtn.textContent = 'Lưu Thay Đổi';
         }
     });
 
+    function requestCloseParticipantModal() {
+        if (isSavingParticipant) return;
+        if (isEditFormDirty && !window.confirm('Bạn có thay đổi chưa lưu. Bạn có chắc muốn đóng mà không lưu?')) {
+            return;
+        }
+        closeModal();
+    }
+
     [closeModalBtn, closeModalFooterBtn].forEach(btn => {
-        btn.addEventListener('click', closeModal);
+        if (btn) btn.addEventListener('click', requestCloseParticipantModal);
+    });
+
+    if (participantModal) {
+        participantModal.addEventListener('click', (event) => {
+            if (event.target === participantModal) {
+                requestCloseParticipantModal();
+            }
+        });
+    }
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && participantModal && !participantModal.classList.contains('hidden')) {
+            event.preventDefault();
+            requestCloseParticipantModal();
+        }
     });
 
     function closeModal() {
+        isEditFormDirty = false;
         if (window.adminModal) {
             window.adminModal.close(participantModal);
         } else {
@@ -2109,7 +2189,9 @@ document.addEventListener('DOMContentLoaded', function() {
     function syncEmailFilterTabsUI(value) {
         if (!emailFilterTabs) return;
         emailFilterTabs.querySelectorAll('[data-email-tab]').forEach((btn) => {
-            btn.setAttribute('aria-selected', String(btn.dataset.emailTab === value));
+            const isSelected = btn.dataset.emailTab === value;
+            btn.setAttribute('aria-selected', String(isSelected));
+            btn.setAttribute('tabindex', isSelected ? '0' : '-1');
         });
         positionEmailFilterPill();
     }
@@ -2164,6 +2246,19 @@ document.addEventListener('DOMContentLoaded', function() {
         if (privacyMaskToggle) {
             privacyMaskToggle.setAttribute('aria-checked', String(privacyMasked));
         }
+        try {
+            localStorage.setItem(PRIVACY_MASK_STORAGE_KEY, String(privacyMasked));
+        } catch (_) {
+            // Ignore storage access errors
+        }
+    }
+
+    try {
+        if (localStorage.getItem(PRIVACY_MASK_STORAGE_KEY) === 'true') {
+            setPrivacyMask(true);
+        }
+    } catch (_) {
+        // Ignore storage access errors
     }
 
     if (privacyMaskToggle) {
@@ -2171,13 +2266,27 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     if (emailFilterTabs) {
-        emailFilterTabs.querySelectorAll('[data-email-tab]').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                selectedEmailFilter = btn.dataset.emailTab || 'all';
-                if (emailStatusFilter) emailStatusFilter.value = selectedEmailFilter;
-                syncEmailFilterTabsUI(selectedEmailFilter);
-                currentPage = 1;
-                renderParticipantsTable(currentParticipants);
+        const emailTabButtons = Array.from(emailFilterTabs.querySelectorAll('[data-email-tab]'));
+        const activateEmailTab = (btn, { focus = false } = {}) => {
+            selectedEmailFilter = btn.dataset.emailTab || 'all';
+            if (emailStatusFilter) emailStatusFilter.value = selectedEmailFilter;
+            syncEmailFilterTabsUI(selectedEmailFilter);
+            if (focus) btn.focus();
+            currentPage = 1;
+            renderParticipantsTable(currentParticipants);
+        };
+        emailTabButtons.forEach((btn, idx) => {
+            btn.addEventListener('click', () => activateEmailTab(btn));
+            btn.addEventListener('keydown', (e) => {
+                let targetIdx = null;
+                if (e.key === 'ArrowRight') targetIdx = (idx + 1) % emailTabButtons.length;
+                else if (e.key === 'ArrowLeft') targetIdx = (idx - 1 + emailTabButtons.length) % emailTabButtons.length;
+                else if (e.key === 'Home') targetIdx = 0;
+                else if (e.key === 'End') targetIdx = emailTabButtons.length - 1;
+                if (targetIdx !== null) {
+                    e.preventDefault();
+                    activateEmailTab(emailTabButtons[targetIdx], { focus: true });
+                }
             });
         });
         window.addEventListener('resize', positionEmailFilterPill);
@@ -2211,8 +2320,32 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    function updateCommandPaletteActiveOption() {
+        const container = cmdPaletteList || cmdPaletteResults;
+        if (!container) return;
+        let activeEl = null;
+        container.querySelectorAll('[data-cmd-index]').forEach((btn) => {
+            const idx = Number(btn.dataset.cmdIndex);
+            const isActive = idx === cmdActiveIndex;
+            btn.classList.toggle('is-active', isActive);
+            btn.setAttribute('aria-selected', String(isActive));
+            const badge = btn.querySelector('[data-cmd-shortcut]');
+            if (badge && cmdFlatItems[idx]) {
+                badge.textContent = isActive ? '↵ ready' : (cmdFlatItems[idx].shortcut || '');
+            }
+            if (isActive) activeEl = btn;
+        });
+        if (cmdPaletteInput) {
+            cmdPaletteInput.setAttribute('aria-activedescendant', activeEl ? activeEl.id : '');
+        }
+        if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+            activeEl.scrollIntoView({ block: 'nearest' });
+        }
+    }
+
     function renderCommandPaletteResults() {
-        if (!cmdPaletteResults || !UX.buildCommandPaletteItems) return;
+        const container = cmdPaletteList || cmdPaletteResults;
+        if (!container || !UX.buildCommandPaletteItems) return;
         const query = cmdPaletteInput ? cmdPaletteInput.value : '';
         const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
         const groups = UX.buildCommandPaletteItems({
@@ -2232,14 +2365,16 @@ document.addEventListener('DOMContentLoaded', function() {
         ];
         if (cmdActiveIndex >= cmdFlatItems.length) cmdActiveIndex = 0;
 
-        const renderGroup = (title, items, startOffset) => {
+        const renderGroup = (groupKey, title, items, startOffset) => {
             if (!items.length) return '';
+            const labelId = `cmd-group-${groupKey}`;
             const rows = items.map((item, idx) => {
                 const globalIdx = startOffset + idx;
                 const isActive = globalIdx === cmdActiveIndex;
                 const hl = UX.highlightMatchHtml || ((t) => escapeHtml(t));
                 return `
                     <button type="button"
+                            id="cmd-opt-${globalIdx}"
                             role="option"
                             aria-selected="${isActive ? 'true' : 'false'}"
                             data-cmd-index="${globalIdx}"
@@ -2248,38 +2383,43 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="text-sm font-medium text-slate-900 truncate">${hl(item.label, query)}</div>
                             <div class="text-xs text-slate-500 truncate">${hl(item.subtitle, query)}</div>
                         </div>
-                        <span class="ux-font-mono text-[11px] px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 shrink-0">
+                        <span data-cmd-shortcut class="ux-font-mono text-[11px] px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 shrink-0">
                             ${isActive ? '↵ ready' : escapeHtml(item.shortcut || '')}
                         </span>
                     </button>
                 `;
             }).join('');
             return `
-                <div>
-                    <div class="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">${title}</div>
+                <div role="group" aria-labelledby="${labelId}">
+                    <div id="${labelId}" class="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">${title}</div>
                     <div class="space-y-0.5">${rows}</div>
                 </div>
             `;
         };
 
         if (cmdFlatItems.length === 0) {
-            cmdPaletteResults.innerHTML = '<div class="p-6 text-center text-sm text-slate-500">Không tìm thấy kết quả phù hợp.</div>';
+            container.innerHTML = '<div class="p-6 text-center text-sm text-slate-500">Không tìm thấy kết quả phù hợp.</div>';
+            if (cmdPaletteInput) cmdPaletteInput.setAttribute('aria-activedescendant', '');
             return;
         }
 
         const offsetConf = groups.actions.length;
         const offsetPart = offsetConf + groups.conferences.length;
-        cmdPaletteResults.innerHTML =
-            renderGroup('Thao tác nhanh', groups.actions, 0) +
-            renderGroup('Hội nghị', groups.conferences, offsetConf) +
-            renderGroup('Đại biểu', groups.participants, offsetPart);
+        container.innerHTML =
+            renderGroup('actions', 'Thao tác nhanh', groups.actions, 0) +
+            renderGroup('conferences', 'Hội nghị', groups.conferences, offsetConf) +
+            renderGroup('participants', 'Đại biểu', groups.participants, offsetPart);
 
-        cmdPaletteResults.querySelectorAll('[data-cmd-index]').forEach((btn) => {
+        container.querySelectorAll('[data-cmd-index]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const index = Number(btn.dataset.cmdIndex);
                 executeCommandPaletteItem(cmdFlatItems[index]);
             });
         });
+        if (cmdPaletteInput) {
+            const activeEl = document.getElementById(`cmd-opt-${cmdActiveIndex}`);
+            cmdPaletteInput.setAttribute('aria-activedescendant', activeEl ? activeEl.id : '');
+        }
     }
 
     function openCommandPalette() {
@@ -2292,6 +2432,9 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             cmdPalette.classList.remove('hidden');
             cmdPaletteInput?.focus();
+        }
+        if (currentParticipants.length === 0 && conferenceSelect && conferenceSelect.value) {
+            fetchDashboardData(conferenceSelect.value, { silent: true });
         }
     }
 
@@ -2334,6 +2477,9 @@ document.addEventListener('DOMContentLoaded', function() {
     if (dashboardCmdTrigger) {
         dashboardCmdTrigger.addEventListener('click', openCommandPalette);
     }
+    if (closeCmdPaletteBtn) {
+        closeCmdPaletteBtn.addEventListener('click', closeCommandPalette);
+    }
     window.addEventListener('vmmu:open-command-palette', openCommandPalette);
 
     if (cmdPaletteInput) {
@@ -2346,13 +2492,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 e.preventDefault();
                 if (cmdFlatItems.length > 0) {
                     cmdActiveIndex = (cmdActiveIndex + 1) % cmdFlatItems.length;
-                    renderCommandPaletteResults();
+                    updateCommandPaletteActiveOption();
                 }
             } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
                 if (cmdFlatItems.length > 0) {
                     cmdActiveIndex = (cmdActiveIndex - 1 + cmdFlatItems.length) % cmdFlatItems.length;
-                    renderCommandPaletteResults();
+                    updateCommandPaletteActiveOption();
                 }
             } else if (e.key === 'Enter') {
                 e.preventDefault();
@@ -2373,6 +2519,21 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
+
+    // Cập nhật nhẹ nhãn thời gian tương đối mỗi 60s mà không rebuild DOM (F22)
+    function refreshRelativeTimestamps() {
+        if (!UX.formatRelativeOrFullDate) return;
+        const now = new Date();
+        document.querySelectorAll('#participants-table-body [data-timestamp], #participants-mobile-list [data-timestamp]').forEach((el) => {
+            const iso = el.getAttribute('data-timestamp');
+            if (!iso) return;
+            const meta = UX.formatRelativeOrFullDate(iso, now);
+            const prefix = el.getAttribute('data-timestamp-prefix') || '';
+            el.textContent = `${prefix}${meta.primary}`;
+            el.setAttribute('title', meta.full);
+        });
+    }
+    setInterval(refreshRelativeTimestamps, 60000);
 
     // Gắn listener cho các dòng SSR ngay khi khởi tạo
     addTableActionListeners();
