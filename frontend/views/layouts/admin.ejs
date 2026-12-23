@@ -7,7 +7,13 @@
   <title><%= typeof title !== 'undefined' ? title : 'Quản Trị - Đăng Ký Hội Nghị' %></title>
 
   <!-- Favicon -->
-  <link rel="icon" href="/images/HVQYicon.png">
+  <%
+    const layoutOrgBrand = (typeof orgBrand !== 'undefined' && orgBrand) ? orgBrand : {};
+    const orgBrandName = layoutOrgBrand.name || 'Quản Trị Hội Nghị VMMU';
+    const orgBrandLogo = layoutOrgBrand.logo || '/images/HVQYicon.png';
+    const orgBrandEmail = layoutOrgBrand.contactEmail || 'Thanhdt@vmmu.edu.vn';
+  %>
+  <link rel="icon" href="<%= orgBrandLogo %>">
 
   <!-- Attach CSRF token to same-origin mutating fetch requests -->
   <script>
@@ -130,7 +136,7 @@
     <aside id="desktop-sidebar" class="ux-shell-sidebar hidden md:flex md:flex-col md:w-64 shrink-0 border-r border-slate-200 bg-white">
       <div class="ux-sidebar-header px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
         <a href="/admin/dashboard" title="Quản Trị" class="flex items-center gap-2.5 text-xl font-bold text-slate-900 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 min-w-0">
-          <img src="/images/HVQYicon.png" alt="Logo Học viện Quân y" class="h-7 w-7 shrink-0 object-contain rounded-md" />
+          <img src="<%= orgBrandLogo %>" alt="Logo <%= orgBrandName %>" class="h-7 w-7 shrink-0 object-contain rounded-md" />
           <span class="ux-sidebar-brand-text ux-font-display truncate">Quản Trị</span>
         </a>
         <button type="button"
@@ -204,7 +210,7 @@
               </svg>
             </button>
 
-            <span class="ux-font-display text-base sm:text-lg font-semibold text-slate-900 truncate">Quản Trị Hội Nghị VMMU</span>
+            <span class="ux-font-display text-base sm:text-lg font-semibold text-slate-900 truncate"><%= orgBrandName %></span>
           </div>
 
           <div class="flex items-center gap-2 sm:gap-3 shrink-0 text-sm">
@@ -245,7 +251,7 @@
       <!-- Footer -->
       <footer class="ux-shell-footer bg-white py-4 px-6 border-t border-slate-200">
         <p class="text-center text-slate-600 text-sm">
-          &copy; <%= new Date().getFullYear() %> Quản Trị Hội Nghị VMMU - Thanhdt@vmmu.edu.vn
+          &copy; <%= new Date().getFullYear() %> <%= orgBrandName %> - <%= orgBrandEmail %>
         </p>
       </footer>
     </div>

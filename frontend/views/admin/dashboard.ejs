@@ -30,6 +30,10 @@
   const initialTransportPct = pct(stats.transportCount);
   const initialHocVienPct = pct(stats.hocVienCount);
   const initialDonViNgoaiPct = pct(stats.donViNgoaiCount);
+  const dashboardOrgBrand = (typeof orgBrand !== 'undefined' && orgBrand) ? orgBrand : {};
+  const orgInternalLabel = dashboardOrgBrand.internalLabel || 'Đại biểu Học viện';
+  const orgInternalShortLabel = dashboardOrgBrand.internalShortLabel || 'Học viện';
+  const orgInternalKeyword = String(dashboardOrgBrand.internalKeyword || 'học viện').toLowerCase();
 %>
 <div class="mb-5">
   <div class="flex flex-wrap items-center gap-3 mb-2">
@@ -70,14 +74,14 @@
       <button type="button"
               id="toggle-conference-btn"
               data-active="<%= initialIsActive ? 'true' : 'false' %>"
-              class="ux-btn-press btn h-10 inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 <%= initialIsActive ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-500' : 'bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500' %> <%= initialConf ? '' : 'hidden' %>">
+              class="ux-btn-press h-10 inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 <%= initialIsActive ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-500' : 'bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500' %> <%= initialConf ? '' : 'hidden' %>">
         <%= initialIsActive ? 'Đóng đăng ký hội nghị' : 'Mở đăng ký hội nghị' %>
       </button>
     </div>
 
     <div class="flex items-center sm:justify-end ml-auto">
       <!-- New Conference Button -->
-      <button type="button" id="new-conference-btn" class="ux-btn-press btn h-10 inline-flex items-center justify-center rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-900 shadow-sm transition hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+      <button type="button" id="new-conference-btn" class="ux-btn-press h-10 inline-flex items-center justify-center rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-900 shadow-sm transition hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
         </svg>
@@ -153,8 +157,26 @@
   </div>
 </div>
 
+<!-- Zero-conference Empty State (F15) -->
+<div id="zero-conference-empty-state" class="ux-surface-card rounded-2xl p-8 sm:p-10 mb-6 text-center <%= initialConf ? 'hidden' : '' %>">
+  <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700 border border-teal-200/80">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+    </svg>
+  </div>
+  <h2 class="ux-font-display text-xl font-semibold text-slate-900">Chưa có hội nghị nào</h2>
+  <% if (isAdmin) { %>
+    <p class="mt-1.5 text-sm text-slate-600 max-w-md mx-auto">Tạo hội nghị đầu tiên để bắt đầu tiếp nhận đăng ký đại biểu, quản lý mã QR và gửi email xác nhận.</p>
+    <button type="button" id="empty-state-new-conference-btn" class="ux-btn-press admin-btn-primary mt-5">
+      Tạo hội nghị đầu tiên
+    </button>
+  <% } else { %>
+    <p class="mt-1.5 text-sm text-slate-600 max-w-md mx-auto">Hệ thống hiện chưa có hội nghị nào. Vui lòng chờ quản trị viên tạo hội nghị mới.</p>
+  <% } %>
+</div>
+
 <!-- Dashboard Stats (Asymmetric Bento KPI Grid) -->
-<div class="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-4 mb-6">
+<div id="kpi-grid" class="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-4 mb-6 <%= initialConf ? '' : 'hidden' %>">
   <!-- Hero Card: Total Registrations + Email Coverage Context -->
   <div class="ux-surface-card ux-kpi-hero col-span-2 md:col-span-6 xl:col-span-4 rounded-2xl p-5 flex flex-col justify-between gap-4">
     <div class="flex justify-between items-start gap-3">
@@ -257,10 +279,10 @@
     </button>
 
     <!-- Hoc Vien -->
-    <button type="button" data-kpi-filter="hocvien" aria-pressed="false" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-2xl p-4 flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+    <button type="button" data-kpi-filter="hocvien" aria-pressed="false" title="Tính các đại biểu có đơn vị công tác chứa '<%= orgInternalKeyword %>'" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-2xl p-4 flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
       <div class="flex justify-between items-start gap-2 w-full">
         <div class="min-w-0">
-          <p class="text-slate-600 text-xs font-medium">Đại biểu Học viện</p>
+          <p class="text-slate-600 text-xs font-medium"><%= orgInternalLabel %></p>
           <h2 class="text-2xl font-bold text-slate-900 tabular-nums mt-1" id="hocvien-count"><%= stats.hocVienCount %></h2>
         </div>
         <div class="ux-kpi-icon bg-slate-100 text-slate-600 p-2 rounded-lg shrink-0">
@@ -279,7 +301,7 @@
     </button>
 
     <!-- Don Vi Ngoai -->
-    <button type="button" data-kpi-filter="donvingoai" aria-pressed="false" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-2xl p-4 flex flex-col justify-between gap-2.5 col-span-2 sm:col-span-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+    <button type="button" data-kpi-filter="donvingoai" aria-pressed="false" title="Tính các đại biểu có đơn vị công tác không chứa '<%= orgInternalKeyword %>'" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-2xl p-4 flex flex-col justify-between gap-2.5 col-span-2 sm:col-span-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
       <div class="flex justify-between items-start gap-2 w-full">
         <div class="min-w-0">
           <p class="text-slate-600 text-xs font-medium">Đơn vị ngoài</p>
@@ -302,20 +324,8 @@
   </div>
 </div>
 
-<!-- Alert container for notifications -->
-<div id="alert-container" class="mb-6 hidden">
-  <div class="px-4 py-3 rounded relative" role="alert" id="alert-box">
-    <span id="alert-message" class="block sm:inline"></span>
-    <button type="button" class="absolute top-0 right-0 px-4 py-3" id="close-alert" aria-label="Đóng thông báo">
-      <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
-      </svg>
-    </button>
-  </div>
-</div>
-
 <!-- Registered Participants Table -->
-<div id="participants-card" class="ux-surface-card rounded-2xl">
+<div id="participants-card" class="ux-surface-card rounded-2xl <%= initialConf ? '' : 'hidden' %>">
   <div class="px-6 py-4 border-b border-slate-200 space-y-4">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div>
@@ -390,18 +400,14 @@
           </select>
         </div>
 
-        <div>
-          <label for="filter-audience" class="sr-only">Lọc theo đơn vị</label>
-          <select id="filter-audience" class="admin-input w-auto">
-            <option value="all">Đơn vị: Tất cả</option>
-            <option value="hocvien">Thuộc Học viện</option>
-            <option value="donvingoai">Đơn vị ngoài</option>
-          </select>
-        </div>
-
         <span id="participants-count-summary" class="text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap px-1">
           <%= initialParticipantsList.length === 0 ? 'Hiển thị 0 / 0 đại biểu' : 'Hiển thị 1–' + Math.min(25, initialParticipantsList.length) + ' / ' + initialParticipantsList.length + ' đại biểu' %>
         </span>
+        <button type="button"
+                id="reset-filters-btn"
+                class="hidden ux-btn-press inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 whitespace-nowrap">
+          Xóa bộ lọc
+        </button>
       </div>
     </div>
 
@@ -409,7 +415,7 @@
     <div id="quick-filter-chips" class="flex flex-wrap items-center gap-2 pt-0.5" aria-label="Bộ lọc nhanh">
       <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mr-1">Lọc nhanh:</span>
       <button type="button" data-quick-chip="all" class="ux-chip is-active">Tất cả</button>
-      <button type="button" data-quick-chip="hocvien" class="ux-chip">Học viện</button>
+      <button type="button" data-quick-chip="hocvien" class="ux-chip"><%= orgInternalShortLabel %></button>
       <button type="button" data-quick-chip="donvingoai" class="ux-chip">Đơn vị ngoài</button>
       <button type="button" data-quick-chip="lunch" class="ux-chip">Ăn trưa</button>
       <button type="button" data-quick-chip="dinner" class="ux-chip">Ăn tối</button>
@@ -846,7 +852,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const conferenceSelectDropdown = conferenceSelect;
     const searchInput = document.getElementById('participant-search');
     const emailStatusFilter = document.getElementById('filter-email-status');
-    const audienceFilter = document.getElementById('filter-audience');
+    const resetFiltersToolbarBtn = document.getElementById('reset-filters-btn');
     const countSummaryEl = document.getElementById('participants-count-summary');
     const pageSizeSelect = document.getElementById('participants-page-size');
     const prevPageBtn = document.getElementById('prev-page-btn');
@@ -854,6 +860,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const pageIndicatorEl = document.getElementById('page-indicator');
 
     const UX = window.AdminDashboardUX || {};
+    const kpiGrid = document.getElementById('kpi-grid');
+    const zeroConfEmptyState = document.getElementById('zero-conference-empty-state');
+    const emptyStateNewConfBtn = document.getElementById('empty-state-new-conference-btn');
     const participantsCard = document.getElementById('participants-card');
     const privacyMaskToggle = document.getElementById('privacy-mask-toggle');
     const emailFilterTabs = document.getElementById('email-filter-tabs');
@@ -889,7 +898,14 @@ document.addEventListener('DOMContentLoaded', function() {
     let realtimeRefreshTimer = null;
     let bulkEmailDefaultConfirmLabel = 'Gửi Email';
 
-    const isHocVienParticipant = (p) => Boolean(p && p.workunit && p.workunit.toLowerCase().includes('học viện'));
+    const ORG_INTERNAL_KEYWORD = <%- JSON.stringify(orgInternalKeyword) %>;
+    const isHocVienParticipant = (p) => Boolean(p && p.workunit && p.workunit.toLowerCase().includes(ORG_INTERNAL_KEYWORD));
+
+    function syncConferenceSectionsVisibility(hasConference) {
+        if (zeroConfEmptyState) zeroConfEmptyState.classList.toggle('hidden', hasConference);
+        if (kpiGrid) kpiGrid.classList.toggle('hidden', !hasConference);
+        if (participantsCard) participantsCard.classList.toggle('hidden', !hasConference);
+    }
 
     function escapeHtml(value) {
         return String(value == null ? '' : value)
@@ -918,11 +934,11 @@ document.addEventListener('DOMContentLoaded', function() {
             if (isActive) {
                 toggleConferenceBtn.textContent = 'Đóng đăng ký hội nghị';
                 toggleConferenceBtn.dataset.active = 'true';
-                toggleConferenceBtn.className = 'ux-btn-press btn h-10 inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-red-600 hover:bg-red-700 focus-visible:ring-red-500';
+                toggleConferenceBtn.className = 'ux-btn-press h-10 inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-red-600 hover:bg-red-700 focus-visible:ring-red-500';
             } else {
                 toggleConferenceBtn.textContent = 'Mở đăng ký hội nghị';
                 toggleConferenceBtn.dataset.active = 'false';
-                toggleConferenceBtn.className = 'ux-btn-press btn h-10 inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500';
+                toggleConferenceBtn.className = 'ux-btn-press h-10 inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500';
             }
         }
         if (confCodeEl) {
@@ -991,11 +1007,6 @@ document.addEventListener('DOMContentLoaded', function() {
     [closeToggleConfModalBtn, cancelToggleConfBtn].forEach(btn => {
         if (btn) btn.addEventListener('click', closeToggleConferenceModal);
     });
-    if (toggleConferenceModal) {
-        toggleConferenceModal.addEventListener('click', (e) => {
-            if (e.target === toggleConferenceModal) closeToggleConferenceModal();
-        });
-    }
 
     if (confirmToggleConfBtn) {
         confirmToggleConfBtn.addEventListener('click', async () => {
@@ -1120,11 +1131,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     : '/qrcode';
             }
             if (conferenceInfoDiv) conferenceInfoDiv.classList.remove('hidden');
+            syncConferenceSectionsVisibility(true);
             updateConferenceStatusUI(Boolean(conference.isActive), true);
         } else {
             if (copyRegisterLinkBtn) copyRegisterLinkBtn.dataset.code = '';
             if (openQrcodeLink) openQrcodeLink.href = '/qrcode';
             if (conferenceInfoDiv) conferenceInfoDiv.classList.add('hidden');
+            syncConferenceSectionsVisibility(false);
         }
     }
 
@@ -1254,8 +1267,10 @@ document.addEventListener('DOMContentLoaded', function() {
             option.text = 'Chưa có hội nghị nào';
             option.disabled = true;
             conferenceSelect.appendChild(option);
+            syncConferenceSectionsVisibility(false);
             updateConferenceStatusUI(false, false);
         } else {
+            syncConferenceSectionsVisibility(true);
             conferences.forEach(conference => {
                 const option = document.createElement('option');
                 option.value = conference.code;
@@ -1371,6 +1386,17 @@ document.addEventListener('DOMContentLoaded', function() {
         if (nextPageBtn) nextPageBtn.disabled = currentPage >= totalPages || filteredCount === 0;
     }
 
+    function syncResetFiltersButton() {
+        if (!resetFiltersToolbarBtn) return;
+        const hasActiveFilter = Boolean(
+            searchQuery.trim()
+            || selectedEmailFilter !== 'all'
+            || selectedAudienceFilter !== 'all'
+            || selectedQuickFeature !== 'all'
+        );
+        resetFiltersToolbarBtn.classList.toggle('hidden', !hasActiveFilter);
+    }
+
     function resetParticipantFilters() {
         searchQuery = '';
         selectedEmailFilter = 'all';
@@ -1379,15 +1405,20 @@ document.addEventListener('DOMContentLoaded', function() {
         currentPage = 1;
         if (searchInput) searchInput.value = '';
         if (emailStatusFilter) emailStatusFilter.value = 'all';
-        if (audienceFilter) audienceFilter.value = 'all';
         syncEmailFilterTabsUI('all');
         syncQuickChipsUI('all');
         syncKpiCardsUI('all');
+        syncResetFiltersButton();
         renderParticipantsTable(currentParticipants);
+    }
+
+    if (resetFiltersToolbarBtn) {
+        resetFiltersToolbarBtn.addEventListener('click', resetParticipantFilters);
     }
 
     function renderParticipantsTable(participants) {
         if (!participantsTableBody) return;
+        syncResetFiltersButton();
         participantsTableBody.innerHTML = '';
         if (participantsMobileList) participantsMobileList.innerHTML = '';
 
@@ -1577,16 +1608,6 @@ document.addEventListener('DOMContentLoaded', function() {
         emailStatusFilter.addEventListener('change', (e) => {
             selectedEmailFilter = e.target.value || 'all';
             syncEmailFilterTabsUI(selectedEmailFilter);
-            currentPage = 1;
-            renderParticipantsTable(currentParticipants);
-        });
-    }
-    if (audienceFilter) {
-        audienceFilter.addEventListener('change', (e) => {
-            selectedAudienceFilter = e.target.value || 'all';
-            selectedQuickFeature = 'all';
-            syncQuickChipsUI(selectedAudienceFilter);
-            syncKpiCardsUI(selectedAudienceFilter);
             currentPage = 1;
             renderParticipantsTable(currentParticipants);
         });
@@ -1895,12 +1916,6 @@ document.addEventListener('DOMContentLoaded', function() {
         btn.addEventListener('click', closeModal);
     });
 
-    window.addEventListener('click', e => {
-        if (e.target === participantModal) {
-            closeModal();
-        }
-    });
-
     function closeModal() {
         if (window.adminModal) {
             window.adminModal.close(participantModal);
@@ -1946,11 +1961,6 @@ document.addEventListener('DOMContentLoaded', function() {
     [closeBulkEmailModalBtn, cancelBulkEmailBtn].forEach(btn => {
         if (btn) btn.addEventListener('click', closeBulkEmailModal);
     });
-    if (bulkEmailModal) {
-        bulkEmailModal.addEventListener('click', (e) => {
-            if (e.target === bulkEmailModal && bulkEmailModal.dataset.staticBackdrop !== 'true') closeBulkEmailModal();
-        });
-    }
 
     if (confirmBulkEmailBtn) {
         confirmBulkEmailBtn.addEventListener('click', async () => {
@@ -2070,58 +2080,21 @@ document.addEventListener('DOMContentLoaded', function() {
         console.error('Conference select element not found - cannot attach change event handler');
     }
 
-    // Function to show admin alerts (generic)
+    // Function to show admin alerts (delegated to shared toast in layouts/admin.ejs)
     function showAdminAlert(message, type = 'info', duration = 5000) {
         if (typeof window.showAdminToast === 'function') {
             window.showAdminToast(message, type, duration);
-            return;
         }
-        const container = document.getElementById('alert-container');
-        const alertBox = document.getElementById('alert-box');
-        const alertMessage = document.getElementById('alert-message');
-        const closeButton = document.getElementById('close-alert');
-
-        if (!container || !alertBox || !alertMessage || !closeButton) {
-            console.error('Alert elements not found in the DOM.');
-            return;
-        }
-
-        alertMessage.textContent = message;
-
-        alertBox.classList.remove('bg-blue-100', 'border-blue-500', 'text-blue-700', 'bg-green-100', 'border-green-500', 'text-green-700', 'bg-yellow-100', 'border-yellow-500', 'text-yellow-700', 'bg-red-100', 'border-red-500', 'text-red-700');
-
-        if (type === 'success') {
-            alertBox.classList.add('bg-green-100', 'border-green-500', 'text-green-700');
-        } else if (type === 'error') {
-            alertBox.classList.add('bg-red-100', 'border-red-500', 'text-red-700');
-        } else if (type === 'warning') {
-            alertBox.classList.add('bg-yellow-100', 'border-yellow-500', 'text-yellow-700');
-        } else {
-            alertBox.classList.add('bg-blue-100', 'border-blue-500', 'text-blue-700');
-        }
-
-        container.classList.remove('hidden');
-        let alertTimeout = container.dataset.alertTimeout;
-        if(alertTimeout) clearTimeout(alertTimeout);
-
-        alertTimeout = setTimeout(() => {
-            container.classList.add('hidden');
-        }, duration);
-        container.dataset.alertTimeout = alertTimeout;
-
-        const closeAlertHandler = () => {
-            clearTimeout(alertTimeout);
-            container.classList.add('hidden');
-            closeButton.removeEventListener('click', closeAlertHandler);
-        };
-        closeButton.removeEventListener('click', closeAlertHandler); // Remove previous before adding new
-        closeButton.addEventListener('click', closeAlertHandler);
     }
 
+    const goToNewConference = () => {
+        window.location.href = '/admin/conferences?action=new';
+    };
     if (newConferenceBtn) {
-        newConferenceBtn.addEventListener('click', () => {
-            window.location.href = '/admin/conferences?action=new';
-        });
+        newConferenceBtn.addEventListener('click', goToNewConference);
+    }
+    if (emptyStateNewConfBtn) {
+        emptyStateNewConfBtn.addEventListener('click', goToNewConference);
     }
 
     // --- Premium UX Wiring: Sliding-Pill Tabs, Working Memory Chips, Privacy Mask, Command Palette ---
@@ -2174,7 +2147,6 @@ document.addEventListener('DOMContentLoaded', function() {
             selectedAudienceFilter = 'all';
             selectedQuickFeature = key;
         }
-        if (audienceFilter) audienceFilter.value = selectedAudienceFilter;
         syncQuickChipsUI(key);
         syncKpiCardsUI(key);
         currentPage = 1;

@@ -300,6 +300,16 @@ function resolveUpdatedQrConfig(existingConference, nextSchedule, incomingQrConf
   return incomingQrConfig;
 }
 
+const getOrgBrand = () => ({
+  name: process.env.ORG_NAME || 'Quản Trị Hội Nghị VMMU',
+  logo: process.env.ORG_LOGO || '/images/HVQYicon.png',
+  contactEmail: process.env.ORG_CONTACT_EMAIL || 'Thanhdt@vmmu.edu.vn',
+  internalLabel: process.env.ORG_INTERNAL_LABEL || 'Đại biểu Học viện',
+  internalShortLabel: process.env.ORG_INTERNAL_SHORT_LABEL || 'Học viện',
+  internalKeyword: (process.env.ORG_INTERNAL_KEYWORD || 'học viện').toLowerCase(),
+});
+
+exports._getOrgBrand = getOrgBrand;
 exports._normalizeQrConfig = normalizeQrConfig;
 exports._resolveUpdatedQrConfig = resolveUpdatedQrConfig;
 
@@ -362,6 +372,7 @@ exports.isAuthenticated = async (req, res, next) => {
     req.currentUser = user;
     res.locals.username = user.username;
     res.locals.userRole = user.userRole;
+    res.locals.orgBrand = getOrgBrand();
     return next();
   } catch (error) {
     console.error('Authentication check error:', error);
@@ -495,10 +506,11 @@ exports.showDashboard = async (req, res) => {
     const emailSentCount = participants.filter(p => p.emailSent).length;
 
     // Calculate new stats
+    const orgBrand = getOrgBrand();
     const lunchCount = participants.filter(p => p.lunch === true).length;
     const dinnerCount = participants.filter(p => p.dinner === true).length;
     const transportCount = participants.filter(p => p.transport === true).length;
-    const hocVienCount = participants.filter(p => p.workunit && p.workunit.toLowerCase().includes('học viện')).length;
+    const hocVienCount = participants.filter(p => p.workunit && p.workunit.toLowerCase().includes(orgBrand.internalKeyword)).length;
     const donViNgoaiCount = totalParticipants - hocVienCount;
 
     // Group participants by organization
@@ -518,6 +530,7 @@ exports.showDashboard = async (req, res) => {
       participants,
       conferences,
       selectedConferenceCode,
+      orgBrand,
       username: req.session.username,
       userRole: req.currentUser?.userRole || req.session?.userRole || 'user',
       layout: 'layouts/admin',
@@ -1576,12 +1589,13 @@ exports.getDashboardData = async (req, res) => {
     // Sort by registration time descending for consistent ordering
     const participants = await Participant.find(query).sort({ registrationTime: -1 });
 
+    const orgBrand = getOrgBrand();
     const totalParticipants = participants.length;
     const emailSentCount = participants.filter(p => p.emailSent).length;
     const lunchCount = participants.filter(p => p.lunch === true).length;
     const dinnerCount = participants.filter(p => p.dinner === true).length;
     const transportCount = participants.filter(p => p.transport === true).length;
-    const hocVienCount = participants.filter(p => p.workunit && p.workunit.toLowerCase().includes('học viện')).length;
+    const hocVienCount = participants.filter(p => p.workunit && p.workunit.toLowerCase().includes(orgBrand.internalKeyword)).length;
     const donViNgoaiCount = totalParticipants - hocVienCount;
 
     const participantsWithFormattedId = participants.map(p => {
