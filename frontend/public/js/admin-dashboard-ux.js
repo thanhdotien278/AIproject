@@ -115,7 +115,13 @@
     const participants = Array.isArray(opts.participants) ? opts.participants : [];
     const activeCode = opts.activeCode || '';
     const privacyMasked = Boolean(opts.privacyMasked);
+    const isAdmin = opts.isAdmin !== false;
     const theme = opts.theme === 'dark' ? 'dark' : 'light';
+    const adminOnlyActionIds = new Set([
+      'action-bulk-email',
+      'action-export-excel',
+      'action-new-conference',
+    ]);
 
     const baseActions = [
       {
@@ -167,7 +173,10 @@
       return fields.some((field) => String(field || '').toLowerCase().includes(q));
     };
 
-    const actions = baseActions.filter((item) => matchesQuery([item.label, item.subtitle]));
+    const actions = baseActions.filter((item) => {
+      if (!isAdmin && adminOnlyActionIds.has(item.id)) return false;
+      return matchesQuery([item.label, item.subtitle]);
+    });
 
     const conferenceItems = conferences
       .filter((conf) => conf && conf.code && matchesQuery([conf.name, conf.code]))

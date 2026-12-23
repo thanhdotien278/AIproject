@@ -519,6 +519,7 @@ exports.showDashboard = async (req, res) => {
       conferences,
       selectedConferenceCode,
       username: req.session.username,
+      userRole: req.currentUser?.userRole || req.session?.userRole || 'user',
       layout: 'layouts/admin',
       currentPath: '/admin/dashboard',
       stats: {
@@ -639,7 +640,11 @@ exports.sendBulkEmails = async (req, res) => {
     if (participants.length === 0) {
       return res.status(200).json({
         success: true,
-        message: 'Không có đại biểu nào đang chờ gửi email.'
+        message: 'Không có đại biểu nào đang chờ gửi email.',
+        sentCount: 0,
+        failedCount: 0,
+        totalCount: 0,
+        failedEmails: []
       });
     }
 
@@ -653,6 +658,7 @@ exports.sendBulkEmails = async (req, res) => {
 
     // Send emails to each participant
     let successCount = 0;
+    const failedEmails = [];
     const conferencesByCode = {};
     for (const participant of participants) {
       try {
@@ -662,6 +668,7 @@ exports.sendBulkEmails = async (req, res) => {
         const conference = conferencesByCode[participant.conferenceCode];
         if (!conference) {
           console.error(`Conference not found for ${participant.email}`);
+          failedEmails.push(participant.email);
           continue;
         }
 
@@ -674,13 +681,18 @@ exports.sendBulkEmails = async (req, res) => {
         successCount++;
       } catch (error) {
         console.error(`Error sending email to ${participant.email}:`, error);
+        failedEmails.push(participant.email);
         // Continue with next participant
       }
     }
 
     res.status(200).json({
       success: true,
-      message: `Đã gửi thành công ${successCount}/${participants.length} email xác nhận.`
+      message: `Đã gửi thành công ${successCount}/${participants.length} email xác nhận.`,
+      sentCount: successCount,
+      failedCount: failedEmails.length,
+      totalCount: participants.length,
+      failedEmails
     });
   } catch (error) {
     console.error('Error sending bulk emails:', error);
@@ -1764,6 +1776,24 @@ exports.updateParticipant = async (req, res) => {
       updatedData.rank = normalizeRank(updatedData.rank);
     }
 
+    if (typeof updatedData.email === 'string') {
+      const normalizedEmail = updatedData.email.trim().toLowerCase();
+      updatedData.email = normalizedEmail;
+      if (normalizedEmail && typeof Participant.findOne === 'function') {
+        const duplicate = await Participant.findOne({
+          _id: { $ne: id },
+          conferenceCode: participant.conferenceCode,
+          email: normalizedEmail
+        });
+        if (duplicate) {
+          return res.status(400).json({
+            success: false,
+            message: 'Email này đã được đăng ký bởi đại biểu khác trong cùng hội nghị.'
+          });
+        }
+      }
+    }
+
     // Handle boolean fields properly
     ['speech', 'lunch', 'dinner', 'transport', 'emailSent'].forEach(field => {
       if (updatedData[field] !== undefined) {
@@ -1785,6 +1815,12 @@ exports.updateParticipant = async (req, res) => {
     });
   } catch (error) {
     console.error('Error updating participant:', error);
+    if (error && error.name === 'ValidationError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Dữ liệu đại biểu không hợp lệ. Vui lòng kiểm tra lại các trường thông tin.'
+      });
+    }
     res.status(500).json({
       success: false,
       message: 'Không thể cập nhật thông tin đại biểu. Vui lòng kiểm tra lại dữ liệu và thử lại.'

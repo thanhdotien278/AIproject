@@ -5,6 +5,7 @@
   const activeConfCode = typeof selectedConferenceCode !== 'undefined' && selectedConferenceCode
     ? selectedConferenceCode
     : (typeof conferences !== 'undefined' && conferences.length > 0 ? conferences[0].code : '');
+  const isAdmin = typeof userRole !== 'undefined' && userRole === 'admin';
   const initialConf = (typeof conferences !== 'undefined' && conferences.length > 0)
     ? (conferences.find(c => c.code === activeConfCode) || conferences[0])
     : null;
@@ -64,6 +65,7 @@
     </div>
 
     <!-- Contextual Toggle Action Button -->
+    <% if (isAdmin) { %>
     <div class="flex flex-wrap items-center gap-2.5">
       <button type="button"
               id="toggle-conference-btn"
@@ -82,6 +84,7 @@
         Tạo Hội Nghị Mới
       </button>
     </div>
+    <% } %>
   </div>
 </div>
 
@@ -137,6 +140,7 @@
       </a>
       <a id="open-dashboard-link"
          href="/dashboard"
+         title="Mở bảng thống kê công khai"
          target="_blank"
          rel="noopener noreferrer"
          class="ux-btn-press inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-800 hover:bg-blue-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1">
@@ -338,6 +342,7 @@
           </svg>
           <span>Lệnh</span>
         </button>
+        <% if (isAdmin) { %>
         <a href="/admin/export<%= activeConfCode ? '?conferenceCode=' + encodeURIComponent(activeConfCode) : '' %>" class="ux-btn-press admin-btn-success">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -350,6 +355,7 @@
           </svg>
           <span>Gửi Email hàng loạt</span>
         </button>
+        <% } %>
       </div>
     </div>
 
@@ -463,7 +469,9 @@
             <button type="button" class="send-email-btn min-h-[44px] inline-flex items-center justify-center px-3 py-2 rounded-lg border border-blue-200 bg-blue-50/50 text-xs font-medium text-blue-700 hover:bg-blue-100/70 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" <%= participant.emailSent ? 'disabled' : '' %>>
               <%= participant.emailSent ? 'Đã gửi' : 'Gửi Email' %>
             </button>
+            <% if (isAdmin) { %>
             <button type="button" class="delete-participant-btn min-h-[44px] px-3 ml-auto inline-flex items-center justify-center rounded-lg border border-red-200/80 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="<%= participant.name %>">Xóa</button>
+            <% } %>
           </div>
         </div>
       <% }) %>
@@ -495,7 +503,7 @@
             </td>
           </tr>
         <% } else { %>
-          <% participants.forEach((participant) => { %>
+          <% participants.slice(0, 25).forEach((participant) => { %>
             <% const participantIdToDisplay = participant.displayId || participant.participantId || 'N/A'; %>
             <% const logistics = []; %>
             <% if (participant.lunch) logistics.push('Trưa'); %>
@@ -545,7 +553,9 @@
                   <button type="button" class="send-email-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" <%= participant.emailSent ? 'disabled' : '' %>>
                     <%= participant.emailSent ? 'Đã gửi' : 'Gửi Email' %>
                   </button>
+                  <% if (isAdmin) { %>
                   <button type="button" class="delete-participant-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 ml-2 rounded-lg text-xs font-medium text-red-600 hover:text-red-900 border border-red-200/80 hover:bg-red-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="<%= participant.name %>">Xóa</button>
+                  <% } %>
                 </div>
               </td>
             </tr>
@@ -567,11 +577,11 @@
       <span>dòng/trang</span>
     </div>
     <div class="flex items-center gap-2">
-      <button type="button" id="prev-page-btn" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+      <button type="button" id="prev-page-btn" disabled class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
         Trước
       </button>
       <span id="page-indicator" class="text-xs font-medium text-slate-700 tabular-nums px-2">Trang 1 / <%= Math.max(1, Math.ceil(initialParticipantsList.length / 25)) %></span>
-      <button type="button" id="next-page-btn" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+      <button type="button" id="next-page-btn" <%= initialParticipantsList.length <= 25 ? 'disabled' : '' %> class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
         Sau
       </button>
     </div>
@@ -652,7 +662,11 @@
 
           <div>
             <label for="participant-role" class="block text-sm font-medium text-gray-700 mb-1">Vai trò</label>
-            <input type="text" id="participant-role" name="role" class="admin-input">
+            <select id="participant-role" name="role" class="admin-input">
+              <option value="">Chọn vai trò</option>
+              <option value="Tham dự">Tham dự</option>
+              <option value="Báo cáo viên">Báo cáo viên</option>
+            </select>
           </div>
 
           <div>
@@ -784,6 +798,7 @@
 <script src="/socket.io/socket.io.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const CURRENT_USER_IS_ADMIN = <%= isAdmin ? 'true' : 'false' %>;
     // Existing dashboard JavaScript (event listeners for conference select, buttons, etc.)
     const conferenceSelect = document.getElementById('conference-select');
     const participantsTableBody = document.getElementById('participants-table-body');
@@ -870,6 +885,9 @@ document.addEventListener('DOMContentLoaded', function() {
     let pageSize = 25;
     let cmdActiveIndex = 0;
     let cmdFlatItems = [];
+    let lastEmailSentCount = <%= initialEmailSent %>;
+    let realtimeRefreshTimer = null;
+    let bulkEmailDefaultConfirmLabel = 'Gửi Email';
 
     const isHocVienParticipant = (p) => Boolean(p && p.workunit && p.workunit.toLowerCase().includes('học viện'));
 
@@ -992,7 +1010,7 @@ document.addEventListener('DOMContentLoaded', function() {
             confirmToggleConfBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
 
             try {
-                const response = await fetch(`/admin/api/conferences/${code}/${action}`, {
+                const response = await fetch(`/admin/api/conferences/${encodeURIComponent(code)}/${action}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' }
                 });
@@ -1005,7 +1023,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     } else {
                         showAdminAlert(`Đã đóng đăng ký cho hội nghị "${name}" (${code}).`, 'warning');
                     }
-                    fetchDashboardData(code);
+                    fetchDashboardData(code, { silent: true });
                 } else {
                     showAdminAlert(data.message || 'Không thể cập nhật trạng thái hội nghị.', 'error');
                 }
@@ -1054,11 +1072,20 @@ document.addEventListener('DOMContentLoaded', function() {
         const currentSelectedConference = conferenceSelect.value;
         // Update only if the payload matches the currently selected conference (including 'all')
         if (updatedStats && updatedStats.conferenceCode === currentSelectedConference) {
-            const s = updatedStats.stats || updatedStats;
-            updateStatsDisplay(s);
+            const rawStats = updatedStats.stats || updatedStats;
+            const normalizedStats = (rawStats && rawStats.totalSource === 'manual' && rawStats.totalRegisteredFromParticipants !== undefined)
+                ? { ...rawStats, totalParticipants: Number(rawStats.totalRegisteredFromParticipants) || 0 }
+                : rawStats;
+            updateStatsDisplay(normalizedStats);
             if (updatedStats.participants) {
                 currentParticipants = updatedStats.participants;
                 renderParticipantsTable(updatedStats.participants);
+            } else {
+                // Socket payload không kèm danh sách đại biểu: debounce để đồng bộ bảng từ API
+                clearTimeout(realtimeRefreshTimer);
+                realtimeRefreshTimer = setTimeout(() => {
+                    fetchDashboardData(currentSelectedConference, { silent: true });
+                }, 600);
             }
             if (updatedStats.conferenceDetails && updatedStats.conferenceCode !== 'all') {
                 updateConferenceInfoDisplay(updatedStats.conferenceDetails);
@@ -1168,7 +1195,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
-        fetch(`/admin/api/dashboard-data?conferenceCode=${conferenceCode}`)
+        fetch(`/admin/api/dashboard-data?conferenceCode=${encodeURIComponent(conferenceCode)}`)
             .then(response => {
                 if (!response.ok) {
                     throw new Error(`HTTP error ${response.status}`);
@@ -1196,7 +1223,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
 
                     if (exportExcelBtn) {
-                        exportExcelBtn.href = `/admin/export?conferenceCode=${conferenceCode}`;
+                        exportExcelBtn.href = `/admin/export?conferenceCode=${encodeURIComponent(conferenceCode)}`;
                     }
                 } else {
                     showAdminAlert(data.message || 'Không thể tải dữ liệu bảng điều khiển.', 'error');
@@ -1247,7 +1274,13 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updateStatsDisplay(stats) {
-        const s = stats || {};
+        const raw = stats || {};
+        if (raw.emailSentCount !== undefined) {
+            lastEmailSentCount = Number(raw.emailSentCount) || 0;
+        }
+        const s = raw.emailSentCount !== undefined
+            ? raw
+            : { ...raw, emailSentCount: lastEmailSentCount };
         const roll = UX.animateRollingNumber || ((el, val) => { if (el) el.textContent = val; });
         roll(totalRegistrationsEl, s.totalParticipants || 0);
         roll(lunchCountEl, s.lunchCount || 0);
@@ -1489,7 +1522,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             <button type="button" class="ux-btn-press send-email-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium text-blue-600 hover:text-blue-800 hover:bg-blue-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" ${participant.emailSent ? 'disabled' : ''}>
                                 ${participant.emailSent ? 'Đã gửi' : 'Gửi Email'}
                             </button>
-                            <button type="button" class="ux-btn-press delete-participant-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 ml-2 rounded-lg text-xs font-medium text-red-600 hover:text-red-900 border border-red-200/80 hover:bg-red-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="${escapedName}">Xóa</button>
+                            ${CURRENT_USER_IS_ADMIN ? `<button type="button" class="ux-btn-press delete-participant-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 ml-2 rounded-lg text-xs font-medium text-red-600 hover:text-red-900 border border-red-200/80 hover:bg-red-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="${escapedName}">Xóa</button>` : ''}
                         </div>
                     </td>
                 </tr>
@@ -1522,7 +1555,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             <button type="button" class="ux-btn-press send-email-btn min-h-[44px] inline-flex items-center justify-center px-3 py-2 rounded-lg border border-blue-200 bg-blue-50/50 text-xs font-medium text-blue-700 hover:bg-blue-100/70 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1" ${participant.emailSent ? 'disabled' : ''}>
                                 ${participant.emailSent ? 'Đã gửi' : 'Gửi Email'}
                             </button>
-                            <button type="button" class="ux-btn-press delete-participant-btn min-h-[44px] px-3 ml-auto inline-flex items-center justify-center rounded-lg border border-red-200/80 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="${escapedName}">Xóa</button>
+                            ${CURRENT_USER_IS_ADMIN ? `<button type="button" class="ux-btn-press delete-participant-btn min-h-[44px] px-3 ml-auto inline-flex items-center justify-center rounded-lg border border-red-200/80 text-xs font-medium text-red-600 hover:bg-red-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="${escapedName}">Xóa</button>` : ''}
                         </div>
                     </div>
                 `;
@@ -1625,7 +1658,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     el.classList.add('bg-emerald-100', 'text-emerald-800');
                     el.textContent = 'Đã gửi';
                 });
-                fetchDashboardData(conferenceSelect.value);
+                fetchDashboardData(conferenceSelect.value, { silent: true });
             } else {
                 showAdminAlert(result.message || 'Không thể gửi email.', 'error');
                 button.disabled = false;
@@ -1649,9 +1682,10 @@ document.addEventListener('DOMContentLoaded', function() {
             <div class="ux-modal-panel bg-white rounded-2xl p-6 max-w-md w-full mx-4 shadow-2xl">
                 <h3 id="delete-participant-modal-title" class="text-lg font-bold text-gray-900 mb-3">Xác nhận xóa đại biểu</h3>
                 <p class="text-sm text-gray-700 mb-5">Bạn có chắc chắn muốn xóa đại biểu <strong>${escapeHtml(participantName)}</strong>? Hành động này không thể hoàn tác.</p>
+                <p class="delete-error-msg hidden text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2 mb-4" role="alert"></p>
                 <div class="flex justify-end gap-2">
-                    <button type="button" data-modal-close class="btn-cancel border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium py-2 px-4 rounded-lg">Hủy</button>
-                    <button type="button" class="btn-confirm bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg">Xóa</button>
+                    <button type="button" data-modal-close class="btn-cancel border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-medium py-2 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">Hủy</button>
+                    <button type="button" class="btn-confirm bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed">Xóa</button>
                 </div>
             </div>
         `;
@@ -1661,6 +1695,11 @@ document.addEventListener('DOMContentLoaded', function() {
             window.adminModal.open(confirmBox);
         }
 
+        const cancelBtn = confirmBox.querySelector('.btn-cancel');
+        const confirmBtn = confirmBox.querySelector('.btn-confirm');
+        const errorMsgEl = confirmBox.querySelector('.delete-error-msg');
+        let isDeleting = false;
+
         const cleanup = () => {
             if (window.adminModal) {
                 window.adminModal.close(confirmBox);
@@ -1669,31 +1708,55 @@ document.addEventListener('DOMContentLoaded', function() {
         };
 
         confirmBox.addEventListener('click', (e) => {
-            if (e.target === confirmBox) cleanup();
+            if (e.target === confirmBox && !isDeleting) cleanup();
         });
-        confirmBox.querySelector('.btn-cancel').addEventListener('click', cleanup);
+        cancelBtn.addEventListener('click', () => {
+            if (!isDeleting) cleanup();
+        });
 
-        const confirmBtn = confirmBox.querySelector('.btn-confirm');
         confirmBtn.addEventListener('click', async () => {
+            if (isDeleting) return;
+            isDeleting = true;
+            confirmBox.dataset.staticBackdrop = 'true';
+            cancelBtn.disabled = true;
             confirmBtn.disabled = true;
             confirmBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
+            if (errorMsgEl) {
+                errorMsgEl.classList.add('hidden');
+                errorMsgEl.textContent = '';
+            }
             try {
                 const response = await fetch(`/admin/api/participants/${participantId}`, {
                     method: 'DELETE'
                 });
                 const result = await response.json();
                 if (result.success) {
+                    cleanup();
                     document.querySelectorAll(`[data-id="${participantId}"]`).forEach((el) => el.classList.add('ux-row-deleting'));
                     showAdminAlert('Đã xóa đại biểu thành công.', 'success');
-                    setTimeout(() => fetchDashboardData(conferenceSelect.value), 240);
+                    setTimeout(() => fetchDashboardData(conferenceSelect.value, { silent: true }), 240);
                 } else {
-                    showAdminAlert(result.message || 'Không thể xóa đại biểu.', 'error');
+                    const message = result.message || 'Không thể xóa đại biểu.';
+                    if (errorMsgEl) {
+                        errorMsgEl.textContent = message;
+                        errorMsgEl.classList.remove('hidden');
+                    }
+                    showAdminAlert(message, 'error');
                 }
             } catch (error) {
                 console.error('Error deleting participant:', error);
-                showAdminAlert('Đã xảy ra lỗi khi xóa đại biểu.', 'error');
+                const message = 'Đã xảy ra lỗi khi xóa đại biểu. Vui lòng thử lại.';
+                if (errorMsgEl) {
+                    errorMsgEl.textContent = message;
+                    errorMsgEl.classList.remove('hidden');
+                }
+                showAdminAlert(message, 'error');
             } finally {
-                cleanup();
+                isDeleting = false;
+                delete confirmBox.dataset.staticBackdrop;
+                cancelBtn.disabled = false;
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Xóa';
             }
         });
     }
@@ -1731,7 +1794,17 @@ document.addEventListener('DOMContentLoaded', function() {
                     targetAudienceSelect.appendChild(dynamicOpt);
                 }
                 targetAudienceSelect.value = targetAudienceValue;
-                document.getElementById('participant-role').value = participant.role || '';
+                const roleSelect = document.getElementById('participant-role');
+                Array.from(roleSelect.querySelectorAll('option[data-dynamic-option="true"]')).forEach(opt => opt.remove());
+                const roleValue = participant.role || '';
+                if (roleValue && !Array.from(roleSelect.options).some(o => o.value === roleValue)) {
+                    const dynamicRoleOpt = document.createElement('option');
+                    dynamicRoleOpt.value = roleValue;
+                    dynamicRoleOpt.textContent = roleValue;
+                    dynamicRoleOpt.dataset.dynamicOption = 'true';
+                    roleSelect.appendChild(dynamicRoleOpt);
+                }
+                roleSelect.value = roleValue;
                 document.getElementById('participant-feedback').value = participant.feedback || '';
                 document.getElementById('participant-questions').value = participant.questions || '';
 
@@ -1805,7 +1878,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (result.success) {
                 closeModal();
                 showAdminAlert('Đã cập nhật thông tin đại biểu.', 'success');
-                fetchDashboardData(conferenceSelect.value);
+                fetchDashboardData(conferenceSelect.value, { silent: true });
             } else {
                 showAdminAlert(result.message || 'Không thể cập nhật thông tin đại biểu.', 'error');
             }
@@ -1860,7 +1933,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
             bulkEmailModalMessage.textContent = `Gửi email xác nhận tới ${pendingCount}/${totalCount} đại biểu chưa nhận email của hội nghị ${selectedConference}?`;
-            confirmBulkEmailBtn.textContent = `Gửi ${pendingCount} Email`;
+            bulkEmailDefaultConfirmLabel = `Gửi ${pendingCount} Email`;
+            confirmBulkEmailBtn.textContent = bulkEmailDefaultConfirmLabel;
             if (window.adminModal) {
                 window.adminModal.open(bulkEmailModal, sendBulkEmailsBtn);
             } else {
@@ -1874,7 +1948,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     if (bulkEmailModal) {
         bulkEmailModal.addEventListener('click', (e) => {
-            if (e.target === bulkEmailModal) closeBulkEmailModal();
+            if (e.target === bulkEmailModal && bulkEmailModal.dataset.staticBackdrop !== 'true') closeBulkEmailModal();
         });
     }
 
@@ -1885,7 +1959,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
             confirmBulkEmailBtn.disabled = true;
             confirmBulkEmailBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
-            sendBulkEmailsBtn.disabled = true;
+            if (sendBulkEmailsBtn) sendBulkEmailsBtn.disabled = true;
+            if (cancelBulkEmailBtn) cancelBulkEmailBtn.disabled = true;
+            if (closeBulkEmailModalBtn) closeBulkEmailModalBtn.disabled = true;
+            if (bulkEmailModal) bulkEmailModal.dataset.staticBackdrop = 'true';
 
             try {
                 const response = await fetch('/admin/send-bulk-emails', {
@@ -1899,7 +1976,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (result.success) {
                     closeBulkEmailModal();
                     showAdminAlert(result.message || 'Đã gửi email hàng loạt thành công!', 'success');
-                    fetchDashboardData(selectedConference);
+                    fetchDashboardData(selectedConference, { silent: true });
                 } else {
                     showAdminAlert(result.message || 'Không thể gửi email hàng loạt.', 'error');
                 }
@@ -1908,13 +1985,22 @@ document.addEventListener('DOMContentLoaded', function() {
                 showAdminAlert('Đã xảy ra lỗi khi gửi email hàng loạt.', 'error');
             } finally {
                 confirmBulkEmailBtn.disabled = false;
-                confirmBulkEmailBtn.textContent = 'Gửi Email';
-                sendBulkEmailsBtn.disabled = false;
+                confirmBulkEmailBtn.textContent = bulkEmailDefaultConfirmLabel;
+                if (sendBulkEmailsBtn) sendBulkEmailsBtn.disabled = false;
+                if (cancelBulkEmailBtn) cancelBulkEmailBtn.disabled = false;
+                if (closeBulkEmailModalBtn) closeBulkEmailModalBtn.disabled = false;
+                if (bulkEmailModal) delete bulkEmailModal.dataset.staticBackdrop;
             }
         });
     }
 
     if (copyRegisterLinkBtn) {
+        const copyIconEl = copyRegisterLinkBtn.querySelector('[data-copy-icon]');
+        const copyLabelEl = copyRegisterLinkBtn.querySelector('[data-copy-label]');
+        const defaultCopyIconHtml = copyIconEl ? copyIconEl.innerHTML : '';
+        const defaultCopyLabelText = copyLabelEl ? copyLabelEl.textContent : '';
+        let copyResetTimer = null;
+
         copyRegisterLinkBtn.addEventListener('click', async function() {
             const code = (copyRegisterLinkBtn.dataset.code || '').trim();
             const registerUrl = code
@@ -1950,16 +2036,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (copied) {
                 showAdminAlert('Đã sao chép đường dẫn đăng ký công khai.', 'success');
-                const iconEl = copyRegisterLinkBtn.querySelector('[data-copy-icon]');
-                const labelEl = copyRegisterLinkBtn.querySelector('[data-copy-label]');
-                if (iconEl && labelEl) {
-                    const prevIcon = iconEl.innerHTML;
-                    const prevLabel = labelEl.textContent;
-                    iconEl.innerHTML = '<svg class="h-4 w-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle class="ux-tick-circle" cx="12" cy="12" r="9"/><path class="ux-tick-check" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>';
-                    labelEl.textContent = 'Đã sao chép';
-                    setTimeout(() => {
-                        iconEl.innerHTML = prevIcon;
-                        labelEl.textContent = prevLabel;
+                if (copyIconEl && copyLabelEl) {
+                    clearTimeout(copyResetTimer);
+                    copyIconEl.innerHTML = '<svg class="h-4 w-4 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle class="ux-tick-circle" cx="12" cy="12" r="9"/><path class="ux-tick-check" stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>';
+                    copyLabelEl.textContent = 'Đã sao chép';
+                    copyResetTimer = setTimeout(() => {
+                        copyIconEl.innerHTML = defaultCopyIconHtml;
+                        copyLabelEl.textContent = defaultCopyLabelText;
                     }, 1800);
                 }
             } else {
@@ -2166,7 +2249,8 @@ document.addEventListener('DOMContentLoaded', function() {
             participants: currentParticipants,
             activeCode: conferenceSelect ? conferenceSelect.value : '',
             privacyMasked,
-            theme
+            theme,
+            isAdmin: CURRENT_USER_IS_ADMIN
         });
 
         cmdFlatItems = [
@@ -2317,6 +2401,9 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
     });
+
+    // Gắn listener cho các dòng SSR ngay khi khởi tạo
+    addTableActionListeners();
 
     // Initial fetch based on selected conference (if any)
     if (conferenceSelect && conferenceSelect.value) {

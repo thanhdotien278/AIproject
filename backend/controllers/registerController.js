@@ -324,6 +324,7 @@ function calculateStatsFromParticipants(participants, totals = {}) {
   const lunchCount = participants.filter(p => p.lunch === true).length;
   const dinnerCount = participants.filter(p => p.dinner === true).length;
   const transportCount = participants.filter(p => p.transport === true).length;
+  const emailSentCount = participants.filter(p => p.emailSent === true).length;
   const internalCount = participants.filter(p => {
     const workunit = (p.workunit || p.workUnit || '').toLowerCase();
     return workunit.includes('học viện');
@@ -348,6 +349,7 @@ function calculateStatsFromParticipants(participants, totals = {}) {
     notCheckedInPercent,
     internalCount,
     externalCount,
+    emailSentCount,
     lunchCount,
     dinnerCount,
     transportCount,
