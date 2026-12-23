@@ -179,62 +179,63 @@ describe('adminController exportToExcel', () => {
   });
 
   test('exports a formatted XLSX matching the sample template and cleans up the temp file', async () => {
+    // Synthetic demo data only; dummy phone numbers are deliberately non-dialable.
     const sampleParticipants = [
       {
-        participantId: '0077',
-        name: 'Nguyen anh',
-        phone: '0985834566',
+        participantId: '0091',
+        name: 'Đại biểu Demo A',
+        phone: '0000000001',
         rank: '3//',
         academic: 'PGS, TS',
-        position: 'PGĐ',
-        workunit: 'Đơn vị ngoài - Hvktqs',
+        position: 'Chức vụ Demo A',
+        workunit: 'Đơn vị Demo A',
         targetAudience: '',
-        email: 'nguyrnanh@example.com',
+        email: 'demo-a@example.com',
         role: 'Tham dự',
         speech: true,
         lunch: false,
         dinner: true,
         transport: false,
-        registrationDate: new Date('2026-12-21T01:21:08.000Z'),
+        registrationDate: new Date('2026-12-30T17:01:00.000Z'),
         emailSent: true,
-        conferenceCode: 'CONF2026'
+        conferenceCode: 'DEMO2026'
       },
       {
-        participantId: '0076',
-        name: 'Cấn Văn Mão',
-        phone: '0368422940',
+        participantId: '0092',
+        name: 'Đại biểu Demo B',
+        phone: '0000000002',
         rank: 'Đại tá',
         academic: 'PGS.',
-        position: 'CNBM',
-        workunit: 'Học viện - Bộ môn Sinh lý bệnh',
+        position: 'Chức vụ Demo B',
+        workunit: 'Đơn vị Demo B',
         targetAudience: '',
-        email: 'canvanmao@example.com',
+        email: 'demo-b@example.com',
         role: 'Tham dự',
         speech: false,
         lunch: true,
         dinner: true,
         transport: true,
-        registrationDate: new Date('2025-05-31T03:35:59.000Z'),
+        registrationDate: new Date('2026-12-31T17:00:00.000Z'),
         emailSent: true,
-        conferenceCode: 'CONF2026'
+        conferenceCode: 'DEMO2026'
       }
     ];
 
     const { adminController, findMock, findOneConferenceMock } = setupExportMocks({
       participants: sampleParticipants,
       conference: {
-        code: 'CONF2026',
-        name: 'Hội nghị đào tạo y dược thường niên lần thứ 14 năm 2025'
+        code: 'DEMO2026',
+        name: 'Hội nghị Demo 2026'
       }
     });
 
     const { res, downloadedPath, fileBuffer, downloadCallback } = await runExport(
       adminController,
-      { conferenceCode: 'CONF2026' }
+      { conferenceCode: 'DEMO2026' }
     );
 
-    expect(findMock).toHaveBeenCalledWith({ conferenceCode: 'CONF2026' });
-    expect(findOneConferenceMock).toHaveBeenCalledWith({ code: 'CONF2026' });
+    expect(findMock).toHaveBeenCalledWith({ conferenceCode: 'DEMO2026' });
+    expect(findOneConferenceMock).toHaveBeenCalledWith({ code: 'DEMO2026' });
     expect(res.download).toHaveBeenCalledTimes(1);
     expect(downloadedPath).toMatch(/conference_participants_\d+\.xlsx$/);
     expect(fileBuffer.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04]))).toBe(true);
@@ -248,7 +249,7 @@ describe('adminController exportToExcel', () => {
     expect(sheetXml).toContain('<mergeCell ref="F2:I2"/>');
     expect(sheetXml).toContain('<autoFilter ref="A4:P6"/>');
 
-    expect(cells.A1.value).toBe('Hội nghị đào tạo y dược thường niên lần thứ 14 năm 2025');
+    expect(cells.A1.value).toBe('Hội nghị Demo 2026');
     expect(cells.B2.value).toBe('Học viện Quân y');
     expect(cells.F2.value).toMatch(/^Ngày \d{2}\/\d{2}\/\d{4}$/);
 
@@ -266,19 +267,27 @@ describe('adminController exportToExcel', () => {
     });
 
     // Data rows values, text format '@' on STT, Vietnam time (UTC+7), and zebra striping
-    expect(cells.A5.value).toBe('0077');
-    expect(cells.A6.value).toBe('0076');
+    expect(cells.A5.value).toBe('0091');
+    expect(cells.A6.value).toBe('0092');
     expect(styles.cellXfs[cells.A5.styleIndex].numFmtId).toBe(49);
     expect(styles.cellXfs[cells.A6.styleIndex].numFmtId).toBe(49);
 
-    expect(cells.C5.value).toBe('0985834566');
+    expect(cells.B5.value).toBe('Đại biểu Demo A');
+    expect(cells.B6.value).toBe('Đại biểu Demo B');
+    expect(cells.C5.value).toBe('0000000001');
+    expect(cells.C6.value).toBe('0000000002');
+    expect(cells.F5.value).toBe('Chức vụ Demo A');
+    expect(cells.F6.value).toBe('Chức vụ Demo B');
+    expect(cells.G5.value).toBe('Đơn vị Demo A');
+    expect(cells.G6.value).toBe('Đơn vị Demo B');
     expect(cells.D5.value).toBe('Thượng tá');
     expect(cells.E5.value).toBe('PGS. TS.');
-    expect(cells.I5.value).toBe('nguyrnanh@example.com');
+    expect(cells.I5.value).toBe('demo-a@example.com');
+    expect(cells.I6.value).toBe('demo-b@example.com');
     expect(cells.K5.value).toBe('Yes');
     expect(cells.L5.value).toBe('No');
-    expect(cells.O5.value).toBe('21/12/2026, 08:21:08');
-    expect(cells.O6.value).toBe('31/05/2025, 10:35:59');
+    expect(cells.O5.value).toBe('31/12/2026, 00:01:00');
+    expect(cells.O6.value).toBe('01/01/2027, 00:00:00');
 
     // Row 5 (odd data row) has no zebra fill; Row 6 (even data row, including blank H6) has #F2F6FC
     COLUMNS.forEach((col) => {
