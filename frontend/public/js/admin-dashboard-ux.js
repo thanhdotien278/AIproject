@@ -9,6 +9,18 @@
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   const THEME_STORAGE_KEY = 'vmmu-admin-theme';
 
+  function maskEmailAddress(email) {
+    const raw = String(email == null ? '' : email).trim();
+    if (!raw) return '-';
+    const atIndex = raw.indexOf('@');
+    if (atIndex === -1) return '••••••';
+    const local = raw.slice(0, atIndex);
+    const domain = raw.slice(atIndex + 1);
+    if (!local || !domain) return '••••••';
+    const visible = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 2);
+    return `${visible}***@${domain}`;
+  }
+
   function escapeHtml(value) {
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
@@ -316,6 +328,7 @@
 
   return {
     THEME_STORAGE_KEY,
+    maskEmailAddress,
     escapeHtml,
     formatRelativeOrFullDate,
     highlightMatchHtml,
