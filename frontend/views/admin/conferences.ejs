@@ -151,6 +151,8 @@
                 data-conference-code="<%= conference.code %>"
                 data-conference-name="<%= conference.name %>"
                 data-conference-status="<%= statusKey %>"
+                data-conference-registered="<%= registeredCount %>"
+                data-conference-documents="<%= docCount %>"
                 data-conference-search="<%= searchText %>">
               <td class="px-4 py-3.5 align-top whitespace-normal break-words min-w-[200px] text-sm">
                 <div class="font-medium text-gray-900 leading-snug"><%= conference.name %></div>
@@ -224,7 +226,7 @@
                       Dashboard
                     </a>
                     <span class="text-slate-300" aria-hidden="true">·</span>
-                    <button type="button" class="text-indigo-600 hover:text-indigo-900 edit-conference-btn" data-id="<%= conference._id %>" data-conference-name="<%= conference.name %>">Sửa</button>
+                    <button type="button" class="inline-flex items-center text-indigo-600 hover:text-indigo-900 edit-conference-btn disabled:opacity-60 disabled:cursor-not-allowed" data-id="<%= conference._id %>" data-conference-name="<%= conference.name %>">Sửa</button>
                     <button type="button" class="text-red-600 hover:text-red-900 delete-conference-btn" data-id="<%= conference._id %>" data-conference-name="<%= conference.name %>">Xóa</button>
                   </div>
                 </div>
@@ -243,6 +245,8 @@
                data-conference-code="<%= conference.code %>"
                data-conference-name="<%= conference.name %>"
                data-conference-status="<%= statusKey %>"
+               data-conference-registered="<%= registeredCount %>"
+               data-conference-documents="<%= docCount %>"
                data-conference-search="<%= searchText %>">
         <div class="flex items-start justify-between gap-2.5">
           <h2 class="min-w-0 flex-1 text-base font-semibold text-slate-900 leading-snug break-words"><%= conference.name %></h2>
@@ -324,7 +328,7 @@
           </div>
           <div class="flex items-center gap-2.5">
             <button type="button"
-                    class="edit-conference-btn ux-row-action-edit ux-row-action-card min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1"
+                    class="edit-conference-btn ux-row-action-edit ux-row-action-card min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-not-allowed"
                     data-id="<%= conference._id %>"
                     data-conference-name="<%= conference.name %>"
                     aria-label="Sửa hội nghị <%= conference.name %>">
@@ -1050,6 +1054,121 @@
   </div>
 </div>
 <!-- End Add/Edit Conference Modal -->
+
+<!-- Delete Conference Confirmation Modal (F3) -->
+<div id="delete-conference-modal"
+     class="fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 z-50 hidden"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="delete-conference-modal-title"
+     aria-describedby="delete-conference-modal-description">
+  <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl ring-1 ring-slate-900/10 max-w-lg w-full overflow-hidden">
+    <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="h-9 w-9 rounded-xl bg-red-50 border border-red-200 text-red-600 inline-flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+        </span>
+        <h2 id="delete-conference-modal-title" class="text-lg font-bold text-slate-900 truncate">Xác nhận xóa hội nghị</h2>
+      </div>
+      <button type="button"
+              id="close-delete-conference-modal-btn"
+              data-modal-close
+              aria-label="Đóng"
+              class="h-10 w-10 rounded-xl inline-flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 disabled:opacity-50 disabled:cursor-not-allowed">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="px-5 sm:px-6 py-5 space-y-4">
+      <p id="delete-conference-modal-description" class="text-sm text-slate-700">
+        Hành động này sẽ xóa vĩnh viễn cấu hình hội nghị cùng các tệp đính kèm và không thể hoàn tác.
+      </p>
+
+      <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-medium text-slate-500">Hội nghị sẽ xóa</p>
+          <p id="delete-conference-name" class="mt-0.5 text-sm font-semibold text-slate-900 break-words leading-snug"></p>
+        </div>
+        <span id="delete-conference-code"
+              class="ux-font-mono shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-white text-slate-700 border border-slate-200 tracking-wide"></span>
+      </div>
+
+      <div id="delete-conference-active-warning"
+           class="hidden rounded-xl border border-red-300 bg-red-50 px-3.5 py-3 flex items-start gap-2.5 text-sm text-red-800"
+           role="alert">
+        <svg class="h-5 w-5 text-red-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+        </svg>
+        <div class="min-w-0">
+          <p class="font-semibold text-red-900">Hội nghị đang mở đăng ký đón đại biểu!</p>
+          <p class="mt-0.5 text-xs text-red-800 leading-relaxed">
+            Xóa ngay lúc này có thể làm gián đoạn đại biểu đang quét QR check-in. Nên đóng đăng ký trước khi xóa.
+          </p>
+        </div>
+      </div>
+
+      <div id="delete-conference-impact" class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Phạm vi ảnh hưởng</p>
+        <ul class="space-y-1.5 text-sm text-slate-700">
+          <li class="flex items-start justify-between gap-2">
+            <span>Đại biểu đã đăng ký</span>
+            <span class="text-right tabular-nums">
+              <strong id="delete-conference-registered-count" class="font-semibold text-slate-900">0</strong>
+              <span class="text-xs text-slate-500 block" id="delete-conference-registered-note">Chưa có đại biểu đăng ký</span>
+            </span>
+          </li>
+          <li class="flex items-start justify-between gap-2 pt-1.5 border-t border-slate-100">
+            <span>Tài liệu đính kèm</span>
+            <span class="text-right tabular-nums">
+              <strong id="delete-conference-documents-count" class="font-semibold text-slate-900">0</strong>
+              <span class="text-xs text-slate-500 block" id="delete-conference-documents-note">Không có tệp đính kèm</span>
+            </span>
+          </li>
+        </ul>
+      </div>
+
+      <div id="delete-conference-code-guard" class="hidden space-y-1.5">
+        <label for="delete-conference-code-input" class="block text-sm font-medium text-slate-800">
+          Nhập mã hội nghị <strong id="delete-conference-code-expected" class="ux-font-mono px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-900"></strong> để mở khóa xóa vĩnh viễn
+        </label>
+        <input type="text"
+               id="delete-conference-code-input"
+               class="admin-input ux-font-mono uppercase tracking-wider text-base sm:text-sm min-h-[44px]"
+               autocomplete="off"
+               spellcheck="false"
+               placeholder="Nhập mã hội nghị..."
+               aria-describedby="delete-conference-code-hint">
+        <p id="delete-conference-code-hint" class="text-xs text-slate-600">
+          Khớp chính xác mã 4 ký tự (không phân biệt chữ hoa, chữ thường).
+        </p>
+      </div>
+
+      <div id="delete-conference-error"
+           class="hidden rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-sm text-red-800 break-words"
+           role="alert"></div>
+    </div>
+
+    <div class="px-5 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50/90 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+      <button type="button"
+              id="cancel-delete-conference-btn"
+              data-modal-close
+              data-initial-focus
+              class="admin-btn-secondary w-full sm:w-auto min-h-[44px] sm:min-h-0">
+        Hủy
+      </button>
+      <button type="button"
+              id="confirm-delete-conference-btn"
+              class="admin-btn-danger w-full sm:w-auto min-h-[44px] sm:min-h-0">
+        Xóa vĩnh viễn
+      </button>
+    </div>
+  </div>
+</div>
+<!-- End Delete Conference Confirmation Modal -->
 
 <%- contentFor('script') %>
 <script src="/js/conference-wizard.js"></script>
@@ -3153,30 +3272,40 @@
       });
     });
 
-    // --- Edit Conference --- 
+    // --- Edit Conference (F10: loading state & double-click prevention) ---
     const editButtons = document.querySelectorAll('.edit-conference-btn');
+    let isLoadingConferenceForEdit = false;
+
     editButtons.forEach(button => {
       button.addEventListener('click', async () => {
+        if (isLoadingConferenceForEdit) return;
         const conferenceId = button.dataset.id;
-        console.log(`Editing conference ID: ${conferenceId}`);
-        
+        if (!conferenceId) return;
+
+        isLoadingConferenceForEdit = true;
+        const originalHtml = button.innerHTML;
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+        button.innerHTML = '<span class="inline-flex items-center gap-1.5"><svg class="animate-spin h-3.5 w-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>Đang tải...</span></span>';
+
+        let authExpired = false;
         try {
-          const response = await fetch(`/admin/api/conferences/${conferenceId}`, {
+          const response = await fetch(`/admin/api/conferences/${encodeURIComponent(conferenceId)}`, {
             headers: { Accept: 'application/json' }
           });
           const parsed = await readAdminJsonResponse(response);
           if (parsed.authExpired) {
+            authExpired = true;
             return;
           }
           if (!response.ok) {
             const errorData = parsed.data || {};
-            throw new Error(errorData.message || `Failed to fetch conference data (status ${response.status})`);
+            throw new Error(errorData.message || `Không thể tải dữ liệu hội nghị (HTTP ${response.status})`);
           }
           
           const result = parsed.data;
           if (result.success && result.conference) {
             const conf = result.conference;
-            console.log('Fetched conference data:', conf);
 
             // Populate the modal
             clearValidationErrors();
@@ -3227,61 +3356,254 @@
 
             conferenceModal.classList.remove('hidden');
           } else {
-            throw new Error(result.message || 'Invalid data received from server');
+            throw new Error(result.message || 'Dữ liệu hội nghị trả về không hợp lệ');
           }
         } catch (error) {
           console.error('Error fetching conference for edit:', error);
-          notify(`Lỗi tải dữ liệu hội nghị: ${error.message}`, 'error');
-        }
-      });
-    });
-
-    // --- Delete Conference --- 
-    const deleteButtons = document.querySelectorAll('.delete-conference-btn');
-    deleteButtons.forEach(button => {
-      button.addEventListener('click', async () => {
-        const conferenceId = button.dataset.id;
-        const conferenceItem = button.closest('[data-conference-name]');
-        const conferenceName = (
-          button.dataset.conferenceName
-          || conferenceItem?.dataset?.conferenceName
-          || 'này'
-        ).trim();
-
-        if (confirm(`Bạn có chắc chắn muốn xóa hội nghị "${conferenceName}" không?\nHành động này không thể hoàn tác.`)) {
-          console.log(`Deleting conference ID: ${conferenceId}`);
-          try {
-            const response = await fetch(`/admin/conferences/delete/${conferenceId}`, {
-              method: 'DELETE',
-              headers: { Accept: 'application/json' }
-            });
-
-            const parsed = await readAdminJsonResponse(response);
-            if (parsed.authExpired) {
-              return;
-            }
-            const result = parsed.data;
-
-            if (response.ok && result.success) {
-              // Option 1: Simple page reload (easiest, shows flash message)
-              window.location.reload(); 
-
-              // Option 2: Remove row dynamically (faster UX, needs separate message display)
-              // if (conferenceRow) {
-              //   conferenceRow.remove();
-              // }
-              // alert(result.message); // Show success message differently
-              
-            } else {
-              throw new Error(result.message || `Failed to delete conference (status ${response.status})`);
-            }
-          } catch (error) {
-            console.error('Error deleting conference:', error);
-            notify(`Lỗi xóa hội nghị: ${error.message}`, 'error');
+          notify(`Lỗi tải dữ liệu hội nghị: ${error.message || 'Không thể kết nối máy chủ.'}`, 'error');
+        } finally {
+          if (!authExpired) {
+            button.disabled = false;
+            button.removeAttribute('aria-busy');
+            button.innerHTML = originalHtml;
+            isLoadingConferenceForEdit = false;
           }
         }
       });
     });
+
+    // --- Delete Conference (F3: safe confirmation modal & high-stakes guardrail) ---
+    const deleteConferenceModal = document.getElementById('delete-conference-modal');
+    const closeDeleteConferenceModalBtn = document.getElementById('close-delete-conference-modal-btn');
+    const cancelDeleteConferenceBtn = document.getElementById('cancel-delete-conference-btn');
+    const confirmDeleteConferenceBtn = document.getElementById('confirm-delete-conference-btn');
+    const deleteConferenceNameEl = document.getElementById('delete-conference-name');
+    const deleteConferenceCodeEl = document.getElementById('delete-conference-code');
+    const deleteConferenceActiveWarningEl = document.getElementById('delete-conference-active-warning');
+    const deleteConferenceRegisteredCountEl = document.getElementById('delete-conference-registered-count');
+    const deleteConferenceRegisteredNoteEl = document.getElementById('delete-conference-registered-note');
+    const deleteConferenceDocumentsCountEl = document.getElementById('delete-conference-documents-count');
+    const deleteConferenceDocumentsNoteEl = document.getElementById('delete-conference-documents-note');
+    const deleteConferenceCodeGuardEl = document.getElementById('delete-conference-code-guard');
+    const deleteConferenceCodeExpectedEl = document.getElementById('delete-conference-code-expected');
+    const deleteConferenceCodeInput = document.getElementById('delete-conference-code-input');
+    const deleteConferenceErrorEl = document.getElementById('delete-conference-error');
+
+    let pendingDeleteConference = null;
+    let isDeletingConference = false;
+
+    const requiresDeleteCodeGuard = ({ isActive, registeredCount, code }) => (
+      Boolean(String(code || '').trim()) && (Boolean(isActive) || Number(registeredCount) > 0)
+    );
+
+    const doesDeleteCodeMatch = (typedValue, expectedCode) => {
+      const normalizedExpected = String(expectedCode || '').trim().toUpperCase();
+      if (!normalizedExpected) return false;
+      return String(typedValue || '').trim().toUpperCase() === normalizedExpected;
+    };
+
+    const setDeleteConferenceError = (message) => {
+      if (!deleteConferenceErrorEl) return;
+      const cleanMessage = String(message || '').trim();
+      deleteConferenceErrorEl.textContent = cleanMessage;
+      deleteConferenceErrorEl.classList.toggle('hidden', cleanMessage.length === 0);
+    };
+
+    const syncDeleteConfirmButtonState = () => {
+      if (!confirmDeleteConferenceBtn) return;
+      if (isDeletingConference || !pendingDeleteConference) {
+        confirmDeleteConferenceBtn.disabled = true;
+        return;
+      }
+      if (pendingDeleteConference.requiresCodeGuard) {
+        confirmDeleteConferenceBtn.disabled = !doesDeleteCodeMatch(
+          deleteConferenceCodeInput ? deleteConferenceCodeInput.value : '',
+          pendingDeleteConference.code
+        );
+      } else {
+        confirmDeleteConferenceBtn.disabled = false;
+      }
+    };
+
+    const closeDeleteConferenceModal = () => {
+      if (isDeletingConference) return;
+      pendingDeleteConference = null;
+      setDeleteConferenceError('');
+      if (deleteConferenceCodeInput) deleteConferenceCodeInput.value = '';
+      if (deleteConferenceModal) {
+        delete deleteConferenceModal.dataset.staticBackdrop;
+        if (window.adminModal?.close) {
+          window.adminModal.close(deleteConferenceModal);
+        } else {
+          deleteConferenceModal.classList.add('hidden');
+        }
+      }
+    };
+
+    const openDeleteConferenceModal = (button) => {
+      if (isDeletingConference || !deleteConferenceModal) return;
+
+      const conferenceItem = button.closest('[data-conference-id]') || button.closest('[data-conference-name]');
+      const conferenceId = String(button.dataset.id || conferenceItem?.dataset?.conferenceId || '').trim();
+      if (!conferenceId) return;
+
+      const conferenceName = (
+        button.dataset.conferenceName
+        || conferenceItem?.dataset?.conferenceName
+        || 'này'
+      ).trim();
+      const conferenceCode = String(conferenceItem?.dataset?.conferenceCode || '').trim().toUpperCase();
+      // Read live status so toggling registration without reload updates the guardrail immediately
+      const isActive = conferenceItem?.dataset?.conferenceStatus === 'active';
+      const registeredCount = Math.max(0, Number.parseInt(conferenceItem?.dataset?.conferenceRegistered || '0', 10) || 0);
+      const documentCount = Math.max(0, Number.parseInt(conferenceItem?.dataset?.conferenceDocuments || '0', 10) || 0);
+      const needsCodeGuard = requiresDeleteCodeGuard({ isActive, registeredCount, code: conferenceCode });
+
+      pendingDeleteConference = {
+        id: conferenceId,
+        name: conferenceName,
+        code: conferenceCode,
+        isActive,
+        registeredCount,
+        documentCount,
+        requiresCodeGuard: needsCodeGuard
+      };
+
+      if (deleteConferenceNameEl) deleteConferenceNameEl.textContent = conferenceName;
+      if (deleteConferenceCodeEl) {
+        deleteConferenceCodeEl.textContent = conferenceCode || '—';
+        deleteConferenceCodeEl.classList.toggle('hidden', !conferenceCode);
+      }
+      if (deleteConferenceActiveWarningEl) {
+        deleteConferenceActiveWarningEl.classList.toggle('hidden', !isActive);
+      }
+      if (deleteConferenceRegisteredCountEl) {
+        deleteConferenceRegisteredCountEl.textContent = `${registeredCount} đại biểu`;
+      }
+      if (deleteConferenceRegisteredNoteEl) {
+        deleteConferenceRegisteredNoteEl.textContent = registeredCount > 0
+          ? 'Đã có đại biểu đăng ký (hệ thống bảo vệ dữ liệu đang liên kết)'
+          : 'Chưa có đại biểu đăng ký';
+      }
+      if (deleteConferenceDocumentsCountEl) {
+        deleteConferenceDocumentsCountEl.textContent = `${documentCount} tệp`;
+      }
+      if (deleteConferenceDocumentsNoteEl) {
+        deleteConferenceDocumentsNoteEl.textContent = documentCount > 0
+          ? 'Sẽ bị xóa vĩnh viễn cùng hội nghị'
+          : 'Không có tệp đính kèm';
+      }
+      if (deleteConferenceCodeGuardEl) {
+        deleteConferenceCodeGuardEl.classList.toggle('hidden', !needsCodeGuard);
+      }
+      if (deleteConferenceCodeExpectedEl) {
+        deleteConferenceCodeExpectedEl.textContent = conferenceCode;
+      }
+      if (deleteConferenceCodeInput) {
+        deleteConferenceCodeInput.value = '';
+        deleteConferenceCodeInput.disabled = false;
+      }
+      setDeleteConferenceError('');
+      syncDeleteConfirmButtonState();
+
+      if (window.adminModal?.open) {
+        window.adminModal.open(deleteConferenceModal, button);
+      } else {
+        deleteConferenceModal.classList.remove('hidden');
+      }
+
+      if (needsCodeGuard && deleteConferenceCodeInput) {
+        deleteConferenceCodeInput.focus();
+      }
+    };
+
+    const deleteButtons = document.querySelectorAll('.delete-conference-btn');
+    deleteButtons.forEach(button => {
+      button.addEventListener('click', () => openDeleteConferenceModal(button));
+    });
+
+    if (closeDeleteConferenceModalBtn) {
+      closeDeleteConferenceModalBtn.addEventListener('click', closeDeleteConferenceModal);
+    }
+
+    if (cancelDeleteConferenceBtn) {
+      cancelDeleteConferenceBtn.addEventListener('click', closeDeleteConferenceModal);
+    }
+
+    if (deleteConferenceCodeInput) {
+      deleteConferenceCodeInput.addEventListener('input', () => {
+        setDeleteConferenceError('');
+        syncDeleteConfirmButtonState();
+      });
+      deleteConferenceCodeInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && confirmDeleteConferenceBtn && !confirmDeleteConferenceBtn.disabled) {
+          event.preventDefault();
+          confirmDeleteConferenceBtn.click();
+        }
+      });
+    }
+
+    if (confirmDeleteConferenceBtn) {
+      confirmDeleteConferenceBtn.addEventListener('click', async () => {
+        if (isDeletingConference || !pendingDeleteConference || !pendingDeleteConference.id) return;
+        if (
+          pendingDeleteConference.requiresCodeGuard
+          && !doesDeleteCodeMatch(deleteConferenceCodeInput ? deleteConferenceCodeInput.value : '', pendingDeleteConference.code)
+        ) {
+          syncDeleteConfirmButtonState();
+          return;
+        }
+
+        isDeletingConference = true;
+        if (deleteConferenceModal) deleteConferenceModal.dataset.staticBackdrop = 'true';
+        setDeleteConferenceError('');
+
+        confirmDeleteConferenceBtn.disabled = true;
+        confirmDeleteConferenceBtn.setAttribute('aria-busy', 'true');
+        confirmDeleteConferenceBtn.innerHTML = '<span class="inline-flex items-center gap-2"><svg class="animate-spin h-4 w-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg><span>Đang xóa...</span></span>';
+        if (cancelDeleteConferenceBtn) cancelDeleteConferenceBtn.disabled = true;
+        if (closeDeleteConferenceModalBtn) closeDeleteConferenceModalBtn.disabled = true;
+        if (deleteConferenceCodeInput) deleteConferenceCodeInput.disabled = true;
+
+        let authExpired = false;
+        let succeeded = false;
+        try {
+          const response = await fetch(`/admin/conferences/delete/${encodeURIComponent(pendingDeleteConference.id)}`, {
+            method: 'DELETE',
+            headers: { Accept: 'application/json' }
+          });
+
+          const parsed = await readAdminJsonResponse(response);
+          if (parsed.authExpired) {
+            authExpired = true;
+            return;
+          }
+          const result = parsed.data || {};
+
+          if (response.ok && result.success) {
+            succeeded = true;
+            notify(result.message || `Đã xóa hội nghị "${pendingDeleteConference.name}" thành công.`, 'success');
+            window.location.reload();
+          } else {
+            setDeleteConferenceError(result.message || `Không thể xóa hội nghị (HTTP ${response.status}).`);
+          }
+        } catch (error) {
+          console.error('Error deleting conference:', error);
+          setDeleteConferenceError(`Lỗi xóa hội nghị: ${error.message || 'Không thể kết nối máy chủ.'}`);
+        } finally {
+          if (!authExpired && !succeeded) {
+            isDeletingConference = false;
+            if (deleteConferenceModal) delete deleteConferenceModal.dataset.staticBackdrop;
+            if (cancelDeleteConferenceBtn) cancelDeleteConferenceBtn.disabled = false;
+            if (closeDeleteConferenceModalBtn) closeDeleteConferenceModalBtn.disabled = false;
+            if (deleteConferenceCodeInput) deleteConferenceCodeInput.disabled = false;
+            confirmDeleteConferenceBtn.removeAttribute('aria-busy');
+            confirmDeleteConferenceBtn.textContent = 'Xóa vĩnh viễn';
+            syncDeleteConfirmButtonState();
+          }
+        }
+      });
+    }
 
     if (new URLSearchParams(window.location.search).get('action') === 'new') {
       openAddModal();
