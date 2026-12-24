@@ -326,6 +326,35 @@
     return toggle;
   }
 
+  function clampPageNumber(page, totalItems, pageSize = 25) {
+    const total = Number(totalItems) || 0;
+    if (total <= 0) return 1;
+    const safePageSize = Math.max(1, Math.floor(Number(pageSize) || 25));
+    const totalPages = Math.max(1, Math.ceil(total / safePageSize));
+    const parsed = Math.floor(Number(page) || 1);
+    return Math.min(totalPages, Math.max(1, parsed));
+  }
+
+  function shouldDeferRealtimeTableRender(state) {
+    const s = state || {};
+    return (
+      Number(s.currentPage) > 1 ||
+      Boolean(s.isFocusInsideTable) ||
+      Boolean(s.isModalOpen) ||
+      Boolean(s.isScrolledIntoTable)
+    );
+  }
+
+  function chunkItems(items, batchSize = 5) {
+    if (!Array.isArray(items) || items.length === 0) return [];
+    const safeBatchSize = Math.max(1, Math.floor(Number(batchSize) || 5));
+    const chunks = [];
+    for (let i = 0; i < items.length; i += safeBatchSize) {
+      chunks.push(items.slice(i, i + safeBatchSize));
+    }
+    return chunks;
+  }
+
   return {
     THEME_STORAGE_KEY,
     maskEmailAddress,
@@ -338,5 +367,8 @@
     getStoredTheme,
     applyTheme,
     initAdminThemeToggle,
+    clampPageNumber,
+    shouldDeferRealtimeTableRender,
+    chunkItems,
   };
 });

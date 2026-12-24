@@ -641,6 +641,8 @@ exports.sendEmail = async (req, res) => {
 };
 
 // Send emails to all participants
+const MAX_BULK_EMAIL_BATCH_SIZE = 50;
+
 exports.sendBulkEmails = async (req, res) => {
   try {
     const query = { emailSent: false };
@@ -648,6 +650,27 @@ exports.sendBulkEmails = async (req, res) => {
     if (conferenceCode && conferenceCode !== 'all') {
       query.conferenceCode = conferenceCode;
     }
+
+    if (Array.isArray(req.body?.participantIds)) {
+      const seen = new Set();
+      const validParticipantIds = [];
+      for (const rawId of req.body.participantIds) {
+        const id = String(rawId == null ? '' : rawId).trim();
+        if (!id || seen.has(id) || !mongoose.Types.ObjectId.isValid(id)) continue;
+        seen.add(id);
+        validParticipantIds.push(id);
+        if (validParticipantIds.length >= MAX_BULK_EMAIL_BATCH_SIZE) break;
+      }
+
+      if (validParticipantIds.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Danh sách đại biểu cần gửi email không hợp lệ.'
+        });
+      }
+      query._id = { $in: validParticipantIds };
+    }
+
     const participants = await Participant.find(query);
 
     if (participants.length === 0) {
@@ -657,7 +680,8 @@ exports.sendBulkEmails = async (req, res) => {
         sentCount: 0,
         failedCount: 0,
         totalCount: 0,
-        failedEmails: []
+        failedEmails: [],
+        failedItems: []
       });
     }
 
@@ -672,6 +696,7 @@ exports.sendBulkEmails = async (req, res) => {
     // Send emails to each participant
     let successCount = 0;
     const failedEmails = [];
+    const failedItems = [];
     const conferencesByCode = {};
     for (const participant of participants) {
       try {
@@ -682,6 +707,12 @@ exports.sendBulkEmails = async (req, res) => {
         if (!conference) {
           console.error(`Conference not found for ${participant.email}`);
           failedEmails.push(participant.email);
+          failedItems.push({
+            id: String(participant._id || ''),
+            name: participant.name || '',
+            email: participant.email || '',
+            reason: 'Không tìm thấy cấu hình hội nghị'
+          });
           continue;
         }
 
@@ -695,6 +726,12 @@ exports.sendBulkEmails = async (req, res) => {
       } catch (error) {
         console.error(`Error sending email to ${participant.email}:`, error);
         failedEmails.push(participant.email);
+        failedItems.push({
+          id: String(participant._id || ''),
+          name: participant.name || '',
+          email: participant.email || '',
+          reason: 'Không thể gửi email xác nhận'
+        });
         // Continue with next participant
       }
     }
@@ -705,7 +742,8 @@ exports.sendBulkEmails = async (req, res) => {
       sentCount: successCount,
       failedCount: failedEmails.length,
       totalCount: participants.length,
-      failedEmails
+      failedEmails,
+      failedItems
     });
   } catch (error) {
     console.error('Error sending bulk emails:', error);

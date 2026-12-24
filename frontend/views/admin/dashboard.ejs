@@ -447,6 +447,14 @@
     </div>
   </div>
 
+  <!-- Deferred Realtime Updates Banner (F1) -->
+  <div id="realtime-updates-banner" role="status" aria-live="polite" class="hidden px-4 sm:px-6 py-2.5 bg-teal-50 border-b border-teal-200 flex flex-wrap items-center justify-between gap-2 text-xs text-teal-900">
+    <span id="realtime-updates-text" class="font-medium"></span>
+    <button type="button" id="apply-realtime-updates-btn" class="ux-btn-press inline-flex items-center justify-center min-h-[36px] px-3 py-1 rounded-lg bg-teal-700 text-white font-semibold hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+      Cập nhật danh sách
+    </button>
+  </div>
+
   <!-- Mobile Card List (< md) -->
   <div id="participants-mobile-list" class="md:hidden divide-y divide-slate-200">
     <% if (participants.length === 0) { %>
@@ -821,17 +829,22 @@
     <div class="px-6 py-4">
       <p id="bulk-email-modal-message" class="text-sm text-gray-700 leading-relaxed"></p>
       <div id="bulk-email-preview" class="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700 space-y-1.5 hidden"></div>
-      <p id="bulk-email-warning" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800 leading-relaxed">Thao tác gửi email không thể hoàn tác hoặc dừng giữa chừng. Vui lòng giữ nguyên trang cho đến khi hệ thống hoàn tất.</p>
+      <p id="bulk-email-warning" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800 leading-relaxed">Mỗi email đã gửi đi không thể thu hồi. Hệ thống gửi theo từng lô nhỏ — bạn có thể bấm Dừng gửi để tạm dừng các lô chưa xử lý.</p>
       <div id="bulk-email-progress" role="status" aria-live="polite" class="mt-3 hidden rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2.5 text-xs text-teal-800 space-y-2">
         <p id="bulk-email-progress-text" class="font-medium"></p>
-        <div class="h-1.5 w-full rounded-full bg-teal-200/70 overflow-hidden" aria-hidden="true">
-          <div class="h-full w-full rounded-full bg-teal-600 animate-pulse"></div>
+        <div class="h-2 w-full rounded-full bg-teal-200/70 overflow-hidden">
+          <div id="bulk-email-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Tiến độ gửi email hàng loạt" class="h-full rounded-full bg-teal-600 transition-all duration-300" style="width: 0%"></div>
         </div>
+      </div>
+      <div id="bulk-email-result-summary" class="hidden mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700 space-y-2">
+        <p id="bulk-email-result-heading" class="font-semibold text-slate-900"></p>
+        <ul id="bulk-email-failed-list" class="hidden max-h-36 overflow-y-auto divide-y divide-slate-200/80 border border-red-200/80 bg-red-50/60 rounded-lg px-2.5 py-1 text-red-800"></ul>
       </div>
       <p id="bulk-email-modal-error" role="alert" class="hidden mt-3 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
     </div>
     <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
       <button type="button" id="cancel-bulk-email-btn" data-initial-focus class="admin-btn-secondary">Hủy</button>
+      <button type="button" id="retry-failed-bulk-emails-btn" class="hidden admin-btn-primary">Gửi lại nhóm lỗi</button>
       <button type="button" id="confirm-bulk-email-btn" class="admin-btn-primary">Gửi Email</button>
     </div>
   </div>
@@ -972,9 +985,17 @@ document.addEventListener('DOMContentLoaded', function() {
     const bulkEmailPreviewEl = document.getElementById('bulk-email-preview');
     const bulkEmailProgressEl = document.getElementById('bulk-email-progress');
     const bulkEmailProgressTextEl = document.getElementById('bulk-email-progress-text');
+    const bulkEmailProgressBarEl = document.getElementById('bulk-email-progress-bar');
+    const bulkEmailResultSummaryEl = document.getElementById('bulk-email-result-summary');
+    const bulkEmailResultHeadingEl = document.getElementById('bulk-email-result-heading');
+    const bulkEmailFailedListEl = document.getElementById('bulk-email-failed-list');
     const closeBulkEmailModalBtn = document.getElementById('close-bulk-email-modal');
     const cancelBulkEmailBtn = document.getElementById('cancel-bulk-email-btn');
+    const retryFailedBulkEmailsBtn = document.getElementById('retry-failed-bulk-emails-btn');
     const confirmBulkEmailBtn = document.getElementById('confirm-bulk-email-btn');
+    const realtimeUpdatesBanner = document.getElementById('realtime-updates-banner');
+    const realtimeUpdatesText = document.getElementById('realtime-updates-text');
+    const applyRealtimeUpdatesBtn = document.getElementById('apply-realtime-updates-btn');
 
     const conferenceSelectDropdown = conferenceSelect;
     const searchInput = document.getElementById('participant-search');
@@ -1055,9 +1076,17 @@ document.addEventListener('DOMContentLoaded', function() {
     let lastEmailSentCount = <%= initialEmailSent %>;
     let lastLoadedConferenceCode = conferenceSelect ? conferenceSelect.value : '';
     let realtimeRefreshTimer = null;
+    let pendingRealtimeParticipants = null;
+    let pendingRealtimeRefreshNeeded = false;
+    let pendingRealtimeDeltaCount = 0;
+    const BULK_EMAIL_BATCH_SIZE = 5;
     let bulkEmailDefaultConfirmLabel = 'Gửi Email';
     let bulkEmailElapsedTimer = null;
     let bulkEmailPendingCount = 0;
+    let bulkEmailTargetList = [];
+    let bulkEmailFailedItems = [];
+    let isBulkEmailRunning = false;
+    let bulkEmailCancelRequested = false;
     let searchDebounceTimer = null;
     let isEditFormDirty = false;
     let isSavingParticipant = false;
@@ -1279,6 +1308,66 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    function isUserInteractingWithParticipantsTable() {
+        const activeEl = document.activeElement;
+        const isFocusInsideTable = Boolean(
+            activeEl && (
+                (participantsTableBody && participantsTableBody.contains(activeEl)) ||
+                (participantsMobileList && participantsMobileList.contains(activeEl))
+            )
+        );
+        const isModalOpen = Boolean(document.querySelector('[role="dialog"][aria-modal="true"]:not(.hidden)'));
+        const desktopScrollContainer = participantsTableBody ? participantsTableBody.closest('.overflow-x-auto') : null;
+        const isScrolledIntoTable = Boolean(
+            (desktopScrollContainer && desktopScrollContainer.scrollTop > 24) ||
+            (participantsCard && participantsCard.getBoundingClientRect().top < -24)
+        );
+        if (UX.shouldDeferRealtimeTableRender) {
+            return UX.shouldDeferRealtimeTableRender({
+                currentPage,
+                isFocusInsideTable,
+                isModalOpen,
+                isScrolledIntoTable,
+            });
+        }
+        return currentPage > 1 || isFocusInsideTable || isModalOpen || isScrolledIntoTable;
+    }
+
+    function showRealtimeUpdatesBanner(deltaCount) {
+        if (!realtimeUpdatesBanner || !realtimeUpdatesText) return;
+        const count = Math.max(0, Number(deltaCount) || 0);
+        realtimeUpdatesText.textContent = count > 0
+            ? `Có +${count} đại biểu mới — nhấn để cập nhật danh sách mà không mất trang đang xem.`
+            : 'Danh sách đại biểu vừa có thay đổi mới.';
+        realtimeUpdatesBanner.classList.remove('hidden');
+    }
+
+    function hideRealtimeUpdatesBanner() {
+        pendingRealtimeParticipants = null;
+        pendingRealtimeRefreshNeeded = false;
+        pendingRealtimeDeltaCount = 0;
+        if (realtimeUpdatesBanner) realtimeUpdatesBanner.classList.add('hidden');
+    }
+
+    if (applyRealtimeUpdatesBtn) {
+        applyRealtimeUpdatesBtn.addEventListener('click', () => {
+            if (pendingRealtimeParticipants) {
+                const nextParticipants = pendingRealtimeParticipants;
+                hideRealtimeUpdatesBanner();
+                currentParticipants = nextParticipants;
+                currentPage = UX.clampPageNumber
+                    ? UX.clampPageNumber(currentPage, currentParticipants.length, pageSize)
+                    : currentPage;
+                renderParticipantsTable(currentParticipants, { stagger: false });
+            } else if (pendingRealtimeRefreshNeeded) {
+                hideRealtimeUpdatesBanner();
+                fetchDashboardData(conferenceSelect.value, { silent: true });
+            } else {
+                hideRealtimeUpdatesBanner();
+            }
+        });
+    }
+
     socket.on('statsUpdated', (updatedStats) => {
         console.log('Received statsUpdated event:', updatedStats);
         const currentSelectedConference = conferenceSelect.value;
@@ -1289,14 +1378,26 @@ document.addEventListener('DOMContentLoaded', function() {
                 ? { ...rawStats, totalParticipants: Number(rawStats.totalRegisteredFromParticipants) || 0 }
                 : rawStats;
             updateStatsDisplay(normalizedStats);
+            const deltaCount = Math.max(0, (Number(normalizedStats && normalizedStats.totalParticipants) || 0) - currentParticipants.length);
             if (updatedStats.participants) {
-                currentParticipants = updatedStats.participants;
-                renderParticipantsTable(updatedStats.participants);
+                if (isUserInteractingWithParticipantsTable()) {
+                    pendingRealtimeParticipants = updatedStats.participants;
+                    pendingRealtimeDeltaCount = Math.max(pendingRealtimeDeltaCount, deltaCount);
+                    showRealtimeUpdatesBanner(pendingRealtimeDeltaCount);
+                } else {
+                    hideRealtimeUpdatesBanner();
+                    currentParticipants = updatedStats.participants;
+                    renderParticipantsTable(updatedStats.participants);
+                }
+            } else if (isUserInteractingWithParticipantsTable()) {
+                pendingRealtimeRefreshNeeded = true;
+                pendingRealtimeDeltaCount = Math.max(pendingRealtimeDeltaCount, deltaCount);
+                showRealtimeUpdatesBanner(pendingRealtimeDeltaCount);
             } else {
                 // Socket payload không kèm danh sách đại biểu: debounce để đồng bộ bảng từ API
                 clearTimeout(realtimeRefreshTimer);
                 realtimeRefreshTimer = setTimeout(() => {
-                    fetchDashboardData(currentSelectedConference, { silent: true });
+                    fetchDashboardData(currentSelectedConference, { silent: true, fromRealtime: true });
                 }, 600);
             }
             if (updatedStats.conferenceDetails && updatedStats.conferenceCode !== 'all') {
@@ -1404,7 +1505,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    function fetchDashboardData(conferenceCode, { silent = false } = {}) {
+    function fetchDashboardData(conferenceCode, { silent = false, fromRealtime = false } = {}) {
         if (!conferenceCode) {
             showAdminAlert('Vui lòng chọn hội nghị hợp lệ.', 'error');
             return;
@@ -1416,6 +1517,8 @@ document.addEventListener('DOMContentLoaded', function() {
             sortBy = null;
             sortDir = null;
             syncSortHeadersUI();
+            currentPage = 1;
+            hideRealtimeUpdatesBanner();
         }
         lastLoadedConferenceCode = conferenceCode;
 
@@ -1463,10 +1566,53 @@ document.addEventListener('DOMContentLoaded', function() {
             })
             .then(({ status, data }) => {
                 if (data.success) {
-                    currentParticipants = data.participants || [];
-                    currentPage = 1;
-                    updateStatsDisplay(data.stats);
-                    renderParticipantsTable(currentParticipants, { stagger: !silent });
+                    const nextParticipants = data.participants || [];
+                    if (fromRealtime && !conferenceChanged && isUserInteractingWithParticipantsTable()) {
+                        pendingRealtimeParticipants = nextParticipants;
+                        const deltaCount = Math.max(0, nextParticipants.length - currentParticipants.length);
+                        pendingRealtimeDeltaCount = Math.max(pendingRealtimeDeltaCount, deltaCount);
+                        updateStatsDisplay(data.stats);
+                        showRealtimeUpdatesBanner(pendingRealtimeDeltaCount);
+                    } else {
+                        let focusRestoreInfo = null;
+                        const activeEl = document.activeElement;
+                        if (silent && activeEl) {
+                            const insideDesktop = participantsTableBody && participantsTableBody.contains(activeEl);
+                            const insideMobile = participantsMobileList && participantsMobileList.contains(activeEl);
+                            if (insideDesktop || insideMobile) {
+                                const rowEl = activeEl.closest('[data-id]');
+                                if (rowEl && rowEl.dataset.id) {
+                                    const actionClass = ['.edit-participant-btn', '.send-email-btn', '.delete-participant-btn']
+                                        .find(cls => activeEl.classList.contains(cls.slice(1)));
+                                    if (actionClass) {
+                                        focusRestoreInfo = {
+                                            id: rowEl.dataset.id,
+                                            container: insideDesktop ? participantsTableBody : participantsMobileList,
+                                            selector: actionClass,
+                                        };
+                                    }
+                                }
+                            }
+                        }
+
+                        currentParticipants = nextParticipants;
+                        currentPage = (conferenceChanged || !silent)
+                            ? 1
+                            : (UX.clampPageNumber ? UX.clampPageNumber(currentPage, currentParticipants.length, pageSize) : currentPage);
+                        hideRealtimeUpdatesBanner();
+                        updateStatsDisplay(data.stats);
+                        renderParticipantsTable(currentParticipants, { stagger: !silent });
+
+                        if (focusRestoreInfo && focusRestoreInfo.container) {
+                            const safeId = window.CSS && typeof CSS.escape === 'function'
+                                ? CSS.escape(focusRestoreInfo.id)
+                                : focusRestoreInfo.id.replace(/"/g, '\\"');
+                            const targetBtn = focusRestoreInfo.container.querySelector(`[data-id="${safeId}"] ${focusRestoreInfo.selector}`);
+                            if (targetBtn && typeof targetBtn.focus === 'function') {
+                                targetBtn.focus();
+                            }
+                        }
+                    }
                     if (cmdPalette && !cmdPalette.classList.contains('hidden')) {
                         renderCommandPaletteResults();
                     }
@@ -2376,6 +2522,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const sendBulkEmailsBtn = document.getElementById('send-bulk-emails');
     const closeBulkEmailModal = () => {
+        if (isBulkEmailRunning) return;
         setModalInlineError(bulkEmailModalErrorEl, '');
         if (window.adminModal) {
             window.adminModal.close(bulkEmailModal);
@@ -2383,6 +2530,32 @@ document.addEventListener('DOMContentLoaded', function() {
             bulkEmailModal.classList.add('hidden');
         }
     };
+
+    function setBulkEmailProgressBar(pct) {
+        if (!bulkEmailProgressBarEl) return;
+        const clamped = Math.min(100, Math.max(0, Math.round(Number(pct) || 0)));
+        bulkEmailProgressBarEl.style.width = `${clamped}%`;
+        bulkEmailProgressBarEl.setAttribute('aria-valuenow', String(clamped));
+    }
+
+    function renderBulkEmailResultSummary({ heading, failedItems }) {
+        if (!bulkEmailResultSummaryEl || !bulkEmailResultHeadingEl || !bulkEmailFailedListEl) return;
+        bulkEmailResultHeadingEl.textContent = heading;
+        if (Array.isArray(failedItems) && failedItems.length > 0) {
+            bulkEmailFailedListEl.innerHTML = failedItems.map((item) => {
+                const displayEmail = privacyMasked
+                    ? (UX.maskEmailAddress ? UX.maskEmailAddress(item.email) : '••••••')
+                    : (item.email || '-');
+                const reason = item.reason ? ` — ${escapeHtml(item.reason)}` : '';
+                return `<li class="py-1.5 break-words"><span class="font-medium text-slate-900">${escapeHtml(item.name || 'Không rõ tên')}</span> · <span class="ux-sensitive">${escapeHtml(displayEmail)}</span><span class="text-red-700">${reason}</span></li>`;
+            }).join('');
+            bulkEmailFailedListEl.classList.remove('hidden');
+        } else {
+            bulkEmailFailedListEl.innerHTML = '';
+            bulkEmailFailedListEl.classList.add('hidden');
+        }
+        bulkEmailResultSummaryEl.classList.remove('hidden');
+    }
 
     if (sendBulkEmailsBtn) {
         sendBulkEmailsBtn.addEventListener('click', () => {
@@ -2403,6 +2576,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 ? selectedOption.text.replace(' (Đang mở)', '').trim()
                 : '') || (currentConferences.find(c => c.code === selectedConference)?.name) || selectedConference;
             bulkEmailPendingCount = pendingCount;
+            bulkEmailTargetList = pendingParticipants.map((p) => ({
+                id: String(p._id),
+                name: p.name || 'Không rõ tên',
+                email: p.email || ''
+            }));
+            bulkEmailFailedItems = [];
+            bulkEmailCancelRequested = false;
             bulkEmailModalMessage.textContent = `Gửi email xác nhận tới ${pendingCount}/${totalCount} đại biểu chưa nhận email của hội nghị "${selectedConferenceName}" (${selectedConference})?`;
             if (bulkEmailPreviewEl) {
                 const sampleRecipients = pendingParticipants.slice(0, 3).map((p) => {
@@ -2417,6 +2597,11 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             if (bulkEmailProgressEl) bulkEmailProgressEl.classList.add('hidden');
             if (bulkEmailProgressTextEl) bulkEmailProgressTextEl.textContent = '';
+            setBulkEmailProgressBar(0);
+            if (bulkEmailResultSummaryEl) bulkEmailResultSummaryEl.classList.add('hidden');
+            if (retryFailedBulkEmailsBtn) retryFailedBulkEmailsBtn.classList.add('hidden');
+            if (confirmBulkEmailBtn) confirmBulkEmailBtn.classList.remove('hidden');
+            if (cancelBulkEmailBtn) cancelBulkEmailBtn.textContent = 'Hủy';
             setModalInlineError(bulkEmailModalErrorEl, '');
             bulkEmailDefaultConfirmLabel = `Gửi ${pendingCount} Email`;
             confirmBulkEmailBtn.textContent = bulkEmailDefaultConfirmLabel;
@@ -2428,78 +2613,203 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    [closeBulkEmailModalBtn, cancelBulkEmailBtn].forEach(btn => {
-        if (btn) btn.addEventListener('click', closeBulkEmailModal);
-    });
+    if (closeBulkEmailModalBtn) {
+        closeBulkEmailModalBtn.addEventListener('click', closeBulkEmailModal);
+    }
+
+    if (cancelBulkEmailBtn) {
+        cancelBulkEmailBtn.addEventListener('click', () => {
+            if (isBulkEmailRunning) {
+                bulkEmailCancelRequested = true;
+                cancelBulkEmailBtn.disabled = true;
+                cancelBulkEmailBtn.textContent = 'Đang dừng...';
+                if (bulkEmailProgressTextEl) {
+                    bulkEmailProgressTextEl.textContent = 'Đang dừng sau lô hiện tại... vui lòng chờ hoàn tất.';
+                }
+                return;
+            }
+            closeBulkEmailModal();
+        });
+    }
+
+    async function runBulkEmailBatches(selectedConference, targets) {
+        if (isBulkEmailRunning || !selectedConference || !Array.isArray(targets) || targets.length === 0) return;
+
+        isBulkEmailRunning = true;
+        bulkEmailCancelRequested = false;
+        const totalTarget = targets.length;
+        const batches = UX.chunkItems
+            ? UX.chunkItems(targets, BULK_EMAIL_BATCH_SIZE)
+            : [targets];
+
+        let processed = 0;
+        let totalSent = 0;
+        let fatalError = false;
+        let anyBatchSent = false;
+        const failedItems = [];
+
+        confirmBulkEmailBtn.disabled = true;
+        confirmBulkEmailBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
+        if (retryFailedBulkEmailsBtn) retryFailedBulkEmailsBtn.disabled = true;
+        if (sendBulkEmailsBtn) sendBulkEmailsBtn.disabled = true;
+        if (closeBulkEmailModalBtn) closeBulkEmailModalBtn.disabled = true;
+        if (cancelBulkEmailBtn) {
+            cancelBulkEmailBtn.disabled = false;
+            cancelBulkEmailBtn.textContent = 'Dừng gửi';
+        }
+        if (bulkEmailModal) bulkEmailModal.dataset.staticBackdrop = 'true';
+        if (bulkEmailResultSummaryEl) bulkEmailResultSummaryEl.classList.add('hidden');
+        setModalInlineError(bulkEmailModalErrorEl, '');
+        setBulkEmailProgressBar(0);
+
+        const startedAt = Date.now();
+        const updateProgressText = () => {
+            if (!bulkEmailProgressTextEl) return;
+            const elapsedSec = Math.floor((Date.now() - startedAt) / 1000);
+            if (bulkEmailCancelRequested) {
+                bulkEmailProgressTextEl.textContent = `Đang dừng sau lô hiện tại... (${processed}/${totalTarget} · ${totalSent} thành công) · ${elapsedSec}s`;
+                return;
+            }
+            const failNote = failedItems.length > 0 ? `, ${failedItems.length} lỗi` : '';
+            bulkEmailProgressTextEl.textContent = `Đang gửi lô (${processed}/${totalTarget} · ${totalSent} thành công${failNote}) · ${elapsedSec}s`;
+        };
+        if (bulkEmailProgressEl) {
+            updateProgressText();
+            bulkEmailProgressEl.classList.remove('hidden');
+            clearInterval(bulkEmailElapsedTimer);
+            bulkEmailElapsedTimer = setInterval(updateProgressText, 1000);
+        }
+
+        try {
+            for (const batch of batches) {
+                if (bulkEmailCancelRequested) break;
+                anyBatchSent = true;
+                try {
+                    const response = await fetch('/admin/send-bulk-emails', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            conferenceCode: selectedConference,
+                            participantIds: batch.map(item => item.id)
+                        })
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (response.ok && result.success) {
+                        totalSent += Number(result.sentCount) || 0;
+                        if (Number(result.failedCount) > 0) {
+                            if (Array.isArray(result.failedItems) && result.failedItems.length > 0) {
+                                result.failedItems.forEach((item) => failedItems.push(item));
+                            } else if (Array.isArray(result.failedEmails)) {
+                                const failedSet = new Set(result.failedEmails.map(e => String(e || '').toLowerCase()));
+                                batch.forEach((item) => {
+                                    if (failedSet.has(String(item.email || '').toLowerCase())) {
+                                        failedItems.push({ ...item, reason: 'Không thể gửi email xác nhận' });
+                                    }
+                                });
+                            }
+                        }
+                        processed += batch.length;
+                        setBulkEmailProgressBar((processed / totalTarget) * 100);
+                        updateProgressText();
+                    } else if (response.status === 400 || response.status === 401 || response.status === 403) {
+                        const message = formatActionError(response.status, result.message || 'Không thể gửi email hàng loạt.', 'Vui lòng thử lại.');
+                        setModalInlineError(bulkEmailModalErrorEl, message);
+                        showAdminAlert(message, 'error');
+                        fatalError = true;
+                        break;
+                    } else {
+                        batch.forEach((item) => {
+                            failedItems.push({ ...item, reason: 'Lỗi máy chủ khi gửi lô' });
+                        });
+                        processed += batch.length;
+                        setBulkEmailProgressBar((processed / totalTarget) * 100);
+                        updateProgressText();
+                    }
+                } catch (error) {
+                    console.error('Error sending bulk email batch:', error);
+                    batch.forEach((item) => {
+                        failedItems.push({ ...item, reason: 'Lỗi kết nối mạng' });
+                    });
+                    processed += batch.length;
+                    setBulkEmailProgressBar((processed / totalTarget) * 100);
+                    updateProgressText();
+                    break;
+                }
+            }
+        } finally {
+            clearInterval(bulkEmailElapsedTimer);
+            bulkEmailElapsedTimer = null;
+            isBulkEmailRunning = false;
+            if (bulkEmailModal) delete bulkEmailModal.dataset.staticBackdrop;
+            confirmBulkEmailBtn.disabled = false;
+            confirmBulkEmailBtn.textContent = bulkEmailDefaultConfirmLabel;
+            if (retryFailedBulkEmailsBtn) retryFailedBulkEmailsBtn.disabled = false;
+            if (sendBulkEmailsBtn) sendBulkEmailsBtn.disabled = false;
+            if (closeBulkEmailModalBtn) closeBulkEmailModalBtn.disabled = false;
+            if (cancelBulkEmailBtn) cancelBulkEmailBtn.disabled = false;
+
+            if (anyBatchSent) {
+                fetchDashboardData(conferenceSelect.value, { silent: true });
+            }
+
+            const skippedCount = Math.max(0, totalTarget - processed);
+            if (!fatalError && failedItems.length === 0 && !bulkEmailCancelRequested && skippedCount === 0) {
+                if (bulkEmailProgressEl) bulkEmailProgressEl.classList.add('hidden');
+                if (cancelBulkEmailBtn) cancelBulkEmailBtn.textContent = 'Hủy';
+                closeBulkEmailModal();
+                showAdminAlert(`Đã gửi thành công ${totalSent}/${totalTarget} email xác nhận.`, 'success');
+            } else if (!fatalError) {
+                bulkEmailFailedItems = failedItems;
+                const headingParts = [`Đã gửi thành công ${totalSent}/${totalTarget} email`];
+                if (failedItems.length > 0) headingParts.push(`${failedItems.length} email lỗi`);
+                if (skippedCount > 0) headingParts.push(`đã tạm dừng (${skippedCount} chưa gửi)`);
+                renderBulkEmailResultSummary({
+                    heading: headingParts.join(' · ') + '.',
+                    failedItems
+                });
+                if (cancelBulkEmailBtn) cancelBulkEmailBtn.textContent = 'Đóng';
+                if (failedItems.length > 0) {
+                    if (retryFailedBulkEmailsBtn) {
+                        retryFailedBulkEmailsBtn.textContent = `Gửi lại ${failedItems.length} email lỗi`;
+                        retryFailedBulkEmailsBtn.classList.remove('hidden');
+                    }
+                    if (confirmBulkEmailBtn) confirmBulkEmailBtn.classList.add('hidden');
+                    showAdminAlert(
+                        `Đã gửi ${totalSent}/${totalTarget} email. ${failedItems.length} email gửi thất bại.`,
+                        'warning',
+                        8000
+                    );
+                } else {
+                    if (retryFailedBulkEmailsBtn) retryFailedBulkEmailsBtn.classList.add('hidden');
+                    const remainingIds = new Set(targets.slice(processed).map(t => t.id));
+                    bulkEmailTargetList = targets.filter(t => remainingIds.has(t.id));
+                    if (bulkEmailTargetList.length > 0 && confirmBulkEmailBtn) {
+                        bulkEmailDefaultConfirmLabel = `Tiếp tục gửi (${bulkEmailTargetList.length})`;
+                        confirmBulkEmailBtn.textContent = bulkEmailDefaultConfirmLabel;
+                        confirmBulkEmailBtn.classList.remove('hidden');
+                    } else if (confirmBulkEmailBtn) {
+                        confirmBulkEmailBtn.classList.add('hidden');
+                    }
+                    showAdminAlert(`Đã tạm dừng sau khi gửi ${totalSent}/${totalTarget} email.`, 'info');
+                }
+            } else {
+                if (bulkEmailProgressEl) bulkEmailProgressEl.classList.add('hidden');
+                if (cancelBulkEmailBtn) cancelBulkEmailBtn.textContent = 'Hủy';
+            }
+        }
+    }
 
     if (confirmBulkEmailBtn) {
-        confirmBulkEmailBtn.addEventListener('click', async () => {
-            const selectedConference = conferenceSelect.value;
-            if (!selectedConference) return;
+        confirmBulkEmailBtn.addEventListener('click', () => {
+            runBulkEmailBatches(conferenceSelect.value, bulkEmailTargetList);
+        });
+    }
 
-            confirmBulkEmailBtn.disabled = true;
-            confirmBulkEmailBtn.innerHTML = `${spinnerSvg}Đang xử lý...`;
-            if (sendBulkEmailsBtn) sendBulkEmailsBtn.disabled = true;
-            if (cancelBulkEmailBtn) cancelBulkEmailBtn.disabled = true;
-            if (closeBulkEmailModalBtn) closeBulkEmailModalBtn.disabled = true;
-            if (bulkEmailModal) bulkEmailModal.dataset.staticBackdrop = 'true';
-            setModalInlineError(bulkEmailModalErrorEl, '');
-
-            const startedAt = Date.now();
-            const updateProgressText = () => {
-                if (!bulkEmailProgressTextEl) return;
-                const elapsedSec = Math.floor((Date.now() - startedAt) / 1000);
-                bulkEmailProgressTextEl.textContent = `Đang gửi email tới ${bulkEmailPendingCount} đại biểu... (${elapsedSec}s) — vui lòng không đóng trang.`;
-            };
-            if (bulkEmailProgressEl) {
-                updateProgressText();
-                bulkEmailProgressEl.classList.remove('hidden');
-                clearInterval(bulkEmailElapsedTimer);
-                bulkEmailElapsedTimer = setInterval(updateProgressText, 1000);
-            }
-
-            try {
-                const response = await fetch('/admin/send-bulk-emails', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ conferenceCode: selectedConference })
-                });
-                const result = await response.json().catch(() => ({}));
-                if (response.ok && result.success) {
-                    closeBulkEmailModal();
-                    if (Number(result.failedCount) > 0) {
-                        showAdminAlert(
-                            `Đã gửi ${result.sentCount}/${result.totalCount} email. ${result.failedCount} email gửi thất bại.`,
-                            'warning',
-                            8000
-                        );
-                    } else {
-                        showAdminAlert(result.message || 'Đã gửi email hàng loạt thành công!', 'success');
-                    }
-                    fetchDashboardData(selectedConference, { silent: true });
-                } else {
-                    const message = formatActionError(response.status, result.message || 'Không thể gửi email hàng loạt.', 'Vui lòng thử lại.');
-                    setModalInlineError(bulkEmailModalErrorEl, message);
-                    showAdminAlert(message, 'error');
-                }
-            } catch (error) {
-                console.error('Error sending bulk emails:', error);
-                const message = formatActionError(0, 'Không thể gửi email hàng loạt.');
-                setModalInlineError(bulkEmailModalErrorEl, message);
-                showAdminAlert(message, 'error');
-            } finally {
-                clearInterval(bulkEmailElapsedTimer);
-                bulkEmailElapsedTimer = null;
-                if (bulkEmailProgressEl) bulkEmailProgressEl.classList.add('hidden');
-                confirmBulkEmailBtn.disabled = false;
-                confirmBulkEmailBtn.textContent = bulkEmailDefaultConfirmLabel;
-                if (sendBulkEmailsBtn) sendBulkEmailsBtn.disabled = false;
-                if (cancelBulkEmailBtn) cancelBulkEmailBtn.disabled = false;
-                if (closeBulkEmailModalBtn) closeBulkEmailModalBtn.disabled = false;
-                if (bulkEmailModal) delete bulkEmailModal.dataset.staticBackdrop;
-            }
+    if (retryFailedBulkEmailsBtn) {
+        retryFailedBulkEmailsBtn.addEventListener('click', () => {
+            runBulkEmailBatches(conferenceSelect.value, bulkEmailFailedItems.slice());
         });
     }
 
