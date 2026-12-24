@@ -1081,6 +1081,10 @@ video {
   z-index: 20;
 }
 
+.z-30 {
+  z-index: 30;
+}
+
 .z-50 {
   z-index: 50;
 }
@@ -3068,6 +3072,10 @@ video {
   padding-bottom: 2rem;
 }
 
+.pb-0\.5 {
+  padding-bottom: 0.125rem;
+}
+
 .pb-1 {
   padding-bottom: 0.25rem;
 }
@@ -4489,6 +4497,10 @@ body {
     height: 2.5rem;
   }
 
+  .sm\:h-9 {
+    height: 2.25rem;
+  }
+
   .sm\:h-\[200px\] {
     height: 200px;
   }
@@ -4511,6 +4523,14 @@ body {
 
   .sm\:min-h-\[36px\] {
     min-height: 36px;
+  }
+
+  .sm\:w-10 {
+    width: 2.5rem;
+  }
+
+  .sm\:w-9 {
+    width: 2.25rem;
   }
 
   .sm\:w-\[200px\] {
@@ -4623,14 +4643,6 @@ body {
     border-radius: 1rem;
   }
 
-  .sm\:border-l {
-    border-left-width: 1px;
-  }
-
-  .sm\:border-t-0 {
-    border-top-width: 0px;
-  }
-
   .sm\:p-0 {
     padding: 0px;
   }
@@ -4702,14 +4714,6 @@ body {
 
   .sm\:pb-4 {
     padding-bottom: 1rem;
-  }
-
-  .sm\:pl-2 {
-    padding-left: 0.5rem;
-  }
-
-  .sm\:pt-0 {
-    padding-top: 0px;
   }
 
   .sm\:text-left {

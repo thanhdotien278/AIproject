@@ -162,6 +162,12 @@ body.admin-shell {
   border: 1px solid var(--ux-border-subtle);
 }
 
+.ux-overflow-menu {
+  background-color: var(--ux-bg-elevated);
+  border: 1px solid var(--ux-border-strong);
+  box-shadow: var(--ux-shadow-lifted);
+}
+
 .ux-kpi-hero {
   border-color: var(--ux-accent-border);
   background-image: linear-gradient(135deg, var(--ux-accent-soft) 0%, transparent 58%);
@@ -1136,13 +1142,14 @@ body.admin-shell {
     min-height: 44px;
   }
 
-  #dashboard-help-btn,
+  #conference-more-actions-btn,
   #refresh-dashboard-btn {
     min-width: 44px;
     min-height: 44px;
     justify-content: center;
   }
 
+  #dashboard-help-btn,
   #conference-select,
   #toggle-conference-btn,
   #new-conference-btn,

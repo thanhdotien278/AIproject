@@ -183,20 +183,11 @@
               id="refresh-dashboard-btn"
               aria-label="Làm mới dữ liệu"
               title="Làm mới dữ liệu"
-              class="ux-btn-press inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[36px] px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed shrink-0">
+              class="ux-btn-press inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[36px] sm:w-9 sm:h-9 px-2 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed shrink-0">
         <svg id="refresh-dashboard-icon" class="h-4 w-4 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
-        <span class="hidden sm:inline">Làm mới</span>
-      </button>
-      <button type="button"
-              id="dashboard-help-btn"
-              aria-label="Hướng dẫn vận hành & phím tắt"
-              class="ux-btn-press inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 shrink-0">
-        <svg class="h-4 w-4 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span class="hidden sm:inline">Hướng dẫn</span>
+        <span class="sr-only">Làm mới</span>
       </button>
     </div>
 
@@ -236,28 +227,60 @@
         </span>
       </div>
 
-      <!-- Header Conference Actions (separated on mobile to prevent accidental registration toggle — F8) -->
-      <% if (isAdmin) { %>
-      <div id="conference-header-actions" class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto shrink-0">
-        <!-- New Conference Button -->
-        <button type="button" id="new-conference-btn" class="ux-btn-press admin-btn-secondary w-full sm:w-auto min-h-[44px] sm:min-h-0 sm:!h-10 !rounded-xl !px-3.5 !py-1.5 text-xs sm:text-sm !font-semibold shadow-sm whitespace-nowrap">
+      <!-- Header Conference Actions: primary CTA + overflow menu isolating infrequent & destructive actions (F7, F8) -->
+      <div id="conference-header-actions" class="flex items-center gap-2 w-full sm:w-auto shrink-0">
+        <% if (isAdmin) { %>
+        <button type="button" id="new-conference-btn" class="ux-btn-press admin-btn-secondary flex-1 sm:flex-none min-h-[44px] sm:min-h-0 sm:!h-10 !rounded-xl !px-3.5 !py-1.5 text-xs sm:text-sm !font-semibold shadow-sm whitespace-nowrap">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-teal-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
           </svg>
           Tạo Hội Nghị Mới
         </button>
+        <% } %>
 
-        <!-- Contextual Toggle Action Button -->
-        <div id="toggle-conference-wrap" class="pt-2 border-t border-slate-200/80 sm:pt-0 sm:border-t-0 sm:pl-2 sm:border-l w-full sm:w-auto <%= initialConf ? '' : 'hidden' %>">
+        <div id="conference-more-actions" class="relative shrink-0">
           <button type="button"
-                  id="toggle-conference-btn"
-                  data-active="<%= initialIsActive ? 'true' : 'false' %>"
-                  class="ux-btn-press w-full sm:w-auto min-h-[44px] sm:min-h-0 sm:h-10 inline-flex items-center justify-center rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 <%= initialIsActive ? 'ux-btn-danger-outline focus-visible:ring-red-500' : 'admin-btn-primary shadow-sm focus-visible:ring-teal-500' %> <%= initialConf ? '' : 'hidden' %>">
-            <%= initialIsActive ? 'Đóng đăng ký hội nghị' : 'Mở đăng ký hội nghị' %>
+                  id="conference-more-actions-btn"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="conference-more-actions-menu"
+                  aria-label="Thao tác khác cho hội nghị"
+                  title="Thao tác khác"
+                  class="ux-btn-press inline-flex items-center justify-center min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 sm:w-10 sm:h-10 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z" />
+            </svg>
           </button>
+
+          <div id="conference-more-actions-menu"
+               role="menu"
+               aria-labelledby="conference-more-actions-btn"
+               class="hidden ux-overflow-menu absolute right-0 top-full mt-1.5 w-64 rounded-xl p-1.5 z-30">
+            <button type="button"
+                    id="dashboard-help-btn"
+                    role="menuitem"
+                    aria-label="Hướng dẫn vận hành & phím tắt"
+                    class="ux-btn-press w-full flex items-center gap-2.5 min-h-[44px] sm:min-h-[36px] px-3 py-2 rounded-lg text-left text-xs font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+              <svg class="h-4 w-4 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Hướng dẫn vận hành &amp; phím tắt</span>
+            </button>
+
+            <% if (isAdmin) { %>
+            <div id="toggle-conference-wrap" class="mt-1.5 pt-1.5 border-t border-slate-200/80 <%= initialConf ? '' : 'hidden' %>">
+              <button type="button"
+                      id="toggle-conference-btn"
+                      role="menuitem"
+                      data-active="<%= initialIsActive ? 'true' : 'false' %>"
+                      class="ux-btn-press w-full min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-start rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 <%= initialIsActive ? 'ux-btn-danger-outline focus-visible:ring-red-500' : 'admin-btn-primary shadow-sm focus-visible:ring-teal-500' %> <%= initialConf ? '' : 'hidden' %>">
+                <%= initialIsActive ? 'Đóng đăng ký hội nghị' : 'Mở đăng ký hội nghị' %>
+              </button>
+            </div>
+            <% } %>
+          </div>
         </div>
       </div>
-      <% } %>
     </div>
   </div>
 
@@ -608,10 +631,9 @@
         <button type="button" role="tab" tabindex="-1" aria-selected="false" data-email-tab="unsent" class="ux-tab-btn">Chưa gửi (<span id="tab-count-unsent"><%= initialPendingEmail %></span>)</button>
       </div>
 
-      <!-- Inline Quick Filter Chips (no standalone 44px row) -->
+      <!-- Inline Quick Filter Chips (no standalone 44px row; self-contained toggle chip — F5) -->
       <div id="quick-filter-chips" class="inline-flex flex-wrap items-center gap-1.5 shrink-0 lg:border-l lg:border-slate-200 lg:pl-2.5" aria-label="Bộ lọc nhanh">
-        <button type="button" data-quick-chip="all" class="ux-chip is-active">Tất cả</button>
-        <button type="button" data-quick-chip="speech" class="ux-chip">Có phát biểu</button>
+        <button type="button" data-quick-chip="speech" aria-pressed="false" class="ux-chip">Có phát biểu</button>
         <button type="button"
                 id="active-kpi-filter-pill"
                 class="hidden ux-chip is-active inline-flex items-center gap-1"
@@ -846,140 +868,161 @@
         <input type="hidden" id="participant-id" name="_id">
         <input type="hidden" id="conference-code" name="conferenceCode">
 
-        <!-- Basic Information -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label for="participant-id-display" class="block text-sm font-medium text-gray-700 mb-1">Mã đại biểu</label>
-            <input type="text" id="participant-id-display" class="admin-input bg-slate-100 text-slate-600 cursor-not-allowed" readonly>
-            <p class="text-xs text-slate-600 mt-1">Không thể thay đổi mã đại biểu</p>
+        <!-- Section 1: Identity & Contact -->
+        <fieldset id="edit-section-identity" class="space-y-3">
+          <legend class="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Liên hệ &amp; Định danh</legend>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="participant-id-display" class="block text-sm font-medium text-gray-700 mb-1">Mã đại biểu</label>
+              <input type="text" id="participant-id-display" class="admin-input bg-slate-100 text-slate-600 cursor-not-allowed" readonly>
+              <p class="text-xs text-slate-600 mt-1">Không thể thay đổi mã đại biểu</p>
+            </div>
+
+            <div>
+              <label for="participant-name" class="block text-sm font-medium text-gray-700 mb-1">Họ và tên <span class="text-red-500">*</span></label>
+              <input type="text" id="participant-name" name="name" autocomplete="name" data-initial-focus class="admin-input" required>
+            </div>
+
+            <div>
+              <label for="participant-email" class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
+              <input type="email" id="participant-email" name="email" autocomplete="email" class="admin-input" required>
+            </div>
+
+            <div>
+              <label for="participant-phone" class="block text-sm font-medium text-gray-700 mb-1">Số điện thoại <span class="text-red-500">*</span></label>
+              <input type="tel" id="participant-phone" name="phone" autocomplete="tel" class="admin-input" required>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Section 2: Professional & Organization -->
+        <fieldset id="edit-section-professional" class="pt-4 border-t border-slate-200/80 space-y-3">
+          <legend class="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Công tác &amp; Chuyên môn</legend>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="participant-workunit" class="block text-sm font-medium text-gray-700 mb-1">Đơn vị công tác</label>
+              <input type="text" id="participant-workunit" name="workunit" class="admin-input">
+            </div>
+
+            <div>
+              <label for="participant-position" class="block text-sm font-medium text-gray-700 mb-1">Chức vụ</label>
+              <input type="text" id="participant-position" name="position" class="admin-input">
+            </div>
+
+            <div>
+              <label for="participant-academic" class="block text-sm font-medium text-gray-700 mb-1">Học hàm / Học vị</label>
+              <input type="text" id="participant-academic" name="academic" class="admin-input">
+            </div>
+
+            <div>
+              <label for="participant-speciality" class="block text-sm font-medium text-gray-700 mb-1">Chuyên ngành</label>
+              <input type="text" id="participant-speciality" name="speciality" class="admin-input">
+            </div>
+
+            <div>
+              <% const defaultNeutralAudiences = ['Cán bộ / Nhân sự', 'Chuyên gia / Báo cáo viên', 'Học viên / Sinh viên', 'Khách mời']; %>
+              <% const initialTargetAudiences = (initialConf && Array.isArray(initialConf.targetAudience) && initialConf.targetAudience.length > 0) ? initialConf.targetAudience : defaultNeutralAudiences; %>
+              <label for="participant-target-audience" class="block text-sm font-medium text-gray-700 mb-1">Đối tượng</label>
+              <select id="participant-target-audience" name="targetAudience" class="admin-input">
+                <option value="">Chọn đối tượng</option>
+                <% initialTargetAudiences.forEach((audience) => { %>
+                  <option value="<%= audience %>"><%= audience %></option>
+                <% }); %>
+              </select>
+            </div>
+
+            <div>
+              <label for="participant-role" class="block text-sm font-medium text-gray-700 mb-1">Vai trò</label>
+              <select id="participant-role" name="role" class="admin-input">
+                <option value="">Chọn vai trò</option>
+                <option value="Tham dự">Tham dự</option>
+                <option value="Báo cáo viên">Báo cáo viên</option>
+              </select>
+            </div>
           </div>
 
-          <div>
-            <label for="participant-name" class="block text-sm font-medium text-gray-700 mb-1">Họ và tên <span class="text-red-500">*</span></label>
-            <input type="text" id="participant-name" name="name" autocomplete="name" data-initial-focus class="admin-input" required>
-          </div>
-
-          <div>
-            <label for="participant-email" class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
-            <input type="email" id="participant-email" name="email" autocomplete="email" class="admin-input" required>
-          </div>
-
-          <div>
-            <label for="participant-phone" class="block text-sm font-medium text-gray-700 mb-1">Số điện thoại <span class="text-red-500">*</span></label>
-            <input type="tel" id="participant-phone" name="phone" autocomplete="tel" class="admin-input" required>
-          </div>
-
-          <div>
-            <label for="participant-workunit" class="block text-sm font-medium text-gray-700 mb-1">Đơn vị công tác</label>
-            <input type="text" id="participant-workunit" name="workunit" class="admin-input">
-          </div>
-
-          <div>
-            <label for="participant-rank" class="block text-sm font-medium text-gray-700 mb-1">Cấp bậc</label>
-            <input type="text" id="participant-rank" name="rank" class="admin-input">
-          </div>
-
-          <div>
-            <label for="participant-academic" class="block text-sm font-medium text-gray-700 mb-1">Học hàm / Học vị</label>
-            <input type="text" id="participant-academic" name="academic" class="admin-input">
-          </div>
-
-          <div>
-            <label for="participant-position" class="block text-sm font-medium text-gray-700 mb-1">Chức vụ</label>
-            <input type="text" id="participant-position" name="position" class="admin-input">
-          </div>
-
-          <div>
-            <% const defaultNeutralAudiences = ['Cán bộ / Nhân sự', 'Chuyên gia / Báo cáo viên', 'Học viên / Sinh viên', 'Khách mời']; %>
-            <% const initialTargetAudiences = (initialConf && Array.isArray(initialConf.targetAudience) && initialConf.targetAudience.length > 0) ? initialConf.targetAudience : defaultNeutralAudiences; %>
-            <label for="participant-target-audience" class="block text-sm font-medium text-gray-700 mb-1">Đối tượng</label>
-            <select id="participant-target-audience" name="targetAudience" class="admin-input">
-              <option value="">Chọn đối tượng</option>
-              <% initialTargetAudiences.forEach((audience) => { %>
-                <option value="<%= audience %>"><%= audience %></option>
-              <% }); %>
-            </select>
-          </div>
-
-          <div>
-            <label for="participant-role" class="block text-sm font-medium text-gray-700 mb-1">Vai trò</label>
-            <select id="participant-role" name="role" class="admin-input">
-              <option value="">Chọn vai trò</option>
-              <option value="Tham dự">Tham dự</option>
-              <option value="Báo cáo viên">Báo cáo viên</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="participant-speciality" class="block text-sm font-medium text-gray-700 mb-1">Chuyên ngành</label>
-            <input type="text" id="participant-speciality" name="speciality" class="admin-input">
-          </div>
-        </div>
-
-        <!-- Additional Information -->
-        <div class="mt-6">
-          <h4 class="text-md font-medium text-gray-700 mb-2">Tùy chọn đăng ký</h4>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <label class="inline-flex items-center">
-              <input type="checkbox" id="participant-speech" name="speech" class="form-checkbox h-4 w-4 text-blue-600">
-              <span class="ml-2 text-sm text-gray-700">Phát biểu</span>
-            </label>
-            <label class="inline-flex items-center">
-              <input type="checkbox" id="participant-lunch" name="lunch" class="form-checkbox h-4 w-4 text-blue-600">
-              <span class="ml-2 text-sm text-gray-700">Ăn trưa</span>
-            </label>
-            <label class="inline-flex items-center">
-              <input type="checkbox" id="participant-dinner" name="dinner" class="form-checkbox h-4 w-4 text-blue-600">
-              <span class="ml-2 text-sm text-gray-700">Ăn tối</span>
-            </label>
-            <label class="inline-flex items-center">
-              <input type="checkbox" id="participant-transport" name="transport" class="form-checkbox h-4 w-4 text-blue-600">
-              <span class="ml-2 text-sm text-gray-700">Xe đưa đón</span>
-            </label>
-          </div>
-        </div>
-
-        <div class="mt-4 ux-surface-subtle rounded-xl p-3.5 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-sm font-medium text-gray-700">Trạng thái email xác nhận</span>
-            <span id="participant-email-sent-status-badge"
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border bg-amber-50 text-amber-800 border-amber-200">
-              Chưa gửi email xác nhận
-            </span>
-          </div>
-          <details id="participant-email-sent-override" class="text-xs text-slate-600">
+          <!-- Optional organization-specific fields collapsed when unconfigured & empty (F15) -->
+          <details id="edit-extra-fields-details" class="ux-surface-subtle rounded-xl px-3.5 py-2.5 text-xs text-slate-600">
             <summary class="cursor-pointer select-none font-medium text-slate-700 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded py-1">
-              Điều chỉnh trạng thái hệ thống (nâng cao)
+              Trường bổ sung (không bắt buộc)
             </summary>
-            <div class="mt-2 pt-2 border-t border-slate-200 space-y-2">
-              <label class="inline-flex items-center cursor-pointer">
-                <input type="checkbox" id="participant-email-sent" name="emailSent" class="form-checkbox h-4 w-4 text-blue-600">
-                <span class="ml-2 text-sm text-gray-700">Đã gửi Email</span>
-              </label>
-              <p id="participant-email-sent-override-note" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 leading-relaxed">
-                Chỉ thay đổi trạng thái đánh dấu trong hệ thống, không tự động gửi email.
-              </p>
+            <div class="mt-3 pt-3 border-t border-slate-200/80 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div data-extra-field="rank">
+                <label for="participant-rank" class="block text-sm font-medium text-gray-700 mb-1">Cấp bậc</label>
+                <input type="text" id="participant-rank" name="rank" class="admin-input">
+              </div>
             </div>
           </details>
-        </div>
+        </fieldset>
 
-        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <label for="participant-feedback" class="block text-sm font-medium text-gray-700 mb-1">Góp ý</label>
-            <textarea id="participant-feedback" name="feedback" rows="3" class="admin-input"></textarea>
-          </div>
+        <!-- Section 3: Logistics, Email Status & Notes -->
+        <fieldset id="edit-section-logistics" class="pt-4 border-t border-slate-200/80 space-y-4">
+          <legend class="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-2">Hậu cần &amp; Ghi chú</legend>
 
           <div>
-            <label for="participant-questions" class="block text-sm font-medium text-gray-700 mb-1">Câu hỏi</label>
-            <textarea id="participant-questions" name="questions" rows="3" class="admin-input"></textarea>
+            <h4 class="text-sm font-medium text-gray-700 mb-2">Tùy chọn đăng ký</h4>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <label class="inline-flex items-center">
+                <input type="checkbox" id="participant-speech" name="speech" class="form-checkbox h-4 w-4 text-blue-600">
+                <span class="ml-2 text-sm text-gray-700">Phát biểu</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" id="participant-lunch" name="lunch" class="form-checkbox h-4 w-4 text-blue-600">
+                <span class="ml-2 text-sm text-gray-700">Ăn trưa</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" id="participant-dinner" name="dinner" class="form-checkbox h-4 w-4 text-blue-600">
+                <span class="ml-2 text-sm text-gray-700">Ăn tối</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" id="participant-transport" name="transport" class="form-checkbox h-4 w-4 text-blue-600">
+                <span class="ml-2 text-sm text-gray-700">Xe đưa đón</span>
+              </label>
+            </div>
           </div>
-        </div>
 
-        <!-- Registration Time (read-only) -->
-        <div>
-          <label for="participant-registration-time" class="block text-sm font-medium text-gray-700 mb-1">Thời gian đăng ký</label>
-          <input type="text" id="participant-registration-time" class="admin-input bg-slate-100 text-slate-600 cursor-not-allowed" readonly>
-        </div>
+          <div class="ux-surface-subtle rounded-xl p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-sm font-medium text-gray-700">Trạng thái email xác nhận</span>
+              <span id="participant-email-sent-status-badge"
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border bg-amber-50 text-amber-800 border-amber-200">
+                Chưa gửi email xác nhận
+              </span>
+            </div>
+            <details id="participant-email-sent-override" class="text-xs text-slate-600">
+              <summary class="cursor-pointer select-none font-medium text-slate-700 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded py-1">
+                Điều chỉnh trạng thái hệ thống (nâng cao)
+              </summary>
+              <div class="mt-2 pt-2 border-t border-slate-200 space-y-2">
+                <label class="inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="participant-email-sent" name="emailSent" class="form-checkbox h-4 w-4 text-blue-600">
+                  <span class="ml-2 text-sm text-gray-700">Đã gửi Email</span>
+                </label>
+                <p id="participant-email-sent-override-note" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 leading-relaxed">
+                  Chỉ thay đổi trạng thái đánh dấu trong hệ thống, không tự động gửi email.
+                </p>
+              </div>
+            </details>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="participant-feedback" class="block text-sm font-medium text-gray-700 mb-1">Góp ý</label>
+              <textarea id="participant-feedback" name="feedback" rows="3" class="admin-input"></textarea>
+            </div>
+
+            <div>
+              <label for="participant-questions" class="block text-sm font-medium text-gray-700 mb-1">Câu hỏi</label>
+              <textarea id="participant-questions" name="questions" rows="3" class="admin-input"></textarea>
+            </div>
+          </div>
+
+          <!-- Registration Time (read-only) -->
+          <div>
+            <label for="participant-registration-time" class="block text-sm font-medium text-gray-700 mb-1">Thời gian đăng ký</label>
+            <input type="text" id="participant-registration-time" class="admin-input bg-slate-100 text-slate-600 cursor-not-allowed" readonly>
+          </div>
+        </fieldset>
       </form>
     </div>
 
@@ -1148,6 +1191,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const CURRENT_USER_IS_ADMIN = <%= isAdmin ? 'true' : 'false' %>;
+    const INITIAL_CONFERENCE_REGISTRATION_FIELDS = <%- JSON.stringify(Array.isArray(initialConf && initialConf.registrationFields) ? initialConf.registrationFields : []) %>;
     // Existing dashboard JavaScript (event listeners for conference select, buttons, etc.)
     const conferenceSelect = document.getElementById('conference-select');
     const participantsTableBody = document.getElementById('participants-table-body');
@@ -1237,6 +1281,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const participantEmailSentInput = document.getElementById('participant-email-sent');
     const participantEmailSentBadge = document.getElementById('participant-email-sent-status-badge');
     const participantEmailSentOverride = document.getElementById('participant-email-sent-override');
+    const editExtraFieldsDetails = document.getElementById('edit-extra-fields-details');
+    const conferenceMoreActions = document.getElementById('conference-more-actions');
+    const conferenceMoreActionsBtn = document.getElementById('conference-more-actions-btn');
+    const conferenceMoreActionsMenu = document.getElementById('conference-more-actions-menu');
 
     const UX = window.AdminDashboardUX || {};
     const kpiGrid = document.getElementById('kpi-grid');
@@ -1384,11 +1432,11 @@ document.addEventListener('DOMContentLoaded', function() {
             if (isActive) {
                 toggleConferenceBtn.textContent = 'Đóng đăng ký hội nghị';
                 toggleConferenceBtn.dataset.active = 'true';
-                toggleConferenceBtn.className = 'ux-btn-press w-full sm:w-auto min-h-[44px] sm:min-h-0 sm:h-10 inline-flex items-center justify-center rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ux-btn-danger-outline focus-visible:ring-red-500';
+                toggleConferenceBtn.className = 'ux-btn-press w-full min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-start rounded-lg px-3 py-2 text-xs font-semibold whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ux-btn-danger-outline focus-visible:ring-red-500';
             } else {
                 toggleConferenceBtn.textContent = 'Mở đăng ký hội nghị';
                 toggleConferenceBtn.dataset.active = 'false';
-                toggleConferenceBtn.className = 'ux-btn-press w-full sm:w-auto min-h-[44px] sm:min-h-0 sm:h-10 inline-flex items-center justify-center rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 admin-btn-primary focus-visible:ring-teal-500';
+                toggleConferenceBtn.className = 'ux-btn-press w-full min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-start rounded-lg px-3 py-2 text-xs font-semibold shadow-sm whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 admin-btn-primary focus-visible:ring-teal-500';
             }
         }
         if (confCodeEl) {
@@ -1424,8 +1472,72 @@ document.addEventListener('DOMContentLoaded', function() {
         pendingToggleAction = null;
     }
 
+    function closeConferenceMoreActionsMenu({ restoreFocus = false } = {}) {
+        if (!conferenceMoreActionsMenu || !conferenceMoreActionsBtn) return;
+        if (!conferenceMoreActionsMenu.classList.contains('hidden')) {
+            conferenceMoreActionsMenu.classList.add('hidden');
+            conferenceMoreActionsBtn.setAttribute('aria-expanded', 'false');
+            if (restoreFocus) conferenceMoreActionsBtn.focus();
+        }
+    }
+
+    function openConferenceMoreActionsMenu() {
+        if (!conferenceMoreActionsMenu || !conferenceMoreActionsBtn) return;
+        conferenceMoreActionsMenu.classList.remove('hidden');
+        conferenceMoreActionsBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    if (conferenceMoreActionsBtn && conferenceMoreActionsMenu) {
+        conferenceMoreActionsBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = conferenceMoreActionsBtn.getAttribute('aria-expanded') === 'true';
+            if (isOpen) {
+                closeConferenceMoreActionsMenu();
+            } else {
+                openConferenceMoreActionsMenu();
+            }
+        });
+
+        conferenceMoreActionsMenu.addEventListener('keydown', (e) => {
+            const visibleItems = Array.from(conferenceMoreActionsMenu.querySelectorAll('[role="menuitem"]'))
+                .filter((el) => !el.classList.contains('hidden') && (!el.parentElement || !el.parentElement.classList.contains('hidden')));
+            if (!visibleItems.length) return;
+            const currentIdx = visibleItems.indexOf(document.activeElement);
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                closeConferenceMoreActionsMenu({ restoreFocus: true });
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                visibleItems[(currentIdx + 1) % visibleItems.length].focus();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                visibleItems[(currentIdx - 1 + visibleItems.length) % visibleItems.length].focus();
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                visibleItems[0].focus();
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                visibleItems[visibleItems.length - 1].focus();
+            }
+        });
+
+        document.addEventListener('click', (e) => {
+            if (conferenceMoreActions && !conferenceMoreActions.contains(e.target)) {
+                closeConferenceMoreActionsMenu();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && conferenceMoreActionsMenu && !conferenceMoreActionsMenu.classList.contains('hidden')) {
+                closeConferenceMoreActionsMenu({ restoreFocus: true });
+            }
+        });
+    }
+
     if (toggleConferenceBtn) {
         toggleConferenceBtn.addEventListener('click', () => {
+            closeConferenceMoreActionsMenu();
             const selectedCode = conferenceSelectDropdown.value;
             if (!selectedCode) {
                 showAdminAlert('Vui lòng chọn một hội nghị trước.', 'warning');
@@ -2874,6 +2986,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('participant-email-sent').checked = emailSentFlag;
                 syncParticipantEmailStatusBadge(emailSentFlag);
                 if (participantEmailSentOverride) participantEmailSentOverride.open = false;
+                if (editExtraFieldsDetails) {
+                    const confForFields = currentConferenceDetails || { registrationFields: INITIAL_CONFERENCE_REGISTRATION_FIELDS };
+                    editExtraFieldsDetails.open = UX.shouldExpandExtraParticipantFields
+                        ? UX.shouldExpandExtraParticipantFields(confForFields, participant)
+                        : Boolean(String(participant.rank || '').trim());
+                }
 
                 let registrationTime = participant.registrationTime || participant.registrationDate || participant.createdAt;
                 if (registrationTime) {
@@ -3444,7 +3562,9 @@ document.addEventListener('DOMContentLoaded', function() {
     function syncQuickChipsUI(activeChip) {
         if (!quickFilterChips) return;
         quickFilterChips.querySelectorAll('[data-quick-chip]').forEach((btn) => {
-            btn.classList.toggle('is-active', btn.dataset.quickChip === activeChip);
+            const isActive = btn.dataset.quickChip === activeChip;
+            btn.classList.toggle('is-active', isActive);
+            btn.setAttribute('aria-pressed', String(isActive));
         });
     }
 
@@ -3576,7 +3696,9 @@ document.addEventListener('DOMContentLoaded', function() {
     if (quickFilterChips) {
         quickFilterChips.querySelectorAll('[data-quick-chip]').forEach((btn) => {
             btn.addEventListener('click', () => {
-                applyQuickFilter(btn.dataset.quickChip || 'all');
+                const chipKey = btn.dataset.quickChip || 'all';
+                const currentlyActive = btn.getAttribute('aria-pressed') === 'true';
+                applyQuickFilter(currentlyActive ? 'all' : chipKey);
             });
         });
     }
@@ -3686,10 +3808,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const offsetConf = groups.actions.length;
         const offsetPart = offsetConf + groups.conferences.length;
+        const emptyQueryHint = !query.trim()
+            ? '<p id="cmd-palette-search-hint" class="px-3 pt-1 pb-0.5 text-[11px] text-slate-500">Gõ tên, email, SĐT đại biểu hoặc tên lệnh (Excel, giao diện, thống kê...) để tìm nhanh.</p>'
+            : '';
         container.innerHTML =
             renderGroup('actions', 'Thao tác nhanh', groups.actions, 0) +
             renderGroup('conferences', 'Hội nghị', groups.conferences, offsetConf) +
-            renderGroup('participants', 'Đại biểu', groups.participants, offsetPart);
+            renderGroup('participants', 'Đại biểu', groups.participants, offsetPart) +
+            emptyQueryHint;
 
         container.querySelectorAll('[data-cmd-index]').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -3742,6 +3868,15 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         if (item.id === 'action-bulk-email') {
             sendBulkEmailsBtn?.click();
+        } else if (item.id === 'action-open-qrcode') {
+            const qrHref = (openQrcodeLink && openQrcodeLink.href)
+                || (conferenceSelect && conferenceSelect.value ? `/qrcode?code=${encodeURIComponent(conferenceSelect.value)}` : '/qrcode');
+            window.open(qrHref, '_blank', 'noopener,noreferrer');
+        } else if (item.id === 'action-open-stats') {
+            const statsHref = (openDashboardLink && openDashboardLink.href) || '/dashboard';
+            window.open(statsHref, '_blank', 'noopener,noreferrer');
+        } else if (item.id === 'action-toggle-conference') {
+            toggleConferenceBtn?.click();
         } else if (item.id === 'action-export-excel' && exportExcelBtn) {
             showAdminAlert('Đang chuẩn bị tệp Excel toàn bộ hội nghị...', 'info', 4000);
             window.location.href = exportExcelBtn.href;
@@ -3793,6 +3928,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (dashboardHelpBtn && dashboardHelpModal) {
         const openDashboardHelp = () => {
+            closeConferenceMoreActionsMenu();
             if (window.adminModal) {
                 window.adminModal.open(dashboardHelpModal, dashboardHelpBtn);
             } else {

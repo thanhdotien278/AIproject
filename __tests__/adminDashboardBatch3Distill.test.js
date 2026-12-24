@@ -15,7 +15,7 @@ describe('Admin Dashboard Batch 3 Distill (F7, F21)', () => {
     });
 
     expect(dashboardSrc).toContain('id="quick-filter-chips"');
-    expect(dashboardSrc).toContain('data-quick-chip="all"');
+    expect(dashboardSrc).not.toContain('data-quick-chip="all"');
     expect(dashboardSrc).toContain('data-quick-chip="speech"');
     expect(dashboardSrc).toContain('id="active-kpi-filter-pill"');
     expect(dashboardSrc).toContain('id="active-kpi-filter-label"');

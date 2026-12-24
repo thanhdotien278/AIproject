@@ -133,6 +133,14 @@
       'action-bulk-email',
       'action-export-excel',
       'action-new-conference',
+      'action-toggle-conference',
+    ]);
+    // Empty-query shortlist keeps <= 4 high-frequency actions, with safe copy first and bulk email last
+    const featuredActionIds = new Set([
+      'action-copy-link',
+      'action-open-qrcode',
+      'action-toggle-privacy',
+      'action-bulk-email',
     ]);
 
     const baseActions = [
@@ -141,6 +149,20 @@
         kind: 'action',
         label: 'Sao chép đường dẫn đăng ký công khai',
         subtitle: 'Sao chép đường dẫn /register kèm mã hội nghị',
+        shortcut: '',
+      },
+      {
+        id: 'action-open-qrcode',
+        kind: 'action',
+        label: 'Mở mã QR hội trường',
+        subtitle: 'Mở màn hình trình chiếu mã QR điểm danh (/qrcode)',
+        shortcut: '',
+      },
+      {
+        id: 'action-open-stats',
+        kind: 'action',
+        label: 'Xem thống kê công khai',
+        subtitle: 'Mở bảng thống kê công khai hội trường (/dashboard)',
         shortcut: '',
       },
       {
@@ -172,6 +194,13 @@
         shortcut: '',
       },
       {
+        id: 'action-toggle-conference',
+        kind: 'action',
+        label: 'Đóng / Mở đăng ký hội nghị',
+        subtitle: 'Chuyển trạng thái tiếp nhận đăng ký của hội nghị đang chọn',
+        shortcut: '',
+      },
+      {
         id: 'action-bulk-email',
         kind: 'action',
         label: 'Gửi Email hàng loạt cho đại biểu chưa nhận',
@@ -185,14 +214,25 @@
       return fields.some((field) => String(field || '').toLowerCase().includes(q));
     };
 
-    const actions = baseActions.filter((item) => {
-      if (!isAdmin && adminOnlyActionIds.has(item.id)) return false;
-      return matchesQuery([item.label, item.subtitle]);
-    });
+    const actions = baseActions
+      .filter((item) => {
+        if (!isAdmin && adminOnlyActionIds.has(item.id)) return false;
+        if (!q) return featuredActionIds.has(item.id);
+        return matchesQuery([item.label, item.subtitle]);
+      })
+      .slice(0, q ? baseActions.length : 4);
 
-    const conferenceItems = conferences
-      .filter((conf) => conf && conf.code && matchesQuery([conf.name, conf.code]))
-      .slice(0, 6)
+    const matchedConferences = conferences.filter((conf) => conf && conf.code && matchesQuery([conf.name, conf.code]));
+    const prioritizedConferences = !q && matchedConferences.length > 3
+      ? [
+          ...matchedConferences.filter((conf) => conf.code === activeCode),
+          ...matchedConferences.filter((conf) => conf.code !== activeCode && conf.isActive),
+          ...matchedConferences.filter((conf) => conf.code !== activeCode && !conf.isActive),
+        ]
+      : matchedConferences;
+
+    const conferenceItems = prioritizedConferences
+      .slice(0, q ? 6 : 3)
       .map((conf) => ({
         id: `conf-${conf.code}`,
         kind: 'conference',
@@ -202,38 +242,50 @@
         shortcut: conf.code === activeCode ? 'Đang chọn' : 'Chuyển',
       }));
 
-    const participantItems = participants
-      .filter((p) => p && p._id && matchesQuery([
-        p.displayId,
-        p.participantId,
-        p.name,
-        p.email,
-        p.phone,
-        p.workunit,
-      ]))
-      .slice(0, 6)
-      .map((p) => {
-        const code = p.displayId || p.participantId || 'N/A';
-        const rawWorkunit = typeof p.workunit === 'string' ? p.workunit.trim() : '';
-        const hasSensitiveWorkunit = rawWorkunit.includes('@') || /\d{7,}/.test(rawWorkunit.replace(/[\s.-]/g, ''));
-        const subtitle = privacyMasked
-          ? `${code} · ${rawWorkunit && !hasSensitiveWorkunit ? rawWorkunit : '••••••'}`
-          : `${code} · ${p.workunit || p.email || '-'}`;
-        return {
-          id: `part-${p._id}`,
-          kind: 'participant',
-          participantId: p._id,
-          label: p.name || 'Không rõ tên',
-          subtitle,
-          shortcut: p.emailSent ? 'Đã gửi' : 'Chưa gửi',
-        };
-      });
+    // Avoid dumping random participants before the user types a search query
+    const participantItems = !q
+      ? []
+      : participants
+          .filter((p) => p && p._id && matchesQuery([
+            p.displayId,
+            p.participantId,
+            p.name,
+            p.email,
+            p.phone,
+            p.workunit,
+          ]))
+          .slice(0, 6)
+          .map((p) => {
+            const code = p.displayId || p.participantId || 'N/A';
+            const rawWorkunit = typeof p.workunit === 'string' ? p.workunit.trim() : '';
+            const hasSensitiveWorkunit = rawWorkunit.includes('@') || /\d{7,}/.test(rawWorkunit.replace(/[\s.-]/g, ''));
+            const subtitle = privacyMasked
+              ? `${code} · ${rawWorkunit && !hasSensitiveWorkunit ? rawWorkunit : '••••••'}`
+              : `${code} · ${p.workunit || p.email || '-'}`;
+            return {
+              id: `part-${p._id}`,
+              kind: 'participant',
+              participantId: p._id,
+              label: p.name || 'Không rõ tên',
+              subtitle,
+              shortcut: p.emailSent ? 'Đã gửi' : 'Chưa gửi',
+            };
+          });
 
     return {
       actions,
       conferences: conferenceItems,
       participants: participantItems,
     };
+  }
+
+  function shouldExpandExtraParticipantFields(conference, participant) {
+    const registrationFields = Array.isArray(conference && conference.registrationFields)
+      ? conference.registrationFields
+      : [];
+    const hasConfiguredRank = registrationFields.includes('rank');
+    const hasParticipantRank = Boolean(participant && String(participant.rank || '').trim());
+    return hasConfiguredRank || hasParticipantRank;
   }
 
   function prefersReducedMotion() {
@@ -629,6 +681,7 @@
     highlightMatchHtml,
     computeMetricRatios,
     buildCommandPaletteItems,
+    shouldExpandExtraParticipantFields,
     animateRollingNumber,
     getStoredTheme,
     applyTheme,

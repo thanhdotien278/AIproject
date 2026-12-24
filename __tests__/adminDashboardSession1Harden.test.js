@@ -60,13 +60,23 @@ describe('Session 1 Harden: /admin/dashboard data reliability & RBAC', () => {
     expect(userIds).not.toContain('action-bulk-email');
     expect(userIds).not.toContain('action-export-excel');
     expect(userIds).not.toContain('action-new-conference');
+    expect(userIds).not.toContain('action-toggle-conference');
     expect(userIds).toContain('action-copy-link');
+
+    const userSearchIds = [
+      ...ux.buildCommandPaletteItems({ isAdmin: false, query: 'excel' }).actions,
+      ...ux.buildCommandPaletteItems({ isAdmin: false, query: 'hội nghị' }).actions,
+    ].map((item) => item.id);
+    expect(userSearchIds).not.toContain('action-export-excel');
+    expect(userSearchIds).not.toContain('action-new-conference');
+    expect(userSearchIds).not.toContain('action-toggle-conference');
 
     const defaultItems = ux.buildCommandPaletteItems({ query: '' });
     const defaultIds = defaultItems.actions.map((item) => item.id);
     expect(defaultIds).toContain('action-bulk-email');
-    expect(defaultIds).toContain('action-export-excel');
-    expect(defaultIds).toContain('action-new-conference');
+    expect(ux.buildCommandPaletteItems({ query: 'excel' }).actions.map((item) => item.id)).toContain('action-export-excel');
+    expect(ux.buildCommandPaletteItems({ query: 'tạo hội nghị' }).actions.map((item) => item.id)).toContain('action-new-conference');
+    expect(ux.buildCommandPaletteItems({ query: 'đóng / mở' }).actions.map((item) => item.id)).toContain('action-toggle-conference');
   });
 
   test('F2, F11, F17: adminController passes userRole, returns bulk stats, and guards duplicate email / validation error', async () => {

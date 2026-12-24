@@ -85,7 +85,7 @@ describe('Admin Dashboard Session 3: A11y, safety guards & polish (F6, F9, F10, 
     expect(dashboardSrc).toContain('title="Chỉ làm mờ hiển thị trên màn hình này"');
 
     const maskedWithEmailAsWorkunit = ux.buildCommandPaletteItems({
-      query: '',
+      query: '000',
       participants: [
         { _id: 'p1', displayId: '0001', name: 'Nguyễn A', email: 'secret@vmmu.edu.vn', phone: '0912345678', workunit: '' },
         { _id: 'p2', displayId: '0002', name: 'Trần B', email: 'b@vmmu.edu.vn', phone: '0987654321', workunit: 'Khoa Nội' },
@@ -100,7 +100,7 @@ describe('Admin Dashboard Session 3: A11y, safety guards & polish (F6, F9, F10, 
     expect(JSON.stringify(maskedWithEmailAsWorkunit.participants)).not.toContain('0909123456');
 
     const unmasked = ux.buildCommandPaletteItems({
-      query: '',
+      query: '0001',
       participants: [
         { _id: 'p1', displayId: '0001', name: 'Nguyễn A', email: 'secret@vmmu.edu.vn', workunit: '' },
       ],

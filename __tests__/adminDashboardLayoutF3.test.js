@@ -31,7 +31,7 @@ describe('Admin Dashboard Layout Session 2 (F3)', () => {
     expect(chipsIdx).toBeGreaterThan(tabsIdx);
     expect(summaryIdx).toBeGreaterThan(chipsIdx);
 
-    expect(dashboardSrc).toContain('data-quick-chip="all"');
+    expect(dashboardSrc).not.toContain('data-quick-chip="all"');
     expect(dashboardSrc).toContain('data-quick-chip="speech"');
     expect(dashboardSrc).toContain('id="active-kpi-filter-pill"');
     expect(dashboardSrc).toContain('id="active-kpi-filter-label"');

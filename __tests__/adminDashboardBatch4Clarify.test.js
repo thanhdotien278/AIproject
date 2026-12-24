@@ -23,7 +23,15 @@ describe('Admin Dashboard Batch 4 Clarify (F9, F15, F23, F24)', () => {
     });
 
     expect(grouped.conferences[0].shortcut).toBe('Chuyển');
-    expect(grouped.participants[0].shortcut).toBe('Chưa gửi');
+    expect(grouped.participants).toEqual([]);
+
+    const searched = ux.buildCommandPaletteItems({
+      query: 'Nguyễn',
+      isAdmin: true,
+      conferences: [{ code: 'HN1', name: 'Hội nghị 1', isActive: true }],
+      participants: [{ _id: 'p1', name: 'Nguyễn Văn A', emailSent: false }],
+    });
+    expect(searched.participants[0].shortcut).toBe('Chưa gửi');
 
     expect(dashboardSrc).toContain("badge.classList.toggle('hidden', !nextText);");
     expect(dashboardSrc).toContain("${isActive || item.shortcut ? '' : 'hidden'}");

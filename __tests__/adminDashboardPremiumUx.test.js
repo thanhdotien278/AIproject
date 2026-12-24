@@ -108,7 +108,7 @@ describe('Admin Dashboard Premium UX DOM & A11y Contracts', () => {
       expect(dashboardSrc).toContain(`data-kpi-filter="${key}"`);
       expect(dashboardSrc).not.toContain(`data-quick-chip="${key}"`);
     });
-    expect(dashboardSrc).toContain('data-quick-chip="all"');
+    expect(dashboardSrc).not.toContain('data-quick-chip="all"');
     expect(dashboardSrc).toContain('data-quick-chip="speech"');
   });
 

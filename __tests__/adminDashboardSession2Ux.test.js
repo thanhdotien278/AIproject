@@ -27,7 +27,7 @@ describe('Admin Dashboard Session 2 UX (F3, F4, F7, F8, F13, F15, F21)', () => {
       expect(dashboardSrc).toContain(`data-kpi-filter="${key}"`);
       expect(dashboardSrc).not.toContain(`data-quick-chip="${key}"`);
     });
-    expect(dashboardSrc).toContain('data-quick-chip="all"');
+    expect(dashboardSrc).not.toContain('data-quick-chip="all"');
     expect(dashboardSrc).toContain('data-quick-chip="speech"');
   });
 

@@ -74,13 +74,16 @@ describe('Admin Dashboard Session 2 Critique Clarify (F4, F10, F12, F20)', () =>
         participants: [],
         theme: 'light',
       });
+      const themeMatches = ux.buildCommandPaletteItems({ query: 'giao diện', isAdmin: true, theme: 'light' }).actions;
+      const excelMatches = ux.buildCommandPaletteItems({ query: 'excel', isAdmin: true, theme: 'light' }).actions;
+      const allCheckedActions = [...grouped.actions, ...themeMatches, ...excelMatches];
 
-      const byId = Object.fromEntries(grouped.actions.map((item) => [item.id, item]));
+      const byId = Object.fromEntries(allCheckedActions.map((item) => [item.id, item]));
       expect(byId['action-copy-link'].subtitle).toBe('Sao chép đường dẫn /register kèm mã hội nghị');
       expect(byId['action-toggle-theme'].subtitle).toBe('Chuyển giao diện Sáng / Tối');
       expect(byId['action-export-excel'].subtitle).toContain('toàn bộ đại biểu');
 
-      grouped.actions.forEach((item) => {
+      allCheckedActions.forEach((item) => {
         expect(item.subtitle).not.toContain('Copy URL');
         expect(item.subtitle).not.toContain('Light / Dark');
       });
