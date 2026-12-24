@@ -137,20 +137,6 @@
 
     const baseActions = [
       {
-        id: 'action-bulk-email',
-        kind: 'action',
-        label: 'Gửi Email hàng loạt cho đại biểu chưa nhận',
-        subtitle: 'Mở hộp thoại xác nhận gửi email',
-        shortcut: '',
-      },
-      {
-        id: 'action-export-excel',
-        kind: 'action',
-        label: 'Xuất danh sách đại biểu ra Excel',
-        subtitle: 'Tải xuống tệp .xlsx của hội nghị hiện tại',
-        shortcut: '',
-      },
-      {
         id: 'action-copy-link',
         kind: 'action',
         label: 'Sao chép đường dẫn đăng ký công khai',
@@ -172,10 +158,24 @@
         shortcut: '',
       },
       {
+        id: 'action-export-excel',
+        kind: 'action',
+        label: 'Xuất danh sách đại biểu ra Excel',
+        subtitle: 'Tải xuống tệp .xlsx của hội nghị hiện tại',
+        shortcut: '',
+      },
+      {
         id: 'action-new-conference',
         kind: 'action',
         label: 'Tạo hội nghị mới',
         subtitle: 'Mở trang quản lý hội nghị',
+        shortcut: '',
+      },
+      {
+        id: 'action-bulk-email',
+        kind: 'action',
+        label: 'Gửi Email hàng loạt cho đại biểu chưa nhận',
+        subtitle: 'Mở hộp thoại xác nhận gửi email',
         shortcut: '',
       },
     ];
@@ -306,7 +306,6 @@
     const syncButton = (theme) => {
       const isDark = theme === 'dark';
       buttonEl.setAttribute('aria-checked', String(isDark));
-      buttonEl.setAttribute('aria-pressed', String(isDark));
       const labelEl = buttonEl.querySelector('[data-theme-label]');
       if (labelEl) {
         labelEl.textContent = isDark ? 'Tối' : 'Sáng';

@@ -40,7 +40,7 @@
     <div class="flex flex-wrap items-center gap-2 min-w-0">
       <h1 class="admin-page-title ux-font-display text-xl sm:text-2xl tracking-tight whitespace-nowrap">Bảng Điều Khiển</h1>
       <span id="realtime-sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
-        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
+        <span id="realtime-sync-dot" class="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
         <span>Trực tuyến</span>
       </span>
       <button type="button"
@@ -430,7 +430,7 @@
       </div>
 
       <div class="flex items-center gap-2 lg:ml-auto shrink-0">
-        <span id="participants-count-summary" class="text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap px-0.5">
+        <span id="participants-count-summary" role="status" aria-live="polite" aria-atomic="true" class="text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap px-0.5">
           <%= initialParticipantsList.length === 0 ? 'Hiển thị 0 / 0 đại biểu' : 'Hiển thị 1–' + Math.min(25, initialParticipantsList.length) + ' / ' + initialParticipantsList.length + ' đại biểu' %>
         </span>
         <button type="button"
@@ -499,12 +499,12 @@
             </div>
           <% } %>
           <div class="pt-1 flex items-center gap-2">
-            <button type="button" class="edit-participant-btn ux-row-action-edit ux-row-action-card min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
-            <button type="button" class="send-email-btn ux-row-action-card min-h-[44px] inline-flex items-center justify-center px-3 py-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 disabled:opacity-40 disabled:cursor-not-allowed <%= participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email' %>" data-email-sent="<%= participant.emailSent ? 'true' : 'false' %>" data-name="<%= participant.name %>">
+            <button type="button" aria-label="Chi tiết / Sửa <%= participant.name %>" class="edit-participant-btn ux-row-action-edit ux-row-action-card min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
+            <button type="button" aria-label="<%= participant.emailSent ? 'Gửi lại Email cho ' + participant.name : 'Gửi Email cho ' + participant.name %>" class="send-email-btn ux-row-action-card min-h-[44px] inline-flex items-center justify-center px-3 py-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 disabled:opacity-40 disabled:cursor-not-allowed <%= participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email' %>" data-email-sent="<%= participant.emailSent ? 'true' : 'false' %>" data-name="<%= participant.name %>">
               <%= participant.emailSent ? 'Gửi lại' : 'Gửi Email' %>
             </button>
             <% if (isAdmin) { %>
-            <button type="button" class="delete-participant-btn ux-row-action-delete min-h-[44px] px-3 ml-auto inline-flex items-center justify-center rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="<%= participant.name %>" data-display-id="<%= participantIdToDisplay %>" data-email="<%= participant.email || '' %>" data-workunit="<%= participant.workunit || '' %>">Xóa</button>
+            <button type="button" aria-label="Xóa đại biểu <%= participant.name %>" class="delete-participant-btn ux-row-action-delete min-h-[44px] px-3 ml-auto inline-flex items-center justify-center rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="<%= participant.name %>" data-display-id="<%= participantIdToDisplay %>" data-email="<%= participant.email || '' %>" data-workunit="<%= participant.workunit || '' %>">Xóa</button>
             <% } %>
           </div>
         </div>
@@ -595,12 +595,12 @@
               </td>
               <td class="px-3 py-2 whitespace-nowrap text-sm font-medium">
                 <div class="flex items-center gap-1.5">
-                  <button type="button" class="edit-participant-btn ux-row-action-edit inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
-                  <button type="button" class="send-email-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 <%= participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email' %>" data-email-sent="<%= participant.emailSent ? 'true' : 'false' %>" data-name="<%= participant.name %>">
+                  <button type="button" aria-label="Chi tiết / Sửa <%= participant.name %>" class="edit-participant-btn ux-row-action-edit inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
+                  <button type="button" aria-label="<%= participant.emailSent ? 'Gửi lại Email cho ' + participant.name : 'Gửi Email cho ' + participant.name %>" class="send-email-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 <%= participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email' %>" data-email-sent="<%= participant.emailSent ? 'true' : 'false' %>" data-name="<%= participant.name %>">
                     <%= participant.emailSent ? 'Gửi lại' : 'Gửi Email' %>
                   </button>
                   <% if (isAdmin) { %>
-                  <button type="button" class="delete-participant-btn ux-row-action-delete inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 ml-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="<%= participant.name %>" data-display-id="<%= participantIdToDisplay %>" data-email="<%= participant.email || '' %>" data-workunit="<%= participant.workunit || '' %>">Xóa</button>
+                  <button type="button" aria-label="Xóa đại biểu <%= participant.name %>" class="delete-participant-btn ux-row-action-delete inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 ml-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="<%= participant.name %>" data-display-id="<%= participantIdToDisplay %>" data-email="<%= participant.email || '' %>" data-workunit="<%= participant.workunit || '' %>">Xóa</button>
                   <% } %>
                 </div>
               </td>
@@ -1030,6 +1030,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const cmdPaletteStatus = document.getElementById('cmd-palette-status');
     const cmdPaletteResults = document.getElementById('cmd-palette-results');
     const realtimeSyncPill = document.getElementById('realtime-sync-pill');
+    const realtimeSyncDot = document.getElementById('realtime-sync-dot');
     const dashboardHelpBtn = document.getElementById('dashboard-help-btn');
     const dashboardHelpModal = document.getElementById('dashboard-help-modal');
     const closeDashboardHelpBtn = document.getElementById('close-dashboard-help-btn');
@@ -1289,6 +1290,10 @@ document.addEventListener('DOMContentLoaded', function() {
         if (realtimeSyncPill) {
             realtimeSyncPill.classList.remove('bg-amber-50', 'text-amber-800', 'border-amber-200');
             realtimeSyncPill.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+            if (realtimeSyncDot) {
+                realtimeSyncDot.classList.remove('bg-amber-500');
+                realtimeSyncDot.classList.add('bg-emerald-500');
+            }
             const label = realtimeSyncPill.querySelector('span:last-child');
             if (label) label.textContent = 'Trực tuyến';
         }
@@ -1302,6 +1307,10 @@ document.addEventListener('DOMContentLoaded', function() {
         if (realtimeSyncPill) {
             realtimeSyncPill.classList.remove('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
             realtimeSyncPill.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+            if (realtimeSyncDot) {
+                realtimeSyncDot.classList.remove('bg-emerald-500');
+                realtimeSyncDot.classList.add('bg-amber-500');
+            }
             const label = realtimeSyncPill.querySelector('span:last-child');
             if (label) label.textContent = 'Đang kết nối lại...';
         }
@@ -2011,11 +2020,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     <td class="min-w-[118px] px-3 py-2 whitespace-nowrap text-xs text-slate-600 tabular-nums" title="${escapeHtml(dateMeta.full)}" ${timestampAttr}>${escapeHtml(dateMeta.primary)}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm font-medium">
                         <div class="flex items-center gap-1.5">
-                            <button type="button" class="ux-btn-press edit-participant-btn ux-row-action-edit inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
-                            <button type="button" class="ux-btn-press send-email-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email'}" data-email-sent="${participant.emailSent ? 'true' : 'false'}" data-name="${escapedName}">
+                            <button type="button" aria-label="Chi tiết / Sửa ${escapedName}" class="ux-btn-press edit-participant-btn ux-row-action-edit inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
+                            <button type="button" aria-label="${participant.emailSent ? 'Gửi lại Email cho ' : 'Gửi Email cho '}${escapedName}" class="ux-btn-press send-email-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email'}" data-email-sent="${participant.emailSent ? 'true' : 'false'}" data-name="${escapedName}">
                                 ${participant.emailSent ? 'Gửi lại' : 'Gửi Email'}
                             </button>
-                            ${CURRENT_USER_IS_ADMIN ? `<button type="button" class="ux-btn-press delete-participant-btn ux-row-action-delete inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 ml-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="${escapedName}" data-display-id="${escapeHtml(participant.displayId || participant.participantId || 'N/A')}" data-email="${escapeHtml(participant.email || '')}" data-workunit="${escapeHtml(participant.workunit || '')}">Xóa</button>` : ''}
+                            ${CURRENT_USER_IS_ADMIN ? `<button type="button" aria-label="Xóa đại biểu ${escapedName}" class="ux-btn-press delete-participant-btn ux-row-action-delete inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 ml-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="${escapedName}" data-display-id="${escapeHtml(participant.displayId || participant.participantId || 'N/A')}" data-email="${escapeHtml(participant.email || '')}" data-workunit="${escapeHtml(participant.workunit || '')}">Xóa</button>` : ''}
                         </div>
                     </td>
                 </tr>
@@ -2044,11 +2053,11 @@ document.addEventListener('DOMContentLoaded', function() {
                         </div>
                         ${mobileLogisticsHtml}
                         <div class="pt-1 flex items-center gap-2">
-                            <button type="button" class="ux-btn-press edit-participant-btn ux-row-action-edit ux-row-action-card min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
-                            <button type="button" class="ux-btn-press send-email-btn ux-row-action-card min-h-[44px] inline-flex items-center justify-center px-3 py-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 disabled:opacity-40 disabled:cursor-not-allowed ${participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email'}" data-email-sent="${participant.emailSent ? 'true' : 'false'}" data-name="${escapedName}">
+                            <button type="button" aria-label="Chi tiết / Sửa ${escapedName}" class="ux-btn-press edit-participant-btn ux-row-action-edit ux-row-action-card min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
+                            <button type="button" aria-label="${participant.emailSent ? 'Gửi lại Email cho ' : 'Gửi Email cho '}${escapedName}" class="ux-btn-press send-email-btn ux-row-action-card min-h-[44px] inline-flex items-center justify-center px-3 py-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 disabled:opacity-40 disabled:cursor-not-allowed ${participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email'}" data-email-sent="${participant.emailSent ? 'true' : 'false'}" data-name="${escapedName}">
                                 ${participant.emailSent ? 'Gửi lại' : 'Gửi Email'}
                             </button>
-                            ${CURRENT_USER_IS_ADMIN ? `<button type="button" class="ux-btn-press delete-participant-btn ux-row-action-delete min-h-[44px] px-3 ml-auto inline-flex items-center justify-center rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="${escapedName}" data-display-id="${escapeHtml(participant.displayId || participant.participantId || 'N/A')}" data-email="${escapeHtml(participant.email || '')}" data-workunit="${escapeHtml(participant.workunit || '')}">Xóa</button>` : ''}
+                            ${CURRENT_USER_IS_ADMIN ? `<button type="button" aria-label="Xóa đại biểu ${escapedName}" class="ux-btn-press delete-participant-btn ux-row-action-delete min-h-[44px] px-3 ml-auto inline-flex items-center justify-center rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="${escapedName}" data-display-id="${escapeHtml(participant.displayId || participant.participantId || 'N/A')}" data-email="${escapeHtml(participant.email || '')}" data-workunit="${escapeHtml(participant.workunit || '')}">Xóa</button>` : ''}
                         </div>
                     </div>
                 `;
@@ -2184,6 +2193,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 button.disabled = false;
                 button.textContent = 'Gửi lại';
                 button.dataset.emailSent = 'true';
+                if (button.dataset.name) {
+                    button.setAttribute('aria-label', `Gửi lại Email cho ${button.dataset.name}`);
+                }
                 button.classList.remove('ux-row-action-email');
                 button.classList.add('ux-row-action-email-sent');
                 document.querySelectorAll('.email-status-' + participantId).forEach(el => {

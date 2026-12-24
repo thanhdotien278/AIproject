@@ -4,6 +4,7 @@
 
 :root,
 [data-theme="light"] {
+  color-scheme: light;
   --ux-bg-base: #f5f6f2;
   --ux-bg-mesh-1: rgba(15, 118, 110, 0.08);
   --ux-bg-mesh-2: rgba(217, 119, 6, 0.05);
@@ -65,6 +66,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --ux-bg-base: #070d14;
   --ux-bg-mesh-1: rgba(45, 212, 191, 0.09);
   --ux-bg-mesh-2: rgba(251, 191, 36, 0.05);
@@ -186,7 +188,7 @@ body.admin-shell {
 
 .ux-kpi-icon {
   transition:
-    transform 220ms cubic-bezier(0.22, 1.16, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 180ms ease,
     color 180ms ease;
 }
@@ -240,7 +242,7 @@ body.admin-shell {
 
 .ux-btn-press {
   transition:
-    transform 240ms cubic-bezier(0.22, 1.16, 0.36, 1),
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 180ms ease,
     border-color 180ms ease,
     box-shadow 180ms ease,
@@ -336,7 +338,7 @@ body.admin-shell {
     background-color 160ms ease,
     border-color 160ms ease,
     color 160ms ease,
-    transform 200ms cubic-bezier(0.22, 1.16, 0.36, 1);
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ux-chip:hover {
@@ -456,7 +458,20 @@ body.admin-shell {
   border-radius: 9999px;
   background-color: #ffffff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 220ms cubic-bezier(0.22, 1.16, 0.36, 1);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Theme switch Sun/Moon icons (F5) */
+.ux-theme-icon-dark {
+  display: none;
+}
+
+[data-theme="dark"] .ux-theme-icon-light {
+  display: none;
+}
+
+[data-theme="dark"] .ux-theme-icon-dark {
+  display: inline-block;
 }
 
 [aria-checked="true"] .ux-switch-track {
@@ -739,6 +754,25 @@ body.admin-shell {
   color: var(--ux-red-soft-text) !important;
 }
 
+/* Dark Mode hover text contrast guard for shared admin views & sort headers (F4) */
+[data-theme="dark"] .hover\:text-slate-900:hover,
+[data-theme="dark"] .hover\:text-gray-900:hover {
+  color: var(--ux-text-primary) !important;
+}
+
+[data-theme="dark"] .hover\:text-indigo-900:hover {
+  color: #c7d2fe !important;
+}
+
+[data-theme="dark"] .hover\:text-blue-800:hover,
+[data-theme="dark"] .hover\:text-blue-700:hover {
+  color: #bfdbfe !important;
+}
+
+[data-theme="dark"] .hover\:text-red-900:hover {
+  color: #fecaca !important;
+}
+
 [data-theme="dark"] .bg-gray-50 {
   background-color: var(--ux-bg-subtle) !important;
 }
@@ -824,7 +858,7 @@ body.admin-shell {
 .ux-backdrop-dropzone {
   border-color: var(--ux-border-strong);
   background-color: var(--ux-bg-subtle);
-  transition: border-color 180ms ease, background-color 180ms ease, transform 200ms cubic-bezier(0.22, 1.16, 0.36, 1);
+  transition: border-color 180ms ease, background-color 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .ux-backdrop-dropzone:hover,
@@ -858,7 +892,7 @@ body.admin-shell {
   background-color: var(--ux-bg-card);
   box-shadow: 0 2px 8px rgba(15, 28, 28, 0.14);
   transition:
-    transform 220ms cubic-bezier(0.22, 1.16, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 160ms ease,
     color 160ms ease,
     border-color 160ms ease,
@@ -953,7 +987,7 @@ body.admin-shell {
 #open-qrcode-link svg,
 #open-dashboard-link svg {
   transition:
-    transform 220ms cubic-bezier(0.22, 1.16, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
     color 180ms ease;
 }
 
