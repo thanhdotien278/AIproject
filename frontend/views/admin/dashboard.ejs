@@ -42,6 +42,15 @@
       <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
       <span>Trực tuyến</span>
     </span>
+    <button type="button"
+            id="dashboard-help-btn"
+            aria-label="Hướng dẫn vận hành & phím tắt"
+            class="ux-btn-press inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+      <svg class="h-4 w-4 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span class="hidden sm:inline">Hướng dẫn</span>
+    </button>
   </div>
   <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
     <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
@@ -351,11 +360,11 @@
                 id="privacy-mask-toggle"
                 role="switch"
                 aria-checked="false"
-                aria-label="Ẩn thông tin nhạy cảm"
+                aria-label="Ẩn liên hệ (email và số điện thoại)"
                 title="Chỉ làm mờ hiển thị trên màn hình này"
                 class="ux-btn-press inline-flex items-center gap-2 h-10 px-3 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
           <span class="ux-switch-track" aria-hidden="true"><span class="ux-switch-thumb"></span></span>
-          <span>Ẩn liên hệ</span>
+          <span data-privacy-label>Ẩn liên hệ</span>
         </button>
         <button type="button"
                 id="dashboard-cmd-trigger"
@@ -618,6 +627,9 @@
 
     <div class="overflow-y-auto px-6 py-4 flex-1">
       <form id="edit-participant-form" class="space-y-4">
+        <p id="participant-modal-privacy-notice" role="status" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+          Chế độ Ẩn liên hệ đang bật — thông tin email và SĐT của đại biểu này đang hiển thị rõ để chỉnh sửa.
+        </p>
         <input type="hidden" id="participant-id" name="_id">
         <input type="hidden" id="conference-code" name="conferenceCode">
 
@@ -837,6 +849,46 @@
   </div>
 </div>
 
+<!-- Dashboard Quick Help Modal -->
+<div id="dashboard-help-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="dashboard-help-modal-title">
+  <div class="ux-modal-panel bg-white rounded-2xl max-w-lg w-full mx-4 shadow-2xl">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+      <h3 class="text-lg font-semibold text-gray-900" id="dashboard-help-modal-title">Hướng dẫn vận hành &amp; phím tắt</h3>
+      <button type="button" id="close-dashboard-help-btn" data-modal-close data-initial-focus aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+      </button>
+    </div>
+    <div class="px-6 py-4 space-y-3.5 text-sm text-slate-700">
+      <div>
+        <h4 class="font-semibold text-slate-900">Phân loại đơn vị nội bộ vs đơn vị ngoài</h4>
+        <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Hệ thống xếp đại biểu vào nhóm nội bộ (<strong><%= orgInternalLabel %></strong>) nếu tên đơn vị công tác chứa từ khóa <code><%= orgInternalKeyword %></code>; các trường hợp còn lại được tính vào <strong>Đơn vị ngoài</strong>.</p>
+      </div>
+      <div>
+        <h4 class="font-semibold text-slate-900">Chế độ Ẩn liên hệ</h4>
+        <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Làm mờ email và số điện thoại ngay trên màn hình này để trình chiếu hoặc làm việc nơi công cộng. Dữ liệu gốc không bị thay đổi và vẫn hiển thị rõ trong hộp thoại chỉnh sửa đại biểu.</p>
+      </div>
+      <div>
+        <h4 class="font-semibold text-slate-900">Gửi Email hàng loạt</h4>
+        <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Chỉ gửi tới các đại biểu chưa nhận email của hội nghị đang chọn. Thao tác không thể hoàn tác giữa chừng — vui lòng giữ nguyên trang cho đến khi hoàn tất.</p>
+      </div>
+      <div>
+        <h4 class="font-semibold text-slate-900">Phím tắt Command Palette</h4>
+        <p class="mt-1 text-xs text-slate-600 leading-relaxed flex flex-wrap items-center gap-1.5">
+          <kbd class="ux-font-mono px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50">⌘K / Ctrl+K</kbd> mở bảng lệnh,
+          <kbd class="ux-font-mono px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50">↑/↓</kbd> di chuyển,
+          <kbd class="ux-font-mono px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50">Enter</kbd> thực thi,
+          <kbd class="ux-font-mono px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50">Esc</kbd> đóng.
+        </p>
+      </div>
+    </div>
+    <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
+      <button type="button" id="dashboard-help-close-footer" data-modal-close class="admin-btn-secondary">Đóng</button>
+    </div>
+  </div>
+</div>
+
 <%- contentFor('script') %>
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -871,6 +923,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const editParticipantForm = document.getElementById('edit-participant-form');
     const saveParticipantBtn = document.getElementById('save-participant-btn');
     const participantModalErrorEl = document.getElementById('participant-modal-error');
+    const participantModalPrivacyNoticeEl = document.getElementById('participant-modal-privacy-notice');
     const closeModalBtn = document.getElementById('close-modal');
     const closeModalFooterBtn = document.getElementById('close-modal-btn');
 
@@ -928,6 +981,26 @@ document.addEventListener('DOMContentLoaded', function() {
     const cmdPaletteStatus = document.getElementById('cmd-palette-status');
     const cmdPaletteResults = document.getElementById('cmd-palette-results');
     const realtimeSyncPill = document.getElementById('realtime-sync-pill');
+    const dashboardHelpBtn = document.getElementById('dashboard-help-btn');
+    const dashboardHelpModal = document.getElementById('dashboard-help-modal');
+    const closeDashboardHelpBtn = document.getElementById('close-dashboard-help-btn');
+    const dashboardHelpCloseFooter = document.getElementById('dashboard-help-close-footer');
+
+    function formatActionError(status, fallbackMessage, actionHint) {
+        const numericStatus = Number(status) || 0;
+        if (numericStatus === 401 || numericStatus === 403) {
+            return 'Phiên đăng nhập đã hết hạn hoặc không đủ quyền. Vui lòng tải lại trang và đăng nhập lại.';
+        }
+        if (!numericStatus) {
+            return 'Không thể kết nối máy chủ. Kiểm tra kết nối mạng và thử lại.';
+        }
+        const base = fallbackMessage || 'Thao tác không thành công.';
+        if (numericStatus === 400 || numericStatus === 422) {
+            const hint = actionHint || 'Vui lòng kiểm tra lại dữ liệu đã nhập.';
+            return base.includes(hint) ? base : `${base} ${hint}`;
+        }
+        return actionHint ? `${base} ${actionHint}` : base;
+    }
 
     let currentParticipants = [];
     let currentConferences = Array.from(conferenceSelect ? conferenceSelect.options : [])
@@ -1118,8 +1191,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' }
                 });
-                const data = await response.json();
-                if (data.success) {
+                const data = await response.json().catch(() => ({}));
+                if (response.ok && data.success) {
                     isTogglingConference = false;
                     closeToggleConferenceModal();
                     if (action === 'activate') {
@@ -1129,13 +1202,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                     fetchDashboardData(code, { silent: true });
                 } else {
-                    const message = data.message || 'Không thể cập nhật trạng thái hội nghị.';
+                    const message = formatActionError(response.status, data.message || 'Không thể cập nhật trạng thái hội nghị.', 'Vui lòng thử lại.');
                     setModalInlineError(toggleConfModalErrorEl, message);
                     showAdminAlert(message, 'error');
                 }
             } catch (error) {
                 console.error('Error toggling conference status:', error);
-                const message = 'Đã xảy ra lỗi khi cập nhật trạng thái hội nghị.';
+                const message = formatActionError(0, 'Không thể cập nhật trạng thái hội nghị.');
                 setModalInlineError(toggleConfModalErrorEl, message);
                 showAdminAlert(message, 'error');
             } finally {
@@ -1312,13 +1385,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
 
         fetch(`/admin/api/dashboard-data?conferenceCode=${encodeURIComponent(conferenceCode)}`)
-            .then(response => {
+            .then(async response => {
+                const data = await response.json().catch(() => ({}));
                 if (!response.ok) {
-                    throw new Error(`HTTP error ${response.status}`);
+                    const err = new Error(data.message || `HTTP error ${response.status}`);
+                    err.status = response.status;
+                    throw err;
                 }
-                return response.json();
+                return { status: response.status, data };
             })
-            .then(data => {
+            .then(({ status, data }) => {
                 if (data.success) {
                     currentParticipants = data.participants || [];
                     currentPage = 1;
@@ -1345,14 +1421,16 @@ document.addEventListener('DOMContentLoaded', function() {
                         exportExcelBtn.href = `/admin/export?conferenceCode=${encodeURIComponent(conferenceCode)}`;
                     }
                 } else {
-                    showAdminAlert(data.message || 'Không thể tải dữ liệu bảng điều khiển.', 'error');
-                    renderDashboardFetchError('Không thể tải danh sách đại biểu.', conferenceCode);
+                    const message = formatActionError(status, data.message || 'Không thể tải dữ liệu bảng điều khiển.', 'Vui lòng thử lại.');
+                    showAdminAlert(message, 'error');
+                    renderDashboardFetchError(message, conferenceCode);
                 }
             })
             .catch(error => {
                 console.error('Error fetching dashboard data:', error);
-                showAdminAlert('Lỗi kết nối khi tải dữ liệu bảng điều khiển.', 'error');
-                renderDashboardFetchError('Lỗi kết nối: không thể tải danh sách đại biểu.', conferenceCode);
+                const message = formatActionError(error && error.status, (error && error.message) || 'Không thể tải dữ liệu bảng điều khiển.', 'Vui lòng thử lại.');
+                showAdminAlert(message, 'error');
+                renderDashboardFetchError(message, conferenceCode);
             });
     }
 
@@ -1790,8 +1868,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const response = await fetch(`/admin/api/participants/${participantId}/send-email`, {
                 method: 'POST'
             });
-            const result = await response.json();
-            if (result.success) {
+            const result = await response.json().catch(() => ({}));
+            if (response.ok && result.success) {
                 showAdminAlert('Đã gửi email xác nhận thành công!', 'success');
                 button.textContent = 'Đã gửi';
                 document.querySelectorAll('.email-status-' + participantId).forEach(el => {
@@ -1801,13 +1879,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
                 fetchDashboardData(conferenceSelect.value, { silent: true });
             } else {
-                showAdminAlert(result.message || 'Không thể gửi email.', 'error');
+                showAdminAlert(formatActionError(response.status, result.message || 'Không thể gửi email.', 'Vui lòng thử lại.'), 'error');
                 button.disabled = false;
                 button.textContent = 'Gửi Email';
             }
         } catch (error) {
             console.error('Error sending email:', error);
-            showAdminAlert('Đã xảy ra lỗi khi gửi email.', 'error');
+            showAdminAlert(formatActionError(0, 'Không thể gửi email.'), 'error');
             button.disabled = false;
             button.textContent = 'Gửi Email';
         }
@@ -1972,6 +2050,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('participant-registration-time').value = registrationTime || 'Không rõ';
                 isEditFormDirty = false;
                 setModalInlineError(participantModalErrorEl, '');
+                if (participantModalPrivacyNoticeEl) {
+                    participantModalPrivacyNoticeEl.classList.toggle('hidden', !privacyMasked);
+                }
 
                 if (window.adminModal) {
                     window.adminModal.open(participantModal);
@@ -2039,21 +2120,21 @@ document.addEventListener('DOMContentLoaded', function() {
                 body: JSON.stringify(participantData)
             });
 
-            const result = await response.json();
+            const result = await response.json().catch(() => ({}));
 
-            if (result.success) {
+            if (response.ok && result.success) {
                 isEditFormDirty = false;
                 closeModal();
                 showAdminAlert('Đã cập nhật thông tin đại biểu.', 'success');
                 fetchDashboardData(conferenceSelect.value, { silent: true });
             } else {
-                const message = result.message || 'Không thể cập nhật thông tin đại biểu.';
+                const message = formatActionError(response.status, result.message || 'Không thể cập nhật thông tin đại biểu.');
                 setModalInlineError(participantModalErrorEl, message);
                 showAdminAlert(message, 'error');
             }
         } catch (error) {
             console.error('Error updating participant:', error);
-            const message = 'Đã xảy ra lỗi khi cập nhật thông tin đại biểu.';
+            const message = formatActionError(0, 'Không thể cập nhật thông tin đại biểu.');
             setModalInlineError(participantModalErrorEl, message);
             showAdminAlert(message, 'error');
         } finally {
@@ -2095,6 +2176,9 @@ document.addEventListener('DOMContentLoaded', function() {
     function closeModal() {
         isEditFormDirty = false;
         setModalInlineError(participantModalErrorEl, '');
+        if (participantModalPrivacyNoticeEl) {
+            participantModalPrivacyNoticeEl.classList.add('hidden');
+        }
         if (window.adminModal) {
             window.adminModal.close(participantModal);
         } else {
@@ -2195,8 +2279,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     },
                     body: JSON.stringify({ conferenceCode: selectedConference })
                 });
-                const result = await response.json();
-                if (result.success) {
+                const result = await response.json().catch(() => ({}));
+                if (response.ok && result.success) {
                     closeBulkEmailModal();
                     if (Number(result.failedCount) > 0) {
                         showAdminAlert(
@@ -2209,13 +2293,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                     fetchDashboardData(selectedConference, { silent: true });
                 } else {
-                    const message = result.message || 'Không thể gửi email hàng loạt.';
+                    const message = formatActionError(response.status, result.message || 'Không thể gửi email hàng loạt.', 'Vui lòng thử lại.');
                     setModalInlineError(bulkEmailModalErrorEl, message);
                     showAdminAlert(message, 'error');
                 }
             } catch (error) {
                 console.error('Error sending bulk emails:', error);
-                const message = 'Đã xảy ra lỗi khi gửi email hàng loạt.';
+                const message = formatActionError(0, 'Không thể gửi email hàng loạt.');
                 setModalInlineError(bulkEmailModalErrorEl, message);
                 showAdminAlert(message, 'error');
             } finally {
@@ -2408,6 +2492,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         if (privacyMaskToggle) {
             privacyMaskToggle.setAttribute('aria-checked', String(privacyMasked));
+            privacyMaskToggle.setAttribute(
+                'aria-label',
+                privacyMasked ? 'Đang ẩn liên hệ — bấm để hiện lại' : 'Ẩn liên hệ (email và số điện thoại)'
+            );
+            const privacyLabelEl = privacyMaskToggle.querySelector('[data-privacy-label]');
+            if (privacyLabelEl) {
+                privacyLabelEl.textContent = privacyMasked ? 'Đang ẩn liên hệ' : 'Ẩn liên hệ';
+            }
+        }
+        if (participantModalPrivacyNoticeEl && participantModal && !participantModal.classList.contains('hidden')) {
+            participantModalPrivacyNoticeEl.classList.toggle('hidden', !privacyMasked);
         }
         try {
             localStorage.setItem(PRIVACY_MASK_STORAGE_KEY, String(privacyMasked));
@@ -2498,7 +2593,9 @@ document.addEventListener('DOMContentLoaded', function() {
             btn.setAttribute('aria-selected', String(isActive));
             const badge = btn.querySelector('[data-cmd-shortcut]');
             if (badge && cmdFlatItems[idx]) {
-                badge.textContent = isActive ? '↵ ready' : (cmdFlatItems[idx].shortcut || '');
+                const nextText = isActive ? '↵ ready' : (cmdFlatItems[idx].shortcut || '');
+                badge.textContent = nextText;
+                badge.classList.toggle('hidden', !nextText);
             }
             if (isActive) activeEl = btn;
         });
@@ -2550,7 +2647,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="text-sm font-medium text-slate-900 truncate">${hl(item.label, query)}</div>
                             <div class="text-xs text-slate-500 truncate">${hl(item.subtitle, query)}</div>
                         </div>
-                        <span data-cmd-shortcut class="ux-font-mono text-[11px] px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 shrink-0">
+                        <span data-cmd-shortcut class="ux-font-mono text-[11px] px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 shrink-0 ${isActive || item.shortcut ? '' : 'hidden'}">
                             ${isActive ? '↵ ready' : escapeHtml(item.shortcut || '')}
                         </span>
                     </button>
@@ -2677,6 +2774,27 @@ document.addEventListener('DOMContentLoaded', function() {
                     executeCommandPaletteItem(cmdFlatItems[cmdActiveIndex]);
                 }
             }
+        });
+    }
+
+    if (dashboardHelpBtn && dashboardHelpModal) {
+        const openDashboardHelp = () => {
+            if (window.adminModal) {
+                window.adminModal.open(dashboardHelpModal, dashboardHelpBtn);
+            } else {
+                dashboardHelpModal.classList.remove('hidden');
+            }
+        };
+        const closeDashboardHelp = () => {
+            if (window.adminModal) {
+                window.adminModal.close(dashboardHelpModal);
+            } else {
+                dashboardHelpModal.classList.add('hidden');
+            }
+        };
+        dashboardHelpBtn.addEventListener('click', openDashboardHelp);
+        [closeDashboardHelpBtn, dashboardHelpCloseFooter].forEach((btn) => {
+            if (btn) btn.addEventListener('click', closeDashboardHelp);
         });
     }
 
