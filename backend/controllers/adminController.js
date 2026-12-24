@@ -1336,6 +1336,22 @@ exports.showConferencesPage = async (req, res) => {
       .populate('location') // Populate location details
       .sort({ createdAt: -1 });
 
+    // Aggregate actual registration counts per conference in one query for table display
+    const conferenceCodes = conferences.map((conf) => conf.code).filter(Boolean);
+    let participantCountByCode = {};
+    if (conferenceCodes.length > 0 && typeof Participant.aggregate === 'function') {
+      const counts = await Participant.aggregate([
+        { $match: { conferenceCode: { $in: conferenceCodes } } },
+        { $group: { _id: '$conferenceCode', count: { $sum: 1 } } }
+      ]);
+      participantCountByCode = counts.reduce((acc, item) => {
+        if (item && item._id) {
+          acc[item._id] = item.count || 0;
+        }
+        return acc;
+      }, {});
+    }
+
     // Fetch all locations for the "Add/Edit Conference" modal dropdown
     const locations = await Location.find().sort({ name: 1 });
 
@@ -1344,6 +1360,7 @@ exports.showConferencesPage = async (req, res) => {
       username: req.session.username,
       currentPath: '/admin/conferences',
       conferences: conferences,
+      participantCountByCode: participantCountByCode,
       locations: locations, // Pass locations for the modal
       title: 'Quản lý Hội Nghị'
     });

@@ -12,61 +12,105 @@
 
 <%- include('../partials/flash_messages') %>
 
+<%
+  const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
+  const formatVnCalendarDate = (dateInput) => {
+    if (!dateInput) return '';
+    const parsed = new Date(dateInput);
+    if (!Number.isFinite(parsed.getTime())) return '';
+    const vnDate = new Date(parsed.getTime() + VIETNAM_OFFSET_MS);
+    const dd = String(vnDate.getUTCDate()).padStart(2, '0');
+    const mm = String(vnDate.getUTCMonth() + 1).padStart(2, '0');
+    const yyyy = vnDate.getUTCFullYear();
+    return `${dd}/${mm}/${yyyy}`;
+  };
+  const formatConferenceDateRange = (startDate, endDate) => {
+    const startLabel = formatVnCalendarDate(startDate);
+    const endLabel = formatVnCalendarDate(endDate);
+    if (startLabel && endLabel) {
+      return startLabel === endLabel ? startLabel : `${startLabel} – ${endLabel}`;
+    }
+    return startLabel || endLabel || '—';
+  };
+  const countByCode = (typeof participantCountByCode !== 'undefined' && participantCountByCode)
+    ? participantCountByCode
+    : {};
+%>
+
 <div class="bg-white rounded-lg shadow">
   <div class="overflow-x-auto w-full">
     <% if (typeof conferences !== 'undefined' && conferences.length > 0) { %>
-      <table class="min-w-full divide-y divide-gray-200">
+      <table id="conferences-table" class="w-full table-auto divide-y divide-gray-200">
         <thead class="bg-slate-50">
           <tr>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Tên Hội Nghị</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Mã</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Ngày Bắt Đầu</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Ngày Kết Thúc</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Thời gian</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Địa điểm</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Số người tối đa</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Dự kiến tham gia</th>
-            <th scope="col" class="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Hành Động</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Hội Nghị</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider w-[1%] whitespace-nowrap">Mã</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Lịch Trình</th>
+            <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Địa Điểm</th>
+            <th scope="col" class="px-4 py-3 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Đăng Ký / Sức Chứa</th>
+            <th scope="col" class="px-4 py-3 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider w-[1%] whitespace-nowrap">Thao Tác</th>
           </tr>
         </thead>
         <tbody class="bg-white divide-y divide-gray-200">
-          <% conferences.forEach(conference => { %>
-            <tr>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                <div><%= conference.name %></div>
-                <div class="flex flex-wrap gap-1.5 mt-1">
-                  <% if (conference.isActive) { %>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                      Đang mở
-                    </span>
-                  <% } %>
-                  <% if (Array.isArray(conference.documents) && conference.documents.length > 0) { %>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                      <%= conference.documents.length %> tài liệu đính kèm
-                    </span>
-                  <% } %>
-                  <% if (Array.isArray(conference.speakers) && conference.speakers.length > 0) { %>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      <%= conference.speakers.length %> diễn giả
-                    </span>
-                  <% } %>
-                  <% if (conference.backgroundImageUrl) { %>
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
-                      Có hình nền
-                    </span>
-                  <% } %>
-                </div>
+          <% conferences.forEach(conference => {
+            const scheduleDateLabel = formatConferenceDateRange(conference.startDate, conference.endDate);
+            const registeredCount = Number(countByCode[conference.code] ?? conference.registeredCount ?? 0);
+            const expectedCount = Number(conference.expectedParticipants || 0);
+            const docCount = Array.isArray(conference.documents) ? conference.documents.length : 0;
+            const speakerCount = Array.isArray(conference.speakers) ? conference.speakers.length : 0;
+            const hasMetaPills = Boolean(conference.isActive || docCount > 0 || speakerCount > 0 || conference.backgroundImageUrl);
+          %>
+            <tr data-conference-id="<%= conference._id %>" data-conference-name="<%= conference.name %>">
+              <td class="px-4 py-3.5 align-top whitespace-normal break-words min-w-[220px] text-sm">
+                <div class="font-medium text-gray-900 leading-snug"><%= conference.name %></div>
+                <% if (hasMetaPills) { %>
+                  <div class="flex flex-wrap gap-1.5 mt-1.5">
+                    <% if (conference.isActive) { %>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                        Đang mở
+                      </span>
+                    <% } %>
+                    <% if (docCount > 0) { %>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                        <%= docCount %> tài liệu
+                      </span>
+                    <% } %>
+                    <% if (speakerCount > 0) { %>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <%= speakerCount %> diễn giả
+                      </span>
+                    <% } %>
+                    <% if (conference.backgroundImageUrl) { %>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        Có hình nền
+                      </span>
+                    <% } %>
+                  </div>
+                <% } %>
               </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600"><%= conference.code %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 tabular-nums"><%= new Date(conference.startDate).toLocaleDateString('vi-VN') %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 tabular-nums"><%= new Date(conference.endDate).toLocaleDateString('vi-VN') %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 tabular-nums"><%= conference.time || '-' %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600"><%= conference.location ? conference.location.name : 'Chưa có' %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 text-center tabular-nums"><%= conference.maxAttendees %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-600 text-center tabular-nums"><%= conference.expectedParticipants || 0 %></td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                <button class="text-indigo-600 hover:text-indigo-900 mr-2 edit-conference-btn" data-id="<%= conference._id %>">Sửa</button>
-                <button class="text-red-600 hover:text-red-900 delete-conference-btn" data-id="<%= conference._id %>">Xóa</button>
+              <td class="px-4 py-3.5 align-top w-[1%] whitespace-nowrap text-sm">
+                <span class="ux-font-mono font-semibold text-slate-700 tracking-wide"><%= conference.code %></span>
+              </td>
+              <td class="px-4 py-3.5 align-top whitespace-normal text-sm">
+                <div class="font-medium text-slate-800 tabular-nums whitespace-nowrap"><%= scheduleDateLabel %></div>
+                <div class="text-xs text-slate-500 tabular-nums mt-0.5 leading-snug max-w-[190px]"><%= conference.time || '—' %></div>
+              </td>
+              <td class="px-4 py-3.5 align-top whitespace-normal break-words text-sm text-slate-600 max-w-[200px]">
+                <div class="leading-snug"><%= conference.location ? conference.location.name : 'Chưa có' %></div>
+              </td>
+              <td class="px-4 py-3.5 align-top whitespace-nowrap text-right text-sm tabular-nums">
+                <div class="font-medium text-slate-900">
+                  <span title="Đã đăng ký"><%= registeredCount %></span><span class="text-slate-400 font-normal"> / </span><span title="Số người tối đa"><%= conference.maxAttendees %></span>
+                </div>
+                <% if (expectedCount > 0) { %>
+                  <div class="text-xs text-slate-500 mt-0.5">Dự kiến: <%= expectedCount %></div>
+                <% } %>
+              </td>
+              <td class="px-4 py-3.5 align-top w-[1%] whitespace-nowrap text-right text-sm font-medium">
+                <div class="inline-flex items-center justify-end gap-3">
+                  <button type="button" class="text-indigo-600 hover:text-indigo-900 edit-conference-btn" data-id="<%= conference._id %>" data-conference-name="<%= conference.name %>">Sửa</button>
+                  <button type="button" class="text-red-600 hover:text-red-900 delete-conference-btn" data-id="<%= conference._id %>" data-conference-name="<%= conference.name %>">Xóa</button>
+                </div>
               </td>
             </tr>
           <% }); %>
