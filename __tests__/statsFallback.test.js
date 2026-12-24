@@ -157,9 +157,10 @@ describe('stats API participant/manual fallback', () => {
     expect(payload.recentCheckIns[0]).toMatchObject({
       id: 'p6',
       rank: 'Đại tá',
-      academic: 'PGS.TS.',
+      academic: 'PGS. TS.',
       fullName: 'Nguyễn Văn 6',
       position: 'Chủ nhiệm khoa',
+      workunit: 'Học viện Quân y',
       type: 'Nội bộ',
       services: { lunch: true, dinner: false, transport: false },
       conferenceCode: 'CONF',
@@ -184,6 +185,92 @@ describe('stats API participant/manual fallback', () => {
     expect(payload.checkedInCount).toBe(0);
     expect(payload.notCheckedInCount).toBe(0);
     expect(JSON.stringify(payload)).not.toContain('NaN');
+  });
+
+  test('normalizes shorthand rank and academic order in recentCheckIns', async () => {
+    const { controller } = loadController({
+      participants: [
+        {
+          _id: 'p10',
+          name: 'Đại biểu Demo A',
+          rank: '3//',
+          academic: 'TS, PGS',
+          position: 'Chức vụ Demo A',
+          workunit: 'Đơn vị Demo A',
+          conferenceCode: 'CONF',
+          registrationDate: new Date('2026-01-10T08:00:00.000Z'),
+        },
+      ],
+      count: 1,
+      conference: { code: 'CONF', expectedParticipants: 20 },
+    });
+    const res = mockResponse();
+
+    await controller.getStatsApi({ query: { conferenceCode: 'CONF' } }, res);
+
+    const payload = res.json.mock.calls[0][0];
+    expect(payload.recentCheckIns[0]).toMatchObject({
+      id: 'p10',
+      rank: 'Thượng tá',
+      academic: 'PGS. TS.',
+      workunit: 'Đơn vị Demo A',
+      fullName: 'Đại biểu Demo A',
+    });
+  });
+
+  test('returns public participants list with only necessary fields', async () => {
+    const selectMock = jest.fn().mockReturnValue({
+      lean: jest.fn().mockResolvedValue([
+        {
+          _id: 'p1',
+          name: 'Đại biểu Demo B',
+          rank: '3//',
+          academic: 'Cử nhân',
+          position: 'Chức vụ Demo B',
+          workunit: 'Đơn vị Demo B',
+          conferenceCode: 'CONF',
+          registrationDate: new Date('2026-01-01T08:00:00.000Z'),
+          email: 'demo-1@example.com',
+          phone: '0000000001',
+        },
+        {
+          _id: 'p2',
+          name: 'Đại biểu Demo C',
+          rank: '3//',
+          academic: 'TS, PGS',
+          position: 'Chức vụ Demo A',
+          workunit: 'Đơn vị Demo A',
+          conferenceCode: 'CONF',
+          registrationDate: new Date('2026-01-02T08:00:00.000Z'),
+          email: 'demo-2@example.com',
+          phone: '0000000002',
+        },
+      ]),
+    });
+    const { controller, Participant } = loadController({
+      conference: { code: 'CONF', expectedParticipants: 10 },
+    });
+    Participant.find.mockReturnValue({ select: selectMock });
+    const res = mockResponse();
+
+    await controller.getParticipantsApi({ query: { conferenceCode: 'conf' } }, res);
+
+    expect(Participant.find).toHaveBeenCalledWith({ conferenceCode: 'CONF' });
+    expect(selectMock).toHaveBeenCalledWith(
+      'participantId name rank academic position workunit workUnit registrationTime registrationDate createdAt conferenceCode',
+    );
+    const payload = res.json.mock.calls[0][0];
+    expect(payload.success).toBe(true);
+    expect(payload.total).toBe(2);
+    expect(payload.participants.map(p => p.id)).toEqual(['p2', 'p1']);
+    expect(payload.participants[0]).toMatchObject({
+      rank: 'Thượng tá',
+      academic: 'PGS. TS.',
+      workunit: 'Đơn vị Demo A',
+      type: 'Khách ngoài Học viện',
+    });
+    expect(JSON.stringify(payload.participants)).not.toContain('demo-1@example.com');
+    expect(JSON.stringify(payload.participants)).not.toContain('0000000001');
   });
 
   test('defaults stats API to the active conference', async () => {

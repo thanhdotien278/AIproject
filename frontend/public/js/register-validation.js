@@ -177,9 +177,23 @@
     return { requiredFields };
   }
 
-  function validateField(form, field, { silent = false } = {}) {
+  function validateField(form, field, { silent = false, normalize = false } = {}) {
     if (field === 'phone') return validatePhoneField(form, form.querySelector('#phone'), { silent });
     if (field === 'email') return validateEmailField(form, form.querySelector('#email'), { silent });
+    if (field === 'rank') {
+      const el = form.querySelector('#rank');
+      const raw = String(el?.value ?? '').trim();
+      if (!raw) {
+        if (!silent) setFieldState(form, 'rank', el, { valid: false, message: `${labelFor(field)} là trường bắt buộc` });
+        return false;
+      }
+      // Only rewrite on blur/submit so multi-character shorthands like 3// or *** can finish typing.
+      if (normalize && el && window.__rankNormalization) {
+        el.value = window.__rankNormalization.normalizeRank(raw);
+      }
+      if (!silent) setFieldState(form, 'rank', el, { valid: true });
+      return true;
+    }
     if (field === 'academic') {
       const el = form.querySelector('#academic');
       const raw = String(el?.value ?? '').trim();
@@ -217,11 +231,11 @@
     return validateRequired(form, field, el);
   }
 
-  function validateAll(form, { silent = false } = {}) {
+  function validateAll(form, { silent = false, normalize = false } = {}) {
     const { requiredFields } = getConfig();
     let ok = true;
     for (const field of requiredFields) {
-      ok = validateField(form, field, { silent }) && ok;
+      ok = validateField(form, field, { silent, normalize }) && ok;
     }
     return ok;
   }
@@ -264,13 +278,13 @@
       if (!el) continue;
 
       const onBlur = () => {
-        validateField(form, field, { silent: false });
+        validateField(form, field, { silent: false, normalize: true });
         updateSubmitState(form);
       };
       const onInput = () => {
         const errEl = getErrorEl(form, field);
         const hasError = errEl && errEl.style.display !== 'none';
-        validateField(form, field, { silent: field !== 'academic' && !hasError });
+        validateField(form, field, { silent: field !== 'academic' && !hasError, normalize: false });
         updateSubmitState(form);
       };
 
@@ -298,7 +312,7 @@
   window.__registerValidation = {
     init,
     validateAllAndReport(form) {
-      const ok = validateAll(form, { silent: false });
+      const ok = validateAll(form, { silent: false, normalize: true });
       if (!ok) focusFirstInvalid(form);
       return ok;
     },

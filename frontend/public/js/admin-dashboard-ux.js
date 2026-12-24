@@ -9,6 +9,18 @@
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   const THEME_STORAGE_KEY = 'vmmu-admin-theme';
 
+  function maskEmailAddress(email) {
+    const raw = String(email == null ? '' : email).trim();
+    if (!raw) return '-';
+    const atIndex = raw.indexOf('@');
+    if (atIndex === -1) return '••••••';
+    const local = raw.slice(0, atIndex);
+    const domain = raw.slice(atIndex + 1);
+    if (!local || !domain) return '••••••';
+    const visible = local.length <= 2 ? local.slice(0, 1) : local.slice(0, 2);
+    return `${visible}***@${domain}`;
+  }
+
   function escapeHtml(value) {
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
@@ -115,7 +127,13 @@
     const participants = Array.isArray(opts.participants) ? opts.participants : [];
     const activeCode = opts.activeCode || '';
     const privacyMasked = Boolean(opts.privacyMasked);
+    const isAdmin = opts.isAdmin !== false;
     const theme = opts.theme === 'dark' ? 'dark' : 'light';
+    const adminOnlyActionIds = new Set([
+      'action-bulk-email',
+      'action-export-excel',
+      'action-new-conference',
+    ]);
 
     const baseActions = [
       {
@@ -123,42 +141,42 @@
         kind: 'action',
         label: 'Gửi Email hàng loạt cho đại biểu chưa nhận',
         subtitle: 'Mở hộp thoại xác nhận gửi email',
-        shortcut: 'E',
+        shortcut: '',
       },
       {
         id: 'action-export-excel',
         kind: 'action',
         label: 'Xuất danh sách đại biểu ra Excel',
         subtitle: 'Tải xuống tệp .xlsx của hội nghị hiện tại',
-        shortcut: 'X',
+        shortcut: '',
       },
       {
         id: 'action-copy-link',
         kind: 'action',
         label: 'Sao chép đường dẫn đăng ký công khai',
         subtitle: 'Copy URL /register kèm mã hội nghị',
-        shortcut: 'C',
+        shortcut: '',
       },
       {
         id: 'action-toggle-privacy',
         kind: 'action',
         label: privacyMasked ? 'Hiện thông tin liên hệ (Email/SĐT)' : 'Ẩn thông tin nhạy cảm (Email/SĐT)',
         subtitle: 'Chế độ bảo vệ màn hình nơi công cộng',
-        shortcut: 'P',
+        shortcut: '',
       },
       {
         id: 'action-toggle-theme',
         kind: 'action',
         label: theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối',
         subtitle: 'Đổi bảng màu Light / Dark',
-        shortcut: 'T',
+        shortcut: '',
       },
       {
         id: 'action-new-conference',
         kind: 'action',
         label: 'Tạo hội nghị mới',
         subtitle: 'Mở trang quản lý hội nghị',
-        shortcut: 'N',
+        shortcut: '',
       },
     ];
 
@@ -167,7 +185,10 @@
       return fields.some((field) => String(field || '').toLowerCase().includes(q));
     };
 
-    const actions = baseActions.filter((item) => matchesQuery([item.label, item.subtitle]));
+    const actions = baseActions.filter((item) => {
+      if (!isAdmin && adminOnlyActionIds.has(item.id)) return false;
+      return matchesQuery([item.label, item.subtitle]);
+    });
 
     const conferenceItems = conferences
       .filter((conf) => conf && conf.code && matchesQuery([conf.name, conf.code]))
@@ -193,12 +214,17 @@
       .slice(0, 6)
       .map((p) => {
         const code = p.displayId || p.participantId || 'N/A';
+        const rawWorkunit = typeof p.workunit === 'string' ? p.workunit.trim() : '';
+        const hasSensitiveWorkunit = rawWorkunit.includes('@') || /\d{7,}/.test(rawWorkunit.replace(/[\s.-]/g, ''));
+        const subtitle = privacyMasked
+          ? `${code} · ${rawWorkunit && !hasSensitiveWorkunit ? rawWorkunit : '••••••'}`
+          : `${code} · ${p.workunit || p.email || '-'}`;
         return {
           id: `part-${p._id}`,
           kind: 'participant',
           participantId: p._id,
           label: p.name || 'Không rõ tên',
-          subtitle: `${code} · ${p.workunit || p.email || '-'}`,
+          subtitle,
           shortcut: p.emailSent ? 'Đã gửi' : 'Chưa gửi',
         };
       });
@@ -302,6 +328,7 @@
 
   return {
     THEME_STORAGE_KEY,
+    maskEmailAddress,
     escapeHtml,
     formatRelativeOrFullDate,
     highlightMatchHtml,

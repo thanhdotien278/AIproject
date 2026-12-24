@@ -106,7 +106,36 @@ describe('Admin Dashboard Premium UX DOM & A11y Contracts', () => {
     expect(dashboardSrc).toContain('id="cmd-palette-input"');
     ['lunch', 'dinner', 'transport', 'hocvien', 'donvingoai'].forEach((key) => {
       expect(dashboardSrc).toContain(`data-kpi-filter="${key}"`);
-      expect(dashboardSrc).toContain(`data-quick-chip="${key}"`);
+      expect(dashboardSrc).not.toContain(`data-quick-chip="${key}"`);
     });
+    expect(dashboardSrc).toContain('data-quick-chip="all"');
+    expect(dashboardSrc).toContain('data-quick-chip="speech"');
+  });
+
+  test('applies UI Canvas approved sidebar, footer, status code badge, and action button refinements', () => {
+    expect(layoutSrc).toContain('/images/HVQYicon.png');
+    expect(layoutSrc).toContain('id="desktop-sidebar"');
+    expect(layoutSrc).toContain('id="sidebar-collapse-btn"');
+    expect(layoutSrc).toContain('data-sidebar-collapsed');
+    expect(layoutSrc).toContain("navItems.filter((item) => item.href !== '/admin/logout')");
+    expect(layoutSrc).toContain('Thanhdt@vmmu.edu.vn');
+
+    expect(dashboardSrc).not.toContain('id="conference-status-badge"');
+    expect(dashboardSrc).toContain('bg-emerald-100 text-emerald-800 border-emerald-200');
+    expect(dashboardSrc).toContain('bg-red-100 text-red-800 border-red-200');
+    expect(dashboardSrc).toContain('id="toggle-conference-btn"');
+    expect(dashboardSrc).toContain('id="new-conference-btn"');
+    expect(dashboardSrc).toContain('h-10');
+
+    expect(cssSrc).toContain('.ux-sidebar-header');
+    expect(cssSrc).toContain('position: sticky;');
+    expect(cssSrc).toContain('height: 100vh;');
+    expect(cssSrc).toContain('.ux-sidebar-toggle-btn:hover');
+    expect(cssSrc).toContain('scale(1.12)');
+    expect(cssSrc).toContain('body[data-sidebar-collapsed="true"]');
+    expect(cssSrc).toContain('#participants-table-body .send-email-btn');
+    expect(cssSrc).toContain('#copy-register-link-btn:hover');
+    expect(cssSrc).toContain('#open-qrcode-link:hover');
+    expect(cssSrc).toContain('#open-dashboard-link:hover');
   });
 });

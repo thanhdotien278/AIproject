@@ -23,6 +23,10 @@ const attendanceQrRoutes = require('./routes/attendanceQr');
 // Import controllers
 const registerController = require('./controllers/registerController');
 const { buildThankyouViewModel } = require('./services/thankyouViewModel');
+const {
+  DEFAULT_HOMEPAGE_BACKDROP_URL,
+  resolveHomepageConferenceAndBackdrop
+} = require('./services/homepageBackdrop');
 
 // Initialize express
 const app = express();
@@ -46,7 +50,11 @@ app.use(session({
   secret: process.env.SESSION_SECRET || 'conference-registration-secret',
   resave: false,
   saveUninitialized: true,
-  cookie: { secure: process.env.NODE_ENV === 'production' }
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production'
+  }
 }));
 
 // Flash middleware
@@ -181,11 +189,10 @@ app.get('/api/qrcode', async (req, res) => {
 
 // Home route
 app.get('/', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   try {
-    // Fetch the latest conference
-    const latestConference = await mongoose.model('Conference').findOne()
-      .sort({ createdAt: -1 })
-      .populate('location');
+    const ConferenceModel = mongoose.model('Conference');
+    const { conference: latestConference, backdropUrl } = await resolveHomepageConferenceAndBackdrop(ConferenceModel);
 
     // Fetch the receptionist user with username 'rec1'
     const receptionist = await mongoose.model('User').findOne({ username: 'rec1' });
@@ -197,6 +204,7 @@ app.get('/', async (req, res) => {
       return res.render('index', {
         receptionist,
         conference: null,
+        backdropUrl,
         formattedDates: null,
         locationName: null,
         locationAddress: null,
@@ -220,6 +228,7 @@ app.get('/', async (req, res) => {
 
     res.render('index', {
       conference: latestConference,
+      backdropUrl,
       formattedDates,
       locationName,
       locationAddress,
@@ -230,6 +239,7 @@ app.get('/', async (req, res) => {
     console.error('Error fetching data for homepage:', error);
     res.render('index', {
       conference: null,
+      backdropUrl: DEFAULT_HOMEPAGE_BACKDROP_URL,
       formattedDates: null,
       locationName: null,
       locationAddress: null,

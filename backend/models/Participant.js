@@ -130,13 +130,15 @@ const participantSchema = new mongoose.Schema({
   },
   participantId: { // Stores the 4-digit string ID (e.g., "0001")
     type: String,
-    unique: true,
     required: true,
     index: true,
     minLength: 4,
     maxLength: 4
   }
 });
+
+// Mã đại biểu đánh số riêng theo từng hội nghị, tránh trùng lặp chéo hội nghị
+participantSchema.index({ conferenceCode: 1, participantId: 1 }, { unique: true });
 
 const Participant = mongoose.model('Participant', participantSchema);
 

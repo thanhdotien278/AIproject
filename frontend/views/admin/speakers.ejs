@@ -89,6 +89,7 @@
     <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
     <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all w-full max-w-2xl sm:my-8 sm:align-middle">
       <form id="speakerForm" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
         <input type="hidden" name="_method" id="formMethodField" value="POST"> <input type="hidden" name="speakerId" id="speakerIdField">
         <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
           <div class="sm:flex sm:items-start">
@@ -192,6 +193,7 @@
       </button>
     </div>
     <form id="deleteSpeakerForm" method="POST">
+      <input type="hidden" name="_csrf" value="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
       <div class="px-6 py-4">
         <p class="text-sm text-gray-700">Bạn có chắc chắn muốn xóa diễn giả này? Hành động này không thể hoàn tác.</p>
         <p id="deleteSpeakerName" class="mt-2 font-semibold text-gray-900"></p>

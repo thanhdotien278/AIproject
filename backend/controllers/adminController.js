@@ -7,16 +7,22 @@ const fs = require('fs');
 const Location = require('../models/Location');
 const mongoose = require('mongoose');
 const { deriveScheduleQrWindow, parseVietnamDateTimeInput } = require('../services/qrConfigTime');
+const { normalizeRank } = require('../../frontend/public/js/rank-normalization');
+const { formatAcademicSelection } = require('../../frontend/public/js/academic-selection');
+const { buildParticipantExcelPayload } = require('../services/participantExcelExport');
 const { detectWifiAllowedIp } = require('../middleware/ipFilter');
+const { generateCsrfToken } = require('../middleware/adminCsrf');
 const {
   isRegistrationEmailConfigured,
   sendRegistrationConfirmationEmail
 } = require('../services/registrationEmail');
 const {
   CONFERENCE_SPEAKER_AVATAR_URL_PREFIX,
+  CONFERENCE_BACKGROUND_URL_PREFIX,
   cleanupUploadedFiles,
   removeStoredDocumentFile,
   removeStoredSpeakerAvatarFile,
+  removeStoredBackgroundImageFile,
   resolveStoredDocumentPath
 } = require('../middleware/conferenceDocumentUpload');
 
@@ -29,6 +35,19 @@ function extractDocumentFiles(files) {
 function extractSpeakerAvatarFiles(files) {
   if (!files || Array.isArray(files)) return [];
   return Array.isArray(files.speakerAvatars) ? files.speakerAvatars : [];
+}
+
+function extractBackgroundImageFile(files) {
+  if (!files || Array.isArray(files)) return null;
+  return Array.isArray(files.backgroundImage) && files.backgroundImage[0]
+    ? files.backgroundImage[0]
+    : null;
+}
+
+function resolveUploadedBackgroundImageUrl(file) {
+  if (!file) return '';
+  return file.validatedBackgroundImageUrl
+    || (file.filename ? `${CONFERENCE_BACKGROUND_URL_PREFIX}${file.filename}` : '');
 }
 
 function extractUploadedDocuments(files) {
@@ -281,16 +300,107 @@ function resolveUpdatedQrConfig(existingConference, nextSchedule, incomingQrConf
   return incomingQrConfig;
 }
 
+const getOrgBrand = () => ({
+  name: process.env.ORG_NAME || 'Quản Trị Hội Nghị VMMU',
+  logo: process.env.ORG_LOGO || '/images/HVQYicon.png',
+  contactEmail: process.env.ORG_CONTACT_EMAIL || 'Thanhdt@vmmu.edu.vn',
+  internalLabel: process.env.ORG_INTERNAL_LABEL || 'Đại biểu Học viện',
+  internalShortLabel: process.env.ORG_INTERNAL_SHORT_LABEL || 'Học viện',
+  internalKeyword: (process.env.ORG_INTERNAL_KEYWORD || 'học viện').toLowerCase(),
+});
+
+exports._getOrgBrand = getOrgBrand;
 exports._normalizeQrConfig = normalizeQrConfig;
 exports._resolveUpdatedQrConfig = resolveUpdatedQrConfig;
 
+function isApiRequest(req) {
+  const reqPath = String(req.path || '');
+  const originalUrl = String(req.originalUrl || '');
+  const acceptHeader = String(req.headers?.accept || '').toLowerCase();
+  const xRequestedWith = String(req.headers?.['x-requested-with'] || '').toLowerCase();
+  const method = String(req.method || 'GET').toUpperCase();
+  return (
+    reqPath.startsWith('/api/') ||
+    originalUrl.startsWith('/admin/api/') ||
+    Boolean(req.xhr) ||
+    xRequestedWith === 'xmlhttprequest' ||
+    (acceptHeader.includes('application/json') && !acceptHeader.includes('text/html')) ||
+    method === 'PUT' ||
+    method === 'DELETE'
+  );
+}
+
+function rejectUnauthenticated(req, res) {
+  if (isApiRequest(req)) {
+    return res.status(401).json({
+      success: false,
+      authRequired: true,
+      loginUrl: '/admin/login',
+      message: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+    });
+  }
+
+  return res.redirect('/admin/login');
+}
+
 // Auth middleware
-exports.isAuthenticated = (req, res, next) => {
-  if (req.session.isAuthenticated) {
-    res.locals.username = req.session.username || '';
+exports.isAuthenticated = async (req, res, next) => {
+  if (!req.session || !req.session.isAuthenticated) {
+    return rejectUnauthenticated(req, res);
+  }
+
+  try {
+    const query = req.session.userId
+      ? User.findById(req.session.userId)
+      : User.findOne({ username: req.session.username });
+    // Support lightweight test mocks that return a resolved value without .select().
+    const user = query && typeof query.select === 'function'
+      ? await query.select('_id username userRole isAdmin sessionVersion')
+      : await query;
+
+    const sessionVersionMismatch = (user?.sessionVersion || 0) !== (req.session.sessionVersion || 0);
+    const usernameMismatch = Boolean(req.session.username && user?.username !== req.session.username);
+
+    if (!user || usernameMismatch || sessionVersionMismatch) {
+      req.session.isAuthenticated = false;
+      if (typeof req.session.destroy === 'function') {
+        req.session.destroy(() => {});
+      }
+      return rejectUnauthenticated(req, res);
+    }
+
+    req.currentUser = user;
+    res.locals.username = user.username;
+    res.locals.userRole = user.userRole;
+    res.locals.orgBrand = getOrgBrand();
+    return next();
+  } catch (error) {
+    console.error('Authentication check error:', error);
+    if (isApiRequest(req)) {
+      return res.status(500).json({
+        success: false,
+        message: 'Không thể xác thực phiên đăng nhập.'
+      });
+    }
+    return res.redirect('/admin/login');
+  }
+};
+
+exports.requireRole = (...allowedRoles) => (req, res, next) => {
+  const role = req.currentUser?.userRole || req.session?.userRole;
+  if (allowedRoles.includes(role)) {
     return next();
   }
-  res.redirect('/admin/login');
+
+  const message = 'Bạn không có quyền thực hiện thao tác này.';
+  if (isApiRequest(req)) {
+    return res.status(403).json({
+      success: false,
+      message
+    });
+  }
+
+  return res.status(403).send(message);
 };
 
 exports.getClientIp = (req, res) => {
@@ -314,6 +424,27 @@ exports.showLoginPage = (req, res) => {
   });
 };
 
+function regenerateSession(req) {
+  return new Promise((resolve, reject) => {
+    req.session.regenerate((err) => {
+      if (err) return reject(err);
+      return resolve();
+    });
+  });
+}
+
+function saveSession(req) {
+  if (typeof req.session.save !== 'function') {
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    req.session.save((err) => {
+      if (err) return reject(err);
+      return resolve();
+    });
+  });
+}
+
 // Process login
 exports.login = async (req, res) => {
   try {
@@ -331,9 +462,18 @@ exports.login = async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid credentials' });
     }
 
-    // Set session
+    // Regenerate before setting auth state to prevent session fixation
+    await regenerateSession(req);
+
+    // Issue a fresh CSRF token bound to the regenerated session
+    req.session.csrfToken = generateCsrfToken();
     req.session.isAuthenticated = true;
+    req.session.userId = String(user._id);
     req.session.username = user.username;
+    req.session.userRole = user.userRole;
+    req.session.sessionVersion = user.sessionVersion || 0;
+
+    await saveSession(req);
 
     res.status(200).json({ success: true, redirectUrl: '/admin/dashboard' });
   } catch (error) {
@@ -366,10 +506,11 @@ exports.showDashboard = async (req, res) => {
     const emailSentCount = participants.filter(p => p.emailSent).length;
 
     // Calculate new stats
+    const orgBrand = getOrgBrand();
     const lunchCount = participants.filter(p => p.lunch === true).length;
     const dinnerCount = participants.filter(p => p.dinner === true).length;
     const transportCount = participants.filter(p => p.transport === true).length;
-    const hocVienCount = participants.filter(p => p.workunit && p.workunit.toLowerCase().includes('học viện')).length;
+    const hocVienCount = participants.filter(p => p.workunit && p.workunit.toLowerCase().includes(orgBrand.internalKeyword)).length;
     const donViNgoaiCount = totalParticipants - hocVienCount;
 
     // Group participants by organization
@@ -389,7 +530,9 @@ exports.showDashboard = async (req, res) => {
       participants,
       conferences,
       selectedConferenceCode,
+      orgBrand,
       username: req.session.username,
+      userRole: req.currentUser?.userRole || req.session?.userRole || 'user',
       layout: 'layouts/admin',
       currentPath: '/admin/dashboard',
       stats: {
@@ -420,47 +563,15 @@ exports.exportToExcel = async (req, res) => {
     const query = conferenceCode !== 'all' ? { conferenceCode } : {};
 
     const participants = await Participant.find(query).sort({ registrationDate: -1 });
+    const conference = conferenceCode !== 'all' && typeof Conference.findOne === 'function'
+      ? await Conference.findOne({ code: conferenceCode })
+      : null;
 
-    // Convert participants to array of objects for Excel
-    const worksheetData = participants.map(p => ({
-      id: String(p.participantId || 'N/A'),
-      name: String(p.name || ''),
-      email: String(p.email || ''),
-      phone: String(p.phone || ''),
-      workunit: String(p.workunit || ''),
-      position: String(p.position || ''),
-      rank: String(p.rank || ''),
-      academic: String(p.academic || ''),
-      targetAudience: String(p.targetAudience || ''),
-      role: String(p.role || ''),
-      speech: p.speech ? 'Yes' : 'No',
-      lunch: p.lunch ? 'Yes' : 'No',
-      dinner: p.dinner ? 'Yes' : 'No',
-      transport: p.transport ? 'Yes' : 'No',
-      registrationDate: p.registrationDate ? new Date(p.registrationDate).toLocaleString() : '',
-      emailSent: p.emailSent ? 'Yes' : 'No',
-      conference: String(p.conferenceCode || '')
-    }));
-
-    const columns = [
-      { column: 'ID', type: String, value: row => row.id },
-      { column: 'Name', type: String, value: row => row.name },
-      { column: 'Email', type: String, value: row => row.email },
-      { column: 'Phone', type: String, value: row => row.phone },
-      { column: 'WorkUnit', type: String, value: row => row.workunit },
-      { column: 'Position', type: String, value: row => row.position },
-      { column: 'Rank', type: String, value: row => row.rank },
-      { column: 'Academic', type: String, value: row => row.academic },
-      { column: 'Target Audience', type: String, value: row => row.targetAudience },
-      { column: 'Role', type: String, value: row => row.role },
-      { column: 'Speech', type: String, value: row => row.speech },
-      { column: 'Lunch', type: String, value: row => row.lunch },
-      { column: 'Dinner', type: String, value: row => row.dinner },
-      { column: 'Transport', type: String, value: row => row.transport },
-      { column: 'Registration Date', type: String, value: row => row.registrationDate },
-      { column: 'Email Sent', type: String, value: row => row.emailSent },
-      { column: 'Conference', type: String, value: row => row.conference }
-    ];
+    const { sheetData, sheetOptions, globalOptions } = buildParticipantExcelPayload({
+      participants,
+      conference,
+      conferenceCode
+    });
 
     // Generate Excel file
     const filename = `conference_participants_${Date.now()}.xlsx`;
@@ -473,10 +584,7 @@ exports.exportToExcel = async (req, res) => {
     }
 
     // Write file
-    const excelOutput = await writeXlsxFile(worksheetData, {
-      columns,
-      sheet: 'Participants'
-    });
+    const excelOutput = await writeXlsxFile(sheetData, sheetOptions, globalOptions);
     const excelBuffer = Buffer.from(await excelOutput.toArrayBuffer());
     await fs.promises.writeFile(filePath, excelBuffer);
 
@@ -545,7 +653,11 @@ exports.sendBulkEmails = async (req, res) => {
     if (participants.length === 0) {
       return res.status(200).json({
         success: true,
-        message: 'Không có đại biểu nào đang chờ gửi email.'
+        message: 'Không có đại biểu nào đang chờ gửi email.',
+        sentCount: 0,
+        failedCount: 0,
+        totalCount: 0,
+        failedEmails: []
       });
     }
 
@@ -559,6 +671,7 @@ exports.sendBulkEmails = async (req, res) => {
 
     // Send emails to each participant
     let successCount = 0;
+    const failedEmails = [];
     const conferencesByCode = {};
     for (const participant of participants) {
       try {
@@ -568,6 +681,7 @@ exports.sendBulkEmails = async (req, res) => {
         const conference = conferencesByCode[participant.conferenceCode];
         if (!conference) {
           console.error(`Conference not found for ${participant.email}`);
+          failedEmails.push(participant.email);
           continue;
         }
 
@@ -580,13 +694,18 @@ exports.sendBulkEmails = async (req, res) => {
         successCount++;
       } catch (error) {
         console.error(`Error sending email to ${participant.email}:`, error);
+        failedEmails.push(participant.email);
         // Continue with next participant
       }
     }
 
     res.status(200).json({
       success: true,
-      message: `Đã gửi thành công ${successCount}/${participants.length} email xác nhận.`
+      message: `Đã gửi thành công ${successCount}/${participants.length} email xác nhận.`,
+      sentCount: successCount,
+      failedCount: failedEmails.length,
+      totalCount: participants.length,
+      failedEmails
     });
   } catch (error) {
     console.error('Error sending bulk emails:', error);
@@ -597,9 +716,6 @@ exports.sendBulkEmails = async (req, res) => {
 // Create new conference
 exports.createConference = async (req, res) => {
   try {
-    // Log request body for debugging
-    console.log('Request body:', req.body);
-
     // Extract registration fields
     let registrationFields = req.body.registrationFields || [];
     // Handle single value vs array from form submission
@@ -618,10 +734,6 @@ exports.createConference = async (req, res) => {
       targetAudience = [];
     }
 
-    console.log('Raw Registration fields:', req.body.registrationFields);
-    console.log('Initial registrationFields array:', registrationFields);
-    console.log('Target audience:', targetAudience);
-
     // Make sure required fields are always included
     const requiredFields = ['name', 'email', 'phone'];
     requiredFields.forEach(field => {
@@ -631,8 +743,6 @@ exports.createConference = async (req, res) => {
     });
     // Remove duplicates
     registrationFields = [...new Set(registrationFields)];
-
-    console.log('Processed registration fields:', registrationFields);
 
     // Check for conference code uniqueness
     const conferenceCodeUpper = req.body.code.toUpperCase();
@@ -656,6 +766,8 @@ exports.createConference = async (req, res) => {
 
     const qrConfig = normalizeQrConfig(req.body);
     const uploadedDocuments = extractUploadedDocuments(req.files);
+    const uploadedBackgroundFile = extractBackgroundImageFile(req.files);
+    const backgroundImageUrl = resolveUploadedBackgroundImageUrl(uploadedBackgroundFile);
     const speakersResult = parseConferenceSpeakers(
       req.body.speakersPayload,
       [],
@@ -681,14 +793,13 @@ exports.createConference = async (req, res) => {
       maxAttendees: parseInt(req.body.maxAttendees) || 100,
       expectedParticipants: expectedParticipantsResult.value,
       description: req.body.description || '',
+      backgroundImageUrl,
       targetAudience: targetAudience,
       registrationFields: registrationFields,
       qrConfig,
       documents: uploadedDocuments,
       speakers: speakersResult.provided ? speakersResult.speakers : []
     });
-
-    console.log('Conference object before save:', conference);
 
     // Save the conference to the database
     await conference.save();
@@ -787,6 +898,7 @@ exports.updateSettings = async (req, res) => {
     user.bio = bio || user.bio;
 
     // If password is being changed, verify the current password first
+    let passwordChanged = false;
     if (password && currentPassword) {
       const isMatch = await user.comparePassword(currentPassword);
 
@@ -795,9 +907,16 @@ exports.updateSettings = async (req, res) => {
       }
 
       user.password = password;
+      // Bump sessionVersion so other active sessions are invalidated while this one stays valid.
+      user.sessionVersion = (user.sessionVersion || 0) + 1;
+      passwordChanged = true;
     }
 
     await user.save();
+
+    if (passwordChanged && req.session) {
+      req.session.sessionVersion = user.sessionVersion;
+    }
 
     res.status(200).json({ success: true, message: 'Settings updated successfully' });
   } catch (error) {
@@ -1013,15 +1132,16 @@ exports.createUser = async (req, res) => {
     }
 
     // Create new user
+    const normalizedRole = userRole || 'user';
     const user = new User({
       username,
       password,
       fullName: fullName || '',
       email: email || '',
       userPhone: userPhone || '',
-      userRole: userRole || 'admin',
+      userRole: normalizedRole,
       shortBio: shortBio || '',
-      isAdmin: userRole === 'admin'
+      isAdmin: normalizedRole === 'admin'
     });
 
     await user.save();
@@ -1066,6 +1186,8 @@ exports.updateUser = async (req, res) => {
       });
     }
 
+    let shouldInvalidateSessions = false;
+
     // Check if updating with a username that already exists
     if (username && username !== user.username) {
       const existingUser = await User.findOne({ username });
@@ -1078,18 +1200,29 @@ exports.updateUser = async (req, res) => {
       }
 
       user.username = username;
+      shouldInvalidateSessions = true;
     }
 
     // Update fields if provided
-    if (password) user.password = password;
+    if (password) {
+      user.password = password;
+      shouldInvalidateSessions = true;
+    }
     if (fullName !== undefined) user.fullName = fullName;
     if (email !== undefined) user.email = email;
     if (userPhone !== undefined) user.userPhone = userPhone;
     if (userRole) {
+      if (userRole !== user.userRole) {
+        shouldInvalidateSessions = true;
+      }
       user.userRole = userRole;
       user.isAdmin = userRole === 'admin';
     }
     if (shortBio !== undefined) user.shortBio = shortBio;
+
+    if (shouldInvalidateSessions) {
+      user.sessionVersion = (user.sessionVersion || 0) + 1;
+    }
 
     await user.save();
 
@@ -1133,7 +1266,10 @@ exports.deleteUser = async (req, res) => {
     }
 
     // Don't allow deleting the currently logged in user
-    if (user.username === req.session.username) {
+    if (
+      (req.session.userId && String(user._id) === String(req.session.userId)) ||
+      user.username === req.session.username
+    ) {
       return res.status(400).json({
         success: false,
         message: 'You cannot delete your own account'
@@ -1292,6 +1428,17 @@ exports.updateConference = async (req, res) => {
       conference.speakers = speakersResult.speakers;
     }
 
+    const previousBackgroundUrl = String(conference.backgroundImageUrl || '').trim();
+    const uploadedBackgroundFile = extractBackgroundImageFile(req.files);
+    const shouldRemoveBackground = parseBooleanFlag(req.body.removeBackgroundImage) === true;
+    let nextBackgroundUrl = previousBackgroundUrl;
+    if (uploadedBackgroundFile) {
+      nextBackgroundUrl = resolveUploadedBackgroundImageUrl(uploadedBackgroundFile);
+    } else if (shouldRemoveBackground) {
+      nextBackgroundUrl = '';
+    }
+    conference.backgroundImageUrl = nextBackgroundUrl;
+
     const removeIds = new Set(normalizeStringArray(req.body.removeDocumentIds));
     const existingDocs = Array.isArray(conference.documents) ? conference.documents : [];
     const docsToRemove = existingDocs.filter(doc => removeIds.has(String(doc._id)));
@@ -1301,10 +1448,14 @@ exports.updateConference = async (req, res) => {
     // Save the updated conference
     await conference.save();
 
-    await Promise.all([
+    const fileRemovals = [
       ...docsToRemove.map(doc => removeStoredDocumentFile(doc.storedName)),
       ...speakersResult.avatarsToRemove.map(avatarUrl => removeStoredSpeakerAvatarFile(avatarUrl))
-    ]);
+    ];
+    if (previousBackgroundUrl && previousBackgroundUrl !== nextBackgroundUrl) {
+      fileRemovals.push(removeStoredBackgroundImageFile(previousBackgroundUrl));
+    }
+    await Promise.all(fileRemovals);
 
     req.flash('success_msg', 'Hội nghị đã được cập nhật thành công!');
     res.status(200).json({
@@ -1362,6 +1513,9 @@ exports.deleteConference = async (req, res) => {
     if (Array.isArray(conference.speakers) && conference.speakers.length > 0) {
       await Promise.all(conference.speakers.map(speaker => removeStoredSpeakerAvatarFile(speaker.avatarUrl)));
     }
+    if (conference.backgroundImageUrl) {
+      await removeStoredBackgroundImageFile(conference.backgroundImageUrl);
+    }
 
     req.flash('success_msg', 'Hội nghị đã được xóa thành công!');
     res.status(200).json({
@@ -1415,14 +1569,12 @@ exports.downloadConferenceDocument = async (req, res) => {
 exports.getDashboardData = async (req, res) => {
   try {
     const { conferenceCode } = req.query;
-    console.log(`Fetching dashboard data for conferenceCode: ${conferenceCode || 'all'}`);
 
     let conferenceDetails = null;
     let query = {};
 
     if (conferenceCode && conferenceCode !== 'all') {
       query.conferenceCode = conferenceCode;
-      console.log(`Filtering participants by conference code: ${conferenceCode}`);
 
       conferenceDetails = await Conference.findOne({ code: conferenceCode }).populate('location');
       if (conferenceDetails) {
@@ -1431,23 +1583,19 @@ exports.getDashboardData = async (req, res) => {
         const endDate = new Date(conferenceDetails.endDate);
         const options = { year: 'numeric', month: 'long', day: 'numeric' };
         conferenceDetails.formattedDates = `${startDate.toLocaleDateString('vi-VN', options)} - ${endDate.toLocaleDateString('vi-VN', options)}`;
-      } else {
-        console.log(`Warning: Conference not found for code: ${conferenceCode}`);
       }
-    } else {
-      console.log('Fetching all participants (no conference filter)');
     }
 
     // Sort by registration time descending for consistent ordering
     const participants = await Participant.find(query).sort({ registrationTime: -1 });
-    console.log(`Found ${participants.length} participants matching the query`);
 
+    const orgBrand = getOrgBrand();
     const totalParticipants = participants.length;
     const emailSentCount = participants.filter(p => p.emailSent).length;
     const lunchCount = participants.filter(p => p.lunch === true).length;
     const dinnerCount = participants.filter(p => p.dinner === true).length;
     const transportCount = participants.filter(p => p.transport === true).length;
-    const hocVienCount = participants.filter(p => p.workunit && p.workunit.toLowerCase().includes('học viện')).length;
+    const hocVienCount = participants.filter(p => p.workunit && p.workunit.toLowerCase().includes(orgBrand.internalKeyword)).length;
     const donViNgoaiCount = totalParticipants - hocVienCount;
 
     const participantsWithFormattedId = participants.map(p => {
@@ -1461,7 +1609,6 @@ exports.getDashboardData = async (req, res) => {
 
     // Get all conferences with their active status for UI display
     const allConferences = await Conference.find().select('code name isActive').sort({ createdAt: -1 });
-    console.log(`Found ${allConferences.length} conferences to display in dropdown`);
 
     const responseData = {
       success: true,
@@ -1480,7 +1627,6 @@ exports.getDashboardData = async (req, res) => {
       }
     };
 
-    console.log(`Sending response with ${participantsWithFormattedId.length} participants`);
     res.json(responseData);
 
   } catch (error) {
@@ -1640,6 +1786,28 @@ exports.updateParticipant = async (req, res) => {
     delete updatedData.conferenceCode;
     delete updatedData._id;
 
+    if (updatedData.rank !== undefined) {
+      updatedData.rank = normalizeRank(updatedData.rank);
+    }
+
+    if (typeof updatedData.email === 'string') {
+      const normalizedEmail = updatedData.email.trim().toLowerCase();
+      updatedData.email = normalizedEmail;
+      if (normalizedEmail && typeof Participant.findOne === 'function') {
+        const duplicate = await Participant.findOne({
+          _id: { $ne: id },
+          conferenceCode: participant.conferenceCode,
+          email: normalizedEmail
+        });
+        if (duplicate) {
+          return res.status(400).json({
+            success: false,
+            message: 'Email này đã được đăng ký bởi đại biểu khác trong cùng hội nghị.'
+          });
+        }
+      }
+    }
+
     // Handle boolean fields properly
     ['speech', 'lunch', 'dinner', 'transport', 'emailSent'].forEach(field => {
       if (updatedData[field] !== undefined) {
@@ -1661,6 +1829,12 @@ exports.updateParticipant = async (req, res) => {
     });
   } catch (error) {
     console.error('Error updating participant:', error);
+    if (error && error.name === 'ValidationError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Dữ liệu đại biểu không hợp lệ. Vui lòng kiểm tra lại các trường thông tin.'
+      });
+    }
     res.status(500).json({
       success: false,
       message: 'Không thể cập nhật thông tin đại biểu. Vui lòng kiểm tra lại dữ liệu và thử lại.'

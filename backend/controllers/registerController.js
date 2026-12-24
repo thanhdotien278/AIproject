@@ -2,6 +2,8 @@ const Participant = require('../models/Participant');
 const Conference = require('../models/Conference');
 const Counter = require('../models/Counter');
 const { validateRegistrationForm } = require('../middleware/registrationValidation');
+const { normalizeRank } = require('../../frontend/public/js/rank-normalization');
+const { formatAcademicSelection } = require('../../frontend/public/js/academic-selection');
 const { checkConferenceWifiAccess } = require('../middleware/ipFilter');
 const { getQrAvailabilityState } = require('../services/qrConfigTime');
 const {
@@ -322,6 +324,7 @@ function calculateStatsFromParticipants(participants, totals = {}) {
   const lunchCount = participants.filter(p => p.lunch === true).length;
   const dinnerCount = participants.filter(p => p.dinner === true).length;
   const transportCount = participants.filter(p => p.transport === true).length;
+  const emailSentCount = participants.filter(p => p.emailSent === true).length;
   const internalCount = participants.filter(p => {
     const workunit = (p.workunit || p.workUnit || '').toLowerCase();
     return workunit.includes('học viện');
@@ -346,6 +349,7 @@ function calculateStatsFromParticipants(participants, totals = {}) {
     notCheckedInPercent,
     internalCount,
     externalCount,
+    emailSentCount,
     lunchCount,
     dinnerCount,
     transportCount,
@@ -384,10 +388,11 @@ function mapRecentParticipant(participant) {
   return {
     id: String(participant._id || participant.id || participant.participantId || ''),
     time,
-    rank: participant.rank || '',
-    academic: participant.academic || '',
+    rank: normalizeRank(participant.rank),
+    academic: formatAcademicSelection(participant.academic),
     fullName: participant.fullName || participant.name || '',
     position: participant.position || '',
+    workunit: participant.workunit || participant.workUnit || '',
     type: participantType(participant),
     services: {
       lunch: participant.lunch === true,
@@ -523,5 +528,53 @@ exports.getStatsApi = async (req, res) => {
   } catch (error) {
     console.error('Error fetching stats for API:', error);
     res.status(500).json({ success: false, message: 'Failed to fetch stats' });
+  }
+};
+
+exports.getParticipantsApi = async (req, res) => {
+  try {
+    const conferenceCodeRaw = req.query.conferenceCode;
+    let conferenceCode =
+      typeof conferenceCodeRaw === 'string' && conferenceCodeRaw.toLowerCase() !== 'all'
+        ? conferenceCodeRaw.toUpperCase()
+        : 'all';
+
+    if (conferenceCode === 'all') {
+      const activeConference = await Conference.findOne({ isActive: true }).lean();
+      if (activeConference?.code) conferenceCode = activeConference.code;
+    }
+
+    const query = conferenceCode === 'all' ? {} : { conferenceCode };
+    const docs = await Participant.find(query)
+      .select('participantId name rank academic position workunit workUnit registrationTime registrationDate createdAt conferenceCode')
+      .lean();
+
+    const participants = docs
+      .slice()
+      .sort((a, b) => participantTimestampMs(b) - participantTimestampMs(a) || String(b._id || '').localeCompare(String(a._id || '')))
+      .map(participant => {
+        const mapped = mapRecentParticipant(participant);
+        return {
+          id: mapped.id,
+          time: mapped.time,
+          rank: mapped.rank,
+          academic: mapped.academic,
+          fullName: mapped.fullName,
+          position: mapped.position,
+          workunit: mapped.workunit,
+          type: mapped.type,
+          conferenceCode: mapped.conferenceCode,
+        };
+      });
+
+    res.json({
+      success: true,
+      conferenceCode,
+      total: participants.length,
+      participants,
+    });
+  } catch (error) {
+    console.error('Error fetching participants for API:', error);
+    res.status(500).json({ success: false, message: 'Failed to fetch participants' });
   }
 };
