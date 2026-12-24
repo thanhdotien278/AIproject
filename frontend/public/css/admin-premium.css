@@ -492,20 +492,28 @@ body.admin-shell {
 
 [data-theme="dark"] .bg-slate-50,
 [data-theme="dark"] .bg-slate-50\/50,
+[data-theme="dark"] .bg-slate-50\/60,
+[data-theme="dark"] .bg-slate-50\/70,
+[data-theme="dark"] .bg-slate-50\/80,
+[data-theme="dark"] .bg-slate-50\/90,
 [data-theme="dark"] #participants-card thead {
   background-color: var(--ux-bg-subtle) !important;
 }
 
-[data-theme="dark"] .bg-slate-100 {
+[data-theme="dark"] .bg-slate-100,
+[data-theme="dark"] .bg-slate-200\/70 {
   background-color: var(--ux-bg-elevated) !important;
 }
 
 [data-theme="dark"] .border-slate-100,
 [data-theme="dark"] .border-slate-200,
+[data-theme="dark"] .border-slate-200\/70,
+[data-theme="dark"] .border-slate-200\/80,
 [data-theme="dark"] .border-slate-300,
 [data-theme="dark"] .border-gray-200,
 [data-theme="dark"] .border-gray-300,
-[data-theme="dark"] .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+[data-theme="dark"] .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+[data-theme="dark"] .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
   border-color: var(--ux-border-subtle) !important;
 }
 
@@ -668,27 +676,48 @@ body.admin-shell {
   color: var(--ux-emerald-soft-text) !important;
 }
 
-[data-theme="dark"] .bg-amber-50 {
+[data-theme="dark"] .bg-amber-50,
+[data-theme="dark"] .hover\:bg-amber-100:hover {
   background-color: var(--ux-amber-soft-bg) !important;
   color: var(--ux-amber-soft-text) !important;
   border-color: var(--ux-amber-soft-border) !important;
 }
 
+[data-theme="dark"] .border-amber-200,
+[data-theme="dark"] .border-amber-300 {
+  border-color: var(--ux-amber-soft-border) !important;
+}
+
+[data-theme="dark"] .text-amber-900,
 [data-theme="dark"] .text-amber-800,
 [data-theme="dark"] .text-amber-700 {
   color: var(--ux-amber-soft-text) !important;
 }
 
-[data-theme="dark"] .bg-teal-50 {
+[data-theme="dark"] .bg-teal-50,
+[data-theme="dark"] .bg-teal-50\/40,
+[data-theme="dark"] .bg-teal-50\/50,
+[data-theme="dark"] .bg-teal-50\/60,
+[data-theme="dark"] .bg-teal-50\/70,
+[data-theme="dark"] .bg-teal-100 {
   background-color: var(--ux-teal-soft-bg) !important;
   color: var(--ux-teal-soft-text) !important;
   border-color: var(--ux-teal-soft-border) !important;
 }
 
+[data-theme="dark"] .border-teal-200 {
+  border-color: var(--ux-teal-soft-border) !important;
+}
+
+[data-theme="dark"] .text-teal-950,
 [data-theme="dark"] .text-teal-900,
 [data-theme="dark"] .text-teal-800,
 [data-theme="dark"] .text-teal-700 {
   color: var(--ux-teal-soft-text) !important;
+}
+
+[data-theme="dark"] .hover\:text-teal-900:hover {
+  color: #99f6e4 !important;
 }
 
 [data-theme="dark"] .bg-blue-50,
@@ -704,6 +733,7 @@ body.admin-shell {
   color: var(--ux-blue-soft-text) !important;
 }
 
+[data-theme="dark"] .bg-indigo-50,
 [data-theme="dark"] .bg-indigo-50\/50 {
   background-color: var(--ux-indigo-soft-bg) !important;
   color: var(--ux-indigo-soft-text) !important;
@@ -716,9 +746,15 @@ body.admin-shell {
 }
 
 [data-theme="dark"] .bg-red-50,
+[data-theme="dark"] .bg-red-50\/40,
 [data-theme="dark"] .bg-red-100 {
   background-color: var(--ux-red-soft-bg) !important;
   color: var(--ux-red-soft-text) !important;
+  border-color: var(--ux-red-soft-border) !important;
+}
+
+[data-theme="dark"] .border-red-200,
+[data-theme="dark"] .border-red-300 {
   border-color: var(--ux-red-soft-border) !important;
 }
 
@@ -727,11 +763,16 @@ body.admin-shell {
 }
 
 [data-theme="dark"] .hover\:bg-slate-50:hover,
+[data-theme="dark"] .hover\:bg-slate-50\/70:hover,
 [data-theme="dark"] .hover\:bg-slate-100:hover,
+[data-theme="dark"] .hover\:bg-slate-100\/70:hover,
+[data-theme="dark"] .hover\:bg-white\/70:hover,
 [data-theme="dark"] .hover\:bg-gray-50:hover {
   background-color: var(--ux-bg-hover) !important;
 }
 
+[data-theme="dark"] .hover\:bg-teal-50:hover,
+[data-theme="dark"] .hover\:bg-teal-50\/50:hover,
 [data-theme="dark"] .hover\:bg-teal-100:hover {
   background-color: var(--ux-teal-soft-bg) !important;
 }
@@ -747,6 +788,7 @@ body.admin-shell {
   background-color: var(--ux-indigo-soft-bg) !important;
 }
 
+[data-theme="dark"] .text-red-900,
 [data-theme="dark"] .text-red-800,
 [data-theme="dark"] .text-red-600 {
   color: var(--ux-red-soft-text) !important;
@@ -781,8 +823,64 @@ body.admin-shell {
   color: var(--ux-text-muted) !important;
 }
 
+#conferences-table tbody tr:hover {
+  background-color: var(--ux-bg-hover);
+}
+
 [data-theme="dark"] tbody tr:hover {
   background-color: var(--ux-bg-hover) !important;
+}
+
+/* Conferences Modal, Delete Modal & Choice Cards Dark Mode Surfaces (F5) */
+[data-theme="dark"] .conf-choice-card {
+  background-color: var(--ux-bg-elevated);
+  border-color: var(--ux-border-subtle);
+  color: var(--ux-text-secondary);
+}
+
+[data-theme="dark"] .conf-choice-card:hover {
+  background-color: var(--ux-bg-hover);
+  border-color: var(--ux-border-strong);
+  color: var(--ux-text-primary);
+}
+
+[data-theme="dark"] .conf-choice-card.is-checked {
+  background-color: var(--ux-teal-soft-bg);
+  border-color: var(--ux-accent);
+  color: var(--ux-teal-soft-text);
+}
+
+[data-theme="dark"] .conf-choice-card.is-locked {
+  background-color: var(--ux-bg-subtle);
+  border-color: var(--ux-border-subtle);
+  color: var(--ux-text-muted);
+}
+
+[data-theme="dark"] #conference-modal > div,
+[data-theme="dark"] #delete-conference-modal > div {
+  background-color: var(--ux-bg-card);
+  box-shadow: var(--ux-shadow-lifted);
+}
+
+[data-theme="dark"] #conference-modal .conf-tab-btn[aria-selected="true"] {
+  background-color: var(--ux-bg-elevated) !important;
+  color: var(--ux-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--ux-accent-border);
+}
+
+[data-theme="dark"] #conference-modal .conf-step-badge.bg-teal-700 {
+  background-color: var(--ux-accent) !important;
+  color: #071316 !important;
+}
+
+[data-theme="dark"] #conference-modal input[type="checkbox"] {
+  accent-color: var(--ux-accent);
+}
+
+[data-theme="dark"] .focus-visible\:ring-offset-1:focus-visible,
+[data-theme="dark"] .focus-visible\:ring-offset-2:focus-visible,
+[data-theme="dark"] .peer:focus-visible ~ .peer-focus-visible\:ring-offset-2 {
+  --tw-ring-offset-color: var(--ux-bg-card);
 }
 
 /* Conference Schedule & Time Card (Premium UX) */
