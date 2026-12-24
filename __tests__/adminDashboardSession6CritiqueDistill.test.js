@@ -30,40 +30,32 @@ describe('Admin Dashboard Session 6 Critique Distill (F5, F7 desktop, F15, F16)'
     });
   });
 
-  describe('F7 (Desktop): declutter top header with accessible overflow menu isolating Help and Toggle Registration', () => {
-    test('folds #dashboard-help-btn and #toggle-conference-btn into #conference-more-actions-menu with divider, ARIA menu semantics, and Escape/click-outside handling', () => {
+  describe('F7 (Desktop): clean header hierarchy per UI Canvas approval', () => {
+    test('places #dashboard-help-btn next to #realtime-sync-pill, removes overflow menu and refresh button, and anchors #new-conference-btn to far right', () => {
       const confInfoIdx = dashboardSrc.indexOf('id="conference-info"');
       expect(confInfoIdx).toBeGreaterThan(-1);
       const topCommandBar = dashboardSrc.slice(0, confInfoIdx);
 
-      expect(topCommandBar).toMatch(/id="conference-more-actions-btn"[\s\S]{0,240}aria-haspopup="menu"[\s\S]{0,120}aria-expanded="false"[\s\S]{0,120}aria-controls="conference-more-actions-menu"/);
-      expect(topCommandBar).toMatch(/id="conference-more-actions-menu"[\s\S]{0,120}role="menu"/);
+      // Overflow menu and refresh button removed per UI Canvas approval
+      expect(topCommandBar).not.toContain('id="conference-more-actions-btn"');
+      expect(topCommandBar).not.toContain('id="conference-more-actions-menu"');
+      expect(topCommandBar).not.toContain('id="refresh-dashboard-btn"');
 
-      const menuStart = topCommandBar.indexOf('id="conference-more-actions-menu"');
-      expect(menuStart).toBeGreaterThan(-1);
-      const menuBlock = topCommandBar.slice(menuStart);
+      // Help button sits inline right after #realtime-sync-pill on title row
+      const syncIdx = topCommandBar.indexOf('id="realtime-sync-pill"');
+      const helpIdx = topCommandBar.indexOf('id="dashboard-help-btn"');
+      const selectIdx = topCommandBar.indexOf('id="conference-select"');
+      expect(syncIdx).toBeGreaterThan(-1);
+      expect(helpIdx).toBeGreaterThan(syncIdx);
+      expect(selectIdx).toBeGreaterThan(helpIdx);
 
-      expect(menuBlock).toContain('id="dashboard-help-btn"');
-      expect(menuBlock).toContain('id="toggle-conference-wrap"');
-      expect(menuBlock).toContain('id="toggle-conference-btn"');
-      expect(menuBlock).toContain('role="menuitem"');
-      expect(menuBlock).toMatch(/id="toggle-conference-wrap"[^>]*border-t/);
-
-      // Preserves primary header IDs outside menu
-      expect(topCommandBar.slice(0, menuStart)).toContain('id="refresh-dashboard-btn"');
-      expect(topCommandBar.slice(0, menuStart)).toContain('id="conference-select"');
-      expect(topCommandBar.slice(0, menuStart)).toContain('id="new-conference-btn"');
-
-      // Keyboard Escape + click-outside closing logic
-      expect(dashboardSrc).toContain('function closeConferenceMoreActionsMenu(');
-      expect(dashboardSrc).toContain("conferenceMoreActionsBtn.setAttribute('aria-expanded', 'false');");
-      expect(dashboardSrc).toContain("conferenceMoreActionsBtn.setAttribute('aria-expanded', 'true');");
-      expect(dashboardSrc).toContain('if (conferenceMoreActions && !conferenceMoreActions.contains(e.target))');
-      expect(dashboardSrc).toContain("if (e.key === 'Escape' && conferenceMoreActionsMenu && !conferenceMoreActionsMenu.classList.contains('hidden'))");
-
-      // Dark-mode-safe elevated overflow menu surface
-      expect(cssSrc).toContain('.ux-overflow-menu');
-      expect(cssSrc).toContain('#conference-more-actions-btn');
+      // Actions row puts #toggle-conference-btn first and pushes #new-conference-btn to far right
+      const toggleIdx = topCommandBar.indexOf('id="toggle-conference-btn"');
+      const newConfIdx = topCommandBar.indexOf('id="new-conference-btn"');
+      expect(toggleIdx).toBeGreaterThan(selectIdx);
+      expect(newConfIdx).toBeGreaterThan(toggleIdx);
+      expect(topCommandBar).toMatch(/id="conference-header-actions"[^>]*sm:flex-1/);
+      expect(topCommandBar).toMatch(/id="new-conference-btn"[^>]*sm:ml-auto/);
     });
   });
 

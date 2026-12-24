@@ -18,7 +18,7 @@ describe('Admin Dashboard Layout Session 2 (F3)', () => {
     expect(topCommandBar).toContain('id="toggle-conference-btn"');
     expect(topCommandBar).toContain('id="new-conference-btn"');
     expect(topCommandBar).toContain('flex flex-col sm:flex-row sm:items-center');
-    expect(topCommandBar).not.toContain('ml-auto');
+    expect(topCommandBar).toContain('sm:ml-auto');
   });
 
   test('inlines #quick-filter-chips on the search/tabs toolbar row without standalone Lọc nhanh label', () => {

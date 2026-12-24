@@ -50,19 +50,15 @@ describe('Admin Dashboard Session 3 Quieter Destructive Hierarchy (F8)', () => {
 
     expect(topCommandBar).not.toContain('grid-cols-2');
     expect(topCommandBar).toContain('id="conference-header-actions"');
-    expect(topCommandBar).toContain('id="toggle-conference-wrap"');
 
-    const newConfIdx = topCommandBar.indexOf('id="new-conference-btn"');
-    const toggleWrapIdx = topCommandBar.indexOf('id="toggle-conference-wrap"');
     const toggleBtnIdx = topCommandBar.indexOf('id="toggle-conference-btn"');
-    expect(newConfIdx).toBeGreaterThan(-1);
-    expect(toggleWrapIdx).toBeGreaterThan(newConfIdx);
-    expect(toggleBtnIdx).toBeGreaterThan(toggleWrapIdx);
+    const newConfIdx = topCommandBar.indexOf('id="new-conference-btn"');
+    expect(toggleBtnIdx).toBeGreaterThan(-1);
+    expect(newConfIdx).toBeGreaterThan(toggleBtnIdx);
 
-    expect(topCommandBar).toMatch(/id="toggle-conference-wrap"[^>]*border-t/);
-    expect(topCommandBar).toMatch(/id="toggle-conference-btn"[\s\S]{0,260}min-h-\[44px\]/);
-    expect(dashboardSrc).toContain("if (toggleConferenceWrap) toggleConferenceWrap.classList.add('hidden');");
-    expect(dashboardSrc).toContain("toggleConferenceWrap.classList.remove('hidden');");
+    // Separated horizontally via sm:ml-auto on desktop and stacked w-full on mobile
+    expect(topCommandBar).toMatch(/id="toggle-conference-btn"[\s\S]{0,260}w-full sm:w-auto min-h-\[44px\]/);
+    expect(topCommandBar).toMatch(/id="new-conference-btn"[^>]*w-full sm:w-auto sm:ml-auto min-h-\[44px\]/);
 
     const dangerOutlineMatch = cssSrc.match(/\.ux-btn-danger-outline\s*\{([\s\S]*?)\}/);
     expect(dangerOutlineMatch).not.toBeNull();

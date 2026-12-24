@@ -141,13 +141,9 @@ describe('Admin Dashboard Session 1 Critique Harden (F1, F6, F18)', () => {
       expect(dashboardSrc).toContain("if (labelEl) labelEl.textContent = 'Trực tuyến';");
       expect(dashboardSrc).toContain('lastSyncedAt = new Date();');
 
-      expect(dashboardSrc).toMatch(/id="refresh-dashboard-btn"[\s\S]*?aria-label="Làm mới dữ liệu"/);
-      expect(dashboardSrc).toMatch(/id="refresh-dashboard-btn"[\s\S]*?title="Làm mới dữ liệu"/);
-      expect(dashboardSrc).toMatch(/<button type="button"[\s\S]*?id="refresh-dashboard-btn"/);
-      expect(dashboardSrc).toContain('min-w-[44px] min-h-[44px]');
-      expect(dashboardSrc).toContain("refreshDashboardBtn.setAttribute('aria-busy', 'true');");
-      expect(dashboardSrc).toContain("if (refreshDashboardIcon) refreshDashboardIcon.classList.add('animate-spin');");
-      expect(cssSrc).toContain('#refresh-dashboard-btn');
+      // Manual refresh button was removed per UI Canvas approval (fb-28)
+      expect(dashboardSrc).not.toContain('id="refresh-dashboard-btn"');
+      expect(cssSrc).not.toContain('#refresh-dashboard-btn');
     });
   });
 });

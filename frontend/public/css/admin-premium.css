@@ -1289,13 +1289,6 @@ body.admin-shell {
     min-height: 44px;
   }
 
-  #conference-more-actions-btn,
-  #refresh-dashboard-btn {
-    min-width: 44px;
-    min-height: 44px;
-    justify-content: center;
-  }
-
   #dashboard-help-btn,
   #conference-select,
   #toggle-conference-btn,

@@ -236,18 +236,22 @@ describe('Admin Dashboard Session 4 Critique Bolder (F9)', () => {
   });
 
   describe('dashboard.ejs SSR & client hydration hooks', () => {
-    test('renders operational QR & Wi-Fi strip inside #conference-info', () => {
+    test('keeps #conference-info streamlined with conference code, full name, and quick actions (UI Canvas approved)', () => {
       const confInfoStart = dashboardSrc.indexOf('id="conference-info"');
       const kpiGridStart = dashboardSrc.indexOf('id="kpi-grid"');
       expect(confInfoStart).toBeGreaterThan(-1);
       expect(kpiGridStart).toBeGreaterThan(confInfoStart);
 
       const confInfoBlock = dashboardSrc.slice(confInfoStart, kpiGridStart);
-      expect(confInfoBlock).toContain('id="conference-ops-status"');
-      expect(confInfoBlock).toContain('id="conf-qr-status"');
-      expect(confInfoBlock).toContain('id="conf-wifi-status"');
-      expect(confInfoBlock).toContain('data-qr-state=');
-      expect(confInfoBlock).toContain('data-wifi-enabled=');
+      expect(confInfoBlock).toContain('id="conf-code"');
+      expect(confInfoBlock).toContain('id="conf-name"');
+      expect(confInfoBlock).toContain('id="copy-register-link-btn"');
+      expect(confInfoBlock).toContain('id="open-qrcode-link"');
+      expect(confInfoBlock).toContain('id="open-dashboard-link"');
+      expect(confInfoBlock).not.toContain('id="conference-ops-status"');
+      expect(confInfoBlock).not.toContain('id="conf-qr-status"');
+      expect(confInfoBlock).not.toContain('id="conf-wifi-status"');
+      expect(confInfoBlock).not.toContain('id="conf-location"');
     });
 
     test('renders capacity fill bar and live momentum indicator inside KPI Hero card', () => {
@@ -274,9 +278,9 @@ describe('Admin Dashboard Session 4 Critique Bolder (F9)', () => {
     });
 
     test('includes compiled Tailwind utilities used by F9 in styles.css', () => {
-      expect(stylesSrc).toContain('max-w-\\[200px\\]');
       expect(stylesSrc).toContain('.bg-emerald-600');
       expect(stylesSrc).toContain('.bg-amber-500');
+      expect(stylesSrc).toContain('sm\\:ml-auto');
     });
   });
 });
