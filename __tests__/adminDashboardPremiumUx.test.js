@@ -106,8 +106,10 @@ describe('Admin Dashboard Premium UX DOM & A11y Contracts', () => {
     expect(dashboardSrc).toContain('id="cmd-palette-input"');
     ['lunch', 'dinner', 'transport', 'hocvien', 'donvingoai'].forEach((key) => {
       expect(dashboardSrc).toContain(`data-kpi-filter="${key}"`);
-      expect(dashboardSrc).toContain(`data-quick-chip="${key}"`);
+      expect(dashboardSrc).not.toContain(`data-quick-chip="${key}"`);
     });
+    expect(dashboardSrc).toContain('data-quick-chip="all"');
+    expect(dashboardSrc).toContain('data-quick-chip="speech"');
   });
 
   test('applies UI Canvas approved sidebar, footer, status code badge, and action button refinements', () => {

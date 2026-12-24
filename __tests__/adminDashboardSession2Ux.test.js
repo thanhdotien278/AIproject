@@ -20,13 +20,15 @@ describe('Admin Dashboard Session 2 UX (F3, F4, F7, F8, F13, F15, F21)', () => {
     'utf8'
   );
 
-  test('F3: removes duplicate #filter-audience dropdown while preserving KPI filters and quick chips', () => {
+  test('F3: removes duplicate #filter-audience dropdown while preserving KPI filters and distilled quick chips', () => {
     expect(dashboardSrc).not.toContain('id="filter-audience"');
     expect(dashboardSrc).not.toContain('getElementById(\'filter-audience\')');
     ['lunch', 'dinner', 'transport', 'hocvien', 'donvingoai'].forEach((key) => {
       expect(dashboardSrc).toContain(`data-kpi-filter="${key}"`);
-      expect(dashboardSrc).toContain(`data-quick-chip="${key}"`);
+      expect(dashboardSrc).not.toContain(`data-quick-chip="${key}"`);
     });
+    expect(dashboardSrc).toContain('data-quick-chip="all"');
+    expect(dashboardSrc).toContain('data-quick-chip="speech"');
   });
 
   test('F13: adds #reset-filters-btn synced with active filter state', () => {

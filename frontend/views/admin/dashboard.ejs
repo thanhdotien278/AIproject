@@ -404,15 +404,6 @@
           <button type="button" role="tab" tabindex="-1" aria-selected="false" data-email-tab="unsent" class="ux-tab-btn">Chưa gửi (<span id="tab-count-unsent"><%= initialPendingEmail %></span>)</button>
         </div>
 
-        <div class="sr-only">
-          <label for="filter-email-status">Lọc trạng thái Email</label>
-          <select id="filter-email-status" tabindex="-1" aria-hidden="true" class="admin-input w-auto">
-            <option value="all">Email: Tất cả</option>
-            <option value="sent">Email: Đã gửi</option>
-            <option value="unsent">Email: Chưa gửi</option>
-          </select>
-        </div>
-
         <span id="participants-count-summary" class="text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap px-1">
           <%= initialParticipantsList.length === 0 ? 'Hiển thị 0 / 0 đại biểu' : 'Hiển thị 1–' + Math.min(25, initialParticipantsList.length) + ' / ' + initialParticipantsList.length + ' đại biểu' %>
         </span>
@@ -428,12 +419,14 @@
     <div id="quick-filter-chips" class="flex flex-wrap items-center gap-2 pt-0.5" aria-label="Bộ lọc nhanh">
       <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mr-1">Lọc nhanh:</span>
       <button type="button" data-quick-chip="all" class="ux-chip is-active">Tất cả</button>
-      <button type="button" data-quick-chip="hocvien" class="ux-chip"><%= orgInternalShortLabel %></button>
-      <button type="button" data-quick-chip="donvingoai" class="ux-chip">Đơn vị ngoài</button>
-      <button type="button" data-quick-chip="lunch" class="ux-chip">Ăn trưa</button>
-      <button type="button" data-quick-chip="dinner" class="ux-chip">Ăn tối</button>
-      <button type="button" data-quick-chip="transport" class="ux-chip">Xe đưa đón</button>
       <button type="button" data-quick-chip="speech" class="ux-chip">Có phát biểu</button>
+      <button type="button"
+              id="active-kpi-filter-pill"
+              class="hidden ux-chip is-active inline-flex items-center gap-1"
+              aria-label="Bỏ lọc KPI đang bật">
+        <span id="active-kpi-filter-label"></span>
+        <span aria-hidden="true">×</span>
+      </button>
     </div>
   </div>
 
@@ -903,7 +896,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const conferenceSelectDropdown = conferenceSelect;
     const searchInput = document.getElementById('participant-search');
-    const emailStatusFilter = document.getElementById('filter-email-status');
     const resetFiltersToolbarBtn = document.getElementById('reset-filters-btn');
     const countSummaryEl = document.getElementById('participants-count-summary');
     const pageSizeSelect = document.getElementById('participants-page-size');
@@ -920,6 +912,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const emailFilterTabs = document.getElementById('email-filter-tabs');
     const emailFilterPill = document.getElementById('email-filter-pill');
     const quickFilterChips = document.getElementById('quick-filter-chips');
+    const activeKpiFilterPill = document.getElementById('active-kpi-filter-pill');
+    const activeKpiFilterLabel = document.getElementById('active-kpi-filter-label');
+    const KPI_FILTER_LABELS = {
+        lunch: 'Ăn trưa',
+        dinner: 'Ăn tối',
+        transport: 'Xe đưa đón',
+        hocvien: <%- JSON.stringify(orgInternalShortLabel) %>,
+        donvingoai: 'Đơn vị ngoài',
+    };
     const kpiPendingEmailBtn = document.getElementById('kpi-pending-email-btn');
     const dashboardCmdTrigger = document.getElementById('dashboard-cmd-trigger');
     const cmdPalette = document.getElementById('admin-command-palette');
@@ -1514,7 +1515,6 @@ document.addEventListener('DOMContentLoaded', function() {
         selectedQuickFeature = 'all';
         currentPage = 1;
         if (searchInput) searchInput.value = '';
-        if (emailStatusFilter) emailStatusFilter.value = 'all';
         syncEmailFilterTabsUI('all');
         syncQuickChipsUI('all');
         syncKpiCardsUI('all');
@@ -1725,14 +1725,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 currentPage = 1;
                 renderParticipantsTable(currentParticipants, { stagger: false });
             }, 180);
-        });
-    }
-    if (emailStatusFilter) {
-        emailStatusFilter.addEventListener('change', (e) => {
-            selectedEmailFilter = e.target.value || 'all';
-            syncEmailFilterTabsUI(selectedEmailFilter);
-            currentPage = 1;
-            renderParticipantsTable(currentParticipants);
         });
     }
     if (pageSizeSelect) {
@@ -2359,6 +2351,20 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    function syncActiveKpiFilterPill(activeKey) {
+        if (!activeKpiFilterPill || !activeKpiFilterLabel) return;
+        const label = KPI_FILTER_LABELS[activeKey];
+        if (!label) {
+            activeKpiFilterPill.classList.add('hidden');
+            activeKpiFilterLabel.textContent = '';
+            activeKpiFilterPill.setAttribute('aria-label', 'Bỏ lọc KPI đang bật');
+            return;
+        }
+        activeKpiFilterLabel.textContent = `KPI: ${label}`;
+        activeKpiFilterPill.setAttribute('aria-label', `Bỏ lọc KPI: ${label}`);
+        activeKpiFilterPill.classList.remove('hidden');
+    }
+
     function syncKpiCardsUI(activeKey) {
         document.querySelectorAll('[data-kpi-filter]').forEach((btn) => {
             const isActive = btn.dataset.kpiFilter === activeKey;
@@ -2371,6 +2377,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     : 'Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span>';
             }
         });
+        syncActiveKpiFilterPill(activeKey);
     }
 
     function applyQuickFilter(filterKey, { scrollToTable = false } = {}) {
@@ -2425,7 +2432,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const emailTabButtons = Array.from(emailFilterTabs.querySelectorAll('[data-email-tab]'));
         const activateEmailTab = (btn, { focus = false } = {}) => {
             selectedEmailFilter = btn.dataset.emailTab || 'all';
-            if (emailStatusFilter) emailStatusFilter.value = selectedEmailFilter;
             syncEmailFilterTabsUI(selectedEmailFilter);
             if (focus) btn.focus();
             currentPage = 1;
@@ -2452,7 +2458,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (kpiPendingEmailBtn) {
         kpiPendingEmailBtn.addEventListener('click', () => {
             selectedEmailFilter = 'unsent';
-            if (emailStatusFilter) emailStatusFilter.value = 'unsent';
             syncEmailFilterTabsUI('unsent');
             currentPage = 1;
             renderParticipantsTable(currentParticipants);
@@ -2465,6 +2470,12 @@ document.addEventListener('DOMContentLoaded', function() {
             btn.addEventListener('click', () => {
                 applyQuickFilter(btn.dataset.quickChip || 'all');
             });
+        });
+    }
+
+    if (activeKpiFilterPill) {
+        activeKpiFilterPill.addEventListener('click', () => {
+            applyQuickFilter('all');
         });
     }
 

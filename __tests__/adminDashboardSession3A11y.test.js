@@ -29,12 +29,12 @@ describe('Admin Dashboard Session 3: A11y, safety guards & polish (F6, F9, F10, 
     expect(cssSrc).toContain('scale(1.5)');
   });
 
-  test('F9: adds skip link, hides sr-only select from Tab, adds ARIA progressbars and WAI-ARIA tab keyboard navigation', () => {
+  test('F9: adds skip link, removes legacy sr-only select, adds ARIA progressbars and WAI-ARIA tab keyboard navigation', () => {
     expect(layoutSrc).toContain('href="#main-content"');
     expect(layoutSrc).toContain('Chuyển đến nội dung chính');
     expect(layoutSrc).toContain('<main id="main-content"');
 
-    expect(dashboardSrc).toMatch(/id="filter-email-status"[^>]*tabindex="-1"[^>]*aria-hidden="true"/);
+    expect(dashboardSrc).not.toContain('id="filter-email-status"');
     ['ArrowLeft', 'ArrowRight', 'Home', 'End'].forEach((key) => {
       expect(dashboardSrc).toContain(`e.key === '${key}'`);
     });
