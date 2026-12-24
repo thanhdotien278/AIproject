@@ -106,23 +106,26 @@
         </span>
       </div>
 
-      <!-- Contextual Toggle Action Button -->
+      <!-- Header Conference Actions (separated on mobile to prevent accidental registration toggle — F8) -->
       <% if (isAdmin) { %>
-      <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
-        <button type="button"
-                id="toggle-conference-btn"
-                data-active="<%= initialIsActive ? 'true' : 'false' %>"
-                class="ux-btn-press h-10 inline-flex items-center justify-center rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 <%= initialIsActive ? 'ux-btn-danger-outline focus-visible:ring-red-500' : 'admin-btn-primary focus-visible:ring-teal-500' %> <%= initialConf ? '' : 'hidden' %>">
-          <%= initialIsActive ? 'Đóng đăng ký hội nghị' : 'Mở đăng ký hội nghị' %>
-        </button>
-
+      <div id="conference-header-actions" class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto shrink-0">
         <!-- New Conference Button -->
-        <button type="button" id="new-conference-btn" class="ux-btn-press admin-btn-secondary !h-10 !rounded-xl !px-2.5 sm:!px-3.5 !py-1.5 text-xs sm:text-sm !font-semibold shadow-sm whitespace-nowrap">
+        <button type="button" id="new-conference-btn" class="ux-btn-press admin-btn-secondary w-full sm:w-auto min-h-[44px] sm:min-h-0 sm:!h-10 !rounded-xl !px-3.5 !py-1.5 text-xs sm:text-sm !font-semibold shadow-sm whitespace-nowrap">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-teal-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
           </svg>
           Tạo Hội Nghị Mới
         </button>
+
+        <!-- Contextual Toggle Action Button -->
+        <div id="toggle-conference-wrap" class="pt-2 border-t border-slate-200/80 sm:pt-0 sm:border-t-0 sm:pl-2 sm:border-l w-full sm:w-auto <%= initialConf ? '' : 'hidden' %>">
+          <button type="button"
+                  id="toggle-conference-btn"
+                  data-active="<%= initialIsActive ? 'true' : 'false' %>"
+                  class="ux-btn-press w-full sm:w-auto min-h-[44px] sm:min-h-0 sm:h-10 inline-flex items-center justify-center rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 <%= initialIsActive ? 'ux-btn-danger-outline focus-visible:ring-red-500' : 'admin-btn-primary shadow-sm focus-visible:ring-teal-500' %> <%= initialConf ? '' : 'hidden' %>">
+            <%= initialIsActive ? 'Đóng đăng ký hội nghị' : 'Mở đăng ký hội nghị' %>
+          </button>
+        </div>
       </div>
       <% } %>
     </div>
@@ -625,7 +628,7 @@
                     <%= participant.emailSent ? 'Gửi lại' : 'Gửi Email' %>
                   </button>
                   <% if (isAdmin) { %>
-                  <button type="button" aria-label="Xóa đại biểu <%= participant.name %>" class="delete-participant-btn ux-row-action-delete inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 ml-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="<%= participant.name %>" data-display-id="<%= participantIdToDisplay %>" data-email="<%= participant.email || '' %>" data-workunit="<%= participant.workunit || '' %>">Xóa</button>
+                  <button type="button" aria-label="Xóa đại biểu <%= participant.name %>" title="Xóa đại biểu" class="ux-btn-press delete-participant-btn ux-row-action-delete inline-flex items-center justify-center min-w-[36px] min-h-[36px] p-1.5 ml-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="<%= participant.name %>" data-display-id="<%= participantIdToDisplay %>" data-email="<%= participant.email || '' %>" data-workunit="<%= participant.workunit || '' %>"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>
                   <% } %>
                 </div>
               </td>
@@ -1018,6 +1021,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const closeModalFooterBtn = document.getElementById('close-modal-btn');
 
     // Contextual conference toggle button + confirmation modal
+    const toggleConferenceWrap = document.getElementById('toggle-conference-wrap');
     const toggleConferenceBtn = document.getElementById('toggle-conference-btn');
     const toggleConferenceModal = document.getElementById('toggle-conference-modal');
     const toggleConfModalTitle = document.getElementById('toggle-conf-modal-title');
@@ -1190,20 +1194,24 @@ document.addEventListener('DOMContentLoaded', function() {
     function updateConferenceStatusUI(isActive, hasConference = true) {
         if (!toggleConferenceBtn && !confCodeEl && !confRegistrationStatusEl) return;
         if (!hasConference) {
+            if (toggleConferenceWrap) toggleConferenceWrap.classList.add('hidden');
             if (toggleConferenceBtn) toggleConferenceBtn.classList.add('hidden');
             if (confRegistrationStatusEl) confRegistrationStatusEl.classList.add('hidden');
             return;
+        }
+        if (toggleConferenceWrap) {
+            toggleConferenceWrap.classList.remove('hidden');
         }
         if (toggleConferenceBtn) {
             toggleConferenceBtn.classList.remove('hidden');
             if (isActive) {
                 toggleConferenceBtn.textContent = 'Đóng đăng ký hội nghị';
                 toggleConferenceBtn.dataset.active = 'true';
-                toggleConferenceBtn.className = 'ux-btn-press h-10 inline-flex items-center justify-center rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ux-btn-danger-outline focus-visible:ring-red-500';
+                toggleConferenceBtn.className = 'ux-btn-press w-full sm:w-auto min-h-[44px] sm:min-h-0 sm:h-10 inline-flex items-center justify-center rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ux-btn-danger-outline focus-visible:ring-red-500';
             } else {
                 toggleConferenceBtn.textContent = 'Mở đăng ký hội nghị';
                 toggleConferenceBtn.dataset.active = 'false';
-                toggleConferenceBtn.className = 'ux-btn-press h-10 inline-flex items-center justify-center rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 admin-btn-primary focus-visible:ring-teal-500';
+                toggleConferenceBtn.className = 'ux-btn-press w-full sm:w-auto min-h-[44px] sm:min-h-0 sm:h-10 inline-flex items-center justify-center rounded-xl px-3.5 py-1.5 text-xs sm:text-sm font-semibold shadow-sm whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 admin-btn-primary focus-visible:ring-teal-500';
             }
         }
         if (confCodeEl) {
@@ -2240,7 +2248,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             <button type="button" aria-label="${participant.emailSent ? 'Gửi lại Email cho ' : 'Gửi Email cho '}${escapedName}" class="ux-btn-press send-email-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email'}" data-email-sent="${participant.emailSent ? 'true' : 'false'}" data-name="${escapedName}">
                                 ${participant.emailSent ? 'Gửi lại' : 'Gửi Email'}
                             </button>
-                            ${CURRENT_USER_IS_ADMIN ? `<button type="button" aria-label="Xóa đại biểu ${escapedName}" class="ux-btn-press delete-participant-btn ux-row-action-delete inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 ml-2 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="${escapedName}" data-display-id="${escapeHtml(participant.displayId || participant.participantId || 'N/A')}" data-email="${escapeHtml(participant.email || '')}" data-workunit="${escapeHtml(participant.workunit || '')}">Xóa</button>` : ''}
+                            ${CURRENT_USER_IS_ADMIN ? `<button type="button" aria-label="Xóa đại biểu ${escapedName}" title="Xóa đại biểu" class="ux-btn-press delete-participant-btn ux-row-action-delete inline-flex items-center justify-center min-w-[36px] min-h-[36px] p-1.5 ml-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="${escapedName}" data-display-id="${escapeHtml(participant.displayId || participant.participantId || 'N/A')}" data-email="${escapeHtml(participant.email || '')}" data-workunit="${escapeHtml(participant.workunit || '')}"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>` : ''}
                         </div>
                     </td>
                 </tr>

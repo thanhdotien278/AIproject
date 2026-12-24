@@ -1204,6 +1204,10 @@ video {
   margin-left: 0.25rem;
 }
 
+.ml-1\.5 {
+  margin-left: 0.375rem;
+}
+
 .ml-2 {
   margin-left: 0.5rem;
 }
@@ -1381,10 +1385,6 @@ video {
 
 .aspect-video {
   aspect-ratio: 16 / 9;
-}
-
-.\!h-10 {
-  height: 2.5rem !important;
 }
 
 .h-1 {
@@ -1678,6 +1678,10 @@ video {
 
 .min-w-\[200px\] {
   min-width: 200px;
+}
+
+.min-w-\[36px\] {
+  min-width: 36px;
 }
 
 .min-w-\[44px\] {
@@ -2896,6 +2900,11 @@ video {
 .\!px-2\.5 {
   padding-left: 0.625rem !important;
   padding-right: 0.625rem !important;
+}
+
+.\!px-3\.5 {
+  padding-left: 0.875rem !important;
+  padding-right: 0.875rem !important;
 }
 
 .\!py-1 {
@@ -4447,6 +4456,10 @@ body {
     display: none;
   }
 
+  .sm\:\!h-10 {
+    height: 2.5rem !important;
+  }
+
   .sm\:h-10 {
     height: 2.5rem;
   }
@@ -4581,6 +4594,14 @@ body {
     border-radius: 1rem;
   }
 
+  .sm\:border-l {
+    border-left-width: 1px;
+  }
+
+  .sm\:border-t-0 {
+    border-top-width: 0px;
+  }
+
   .sm\:p-0 {
     padding: 0px;
   }
@@ -4605,11 +4626,6 @@ body {
     padding: 1.75rem;
   }
 
-  .sm\:\!px-3\.5 {
-    padding-left: 0.875rem !important;
-    padding-right: 0.875rem !important;
-  }
-
   .sm\:px-2\.5 {
     padding-left: 0.625rem;
     padding-right: 0.625rem;
@@ -4618,11 +4634,6 @@ body {
   .sm\:px-3 {
     padding-left: 0.75rem;
     padding-right: 0.75rem;
-  }
-
-  .sm\:px-3\.5 {
-    padding-left: 0.875rem;
-    padding-right: 0.875rem;
   }
 
   .sm\:px-4 {
@@ -4662,6 +4673,14 @@ body {
 
   .sm\:pb-4 {
     padding-bottom: 1rem;
+  }
+
+  .sm\:pl-2 {
+    padding-left: 0.5rem;
+  }
+
+  .sm\:pt-0 {
+    padding-top: 0px;
   }
 
   .sm\:text-left {

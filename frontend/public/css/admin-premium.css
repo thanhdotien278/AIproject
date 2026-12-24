@@ -587,28 +587,32 @@ body.admin-shell {
   color: #071316;
 }
 
-/* Restrained danger outline for destructive conference lifecycle actions (F7) */
+/* Quiet resting outline for destructive conference lifecycle actions; red emphasis on hover/focus (F7, F8) */
 .ux-btn-danger-outline {
-  background-color: var(--ux-bg-card);
-  border: 1px solid var(--ux-danger-border);
-  color: var(--ux-danger-text);
+  background-color: transparent;
+  border: 1px solid var(--ux-border-strong);
+  color: var(--ux-text-secondary);
 }
 
-.ux-btn-danger-outline:hover:not(:disabled) {
+.ux-btn-danger-outline:hover:not(:disabled),
+.ux-btn-danger-outline:focus-visible {
   background-color: var(--ux-danger-hover-bg);
   border-color: var(--ux-danger);
   color: var(--ux-danger-hover-text);
 }
 
-/* Semantic table & mobile-card row actions with WCAG AA contrast across Light/Dark (F7, F4) */
+/* Semantic table & mobile-card row actions with WCAG AA contrast across Light/Dark (F7, F4, F8) */
 .ux-row-action-edit {
   color: var(--ux-row-edit-text);
-  background-color: transparent;
+  background-color: var(--ux-bg-subtle);
+  border: 1px solid var(--ux-border-subtle);
 }
 
-.ux-row-action-edit:hover:not(:disabled) {
+.ux-row-action-edit:hover:not(:disabled),
+.ux-row-action-edit:focus-visible {
   color: var(--ux-row-edit-hover-text);
   background-color: var(--ux-row-edit-hover-bg);
+  border-color: var(--ux-border-strong);
 }
 
 .ux-row-action-edit.ux-row-action-card {
@@ -623,12 +627,15 @@ body.admin-shell {
 
 .ux-row-action-email {
   color: var(--ux-row-email-text);
-  background-color: transparent;
+  background-color: var(--ux-teal-soft-bg);
+  border: 1px solid var(--ux-teal-soft-border);
 }
 
-.ux-row-action-email:hover:not(:disabled) {
+.ux-row-action-email:hover:not(:disabled),
+.ux-row-action-email:focus-visible {
   color: var(--ux-row-email-hover-text);
   background-color: var(--ux-row-email-hover-bg);
+  border-color: var(--ux-accent-border);
 }
 
 .ux-row-action-email.ux-row-action-card {
@@ -639,11 +646,14 @@ body.admin-shell {
 .ux-row-action-email-sent {
   color: var(--ux-row-email-sent-text);
   background-color: transparent;
+  border: 1px solid transparent;
 }
 
-.ux-row-action-email-sent:hover:not(:disabled) {
+.ux-row-action-email-sent:hover:not(:disabled),
+.ux-row-action-email-sent:focus-visible {
   color: var(--ux-row-email-hover-text);
   background-color: var(--ux-row-email-hover-bg);
+  border-color: var(--ux-teal-soft-border);
 }
 
 .ux-row-action-email-sent.ux-row-action-card {
@@ -652,14 +662,15 @@ body.admin-shell {
 }
 
 .ux-row-action-delete {
-  color: var(--ux-danger-text);
-  border: 1px solid var(--ux-danger-border);
+  color: var(--ux-text-muted);
+  border: 1px solid transparent;
   background-color: transparent;
 }
 
-.ux-row-action-delete:hover:not(:disabled) {
+.ux-row-action-delete:hover:not(:disabled),
+.ux-row-action-delete:focus-visible {
   color: var(--ux-danger-hover-text);
-  border-color: var(--ux-danger);
+  border-color: var(--ux-danger-border);
   background-color: var(--ux-danger-hover-bg);
 }
 

@@ -17,7 +17,7 @@ describe('Admin Dashboard Layout Session 2 (F3)', () => {
     expect(topCommandBar).toContain('id="conf-registration-status"');
     expect(topCommandBar).toContain('id="toggle-conference-btn"');
     expect(topCommandBar).toContain('id="new-conference-btn"');
-    expect(topCommandBar).toContain('grid grid-cols-2 sm:flex sm:items-center');
+    expect(topCommandBar).toContain('flex flex-col sm:flex-row sm:items-center');
     expect(topCommandBar).not.toContain('ml-auto');
   });
 
