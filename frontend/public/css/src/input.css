@@ -25,11 +25,11 @@
   }
 
   .admin-btn-primary {
-    @apply inline-flex items-center justify-center h-10 px-4 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center h-10 px-4 rounded-lg text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .admin-btn-secondary {
-    @apply inline-flex items-center justify-center h-10 px-4 rounded-lg text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center h-10 px-4 rounded-lg text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .admin-btn-danger {
@@ -41,7 +41,7 @@
   }
 
   .admin-input {
-    @apply w-full border border-slate-300 bg-white px-3 py-2 rounded-lg text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed;
+    @apply w-full border border-slate-300 bg-white px-3 py-2 rounded-lg text-sm text-slate-900 placeholder-slate-500 focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 disabled:bg-slate-100 disabled:text-slate-500 disabled:cursor-not-allowed;
   }
 
   .admin-page-title {
@@ -57,7 +57,7 @@
   }
 
   .conf-choice-card.is-checked {
-    @apply border-blue-600 bg-blue-50/60 text-blue-950 font-medium;
+    @apply border-teal-700 bg-teal-50/70 text-teal-950 font-medium;
   }
 
   .conf-choice-card.is-locked {

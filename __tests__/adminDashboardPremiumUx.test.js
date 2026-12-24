@@ -118,7 +118,7 @@ describe('Admin Dashboard Premium UX DOM & A11y Contracts', () => {
     expect(layoutSrc).toContain('id="sidebar-collapse-btn"');
     expect(layoutSrc).toContain('data-sidebar-collapsed');
     expect(layoutSrc).toContain("navItems.filter((item) => item.href !== '/admin/logout')");
-    expect(layoutSrc).toContain('Thanhdt@vmmu.edu.vn');
+    expect(layoutSrc).toContain('cleanOrgBrandEmail');
 
     expect(dashboardSrc).not.toContain('id="conference-status-badge"');
     expect(dashboardSrc).toContain('bg-emerald-100 text-emerald-800 border-emerald-200');

@@ -48,7 +48,7 @@ describe('Admin Dashboard Batch 5 Adapt & Layout (F11, F14, F16, F17, F20)', () 
     expect(dashboardSrc).toContain("dynamicOpt.dataset.dynamicOption = 'true';");
   });
 
-  test('F16: adds sticky thead with solid light/dark backgrounds while preserving horizontal scroll wrapper', () => {
+  test('F16: keeps sticky thead with solid light/dark backgrounds and bounded table scroll', () => {
     expect(dashboardSrc).toContain('class="hidden md:block overflow-x-auto w-full" style="max-height: 70vh; overflow-y: auto;"');
     expect(dashboardSrc).toContain('<thead class="bg-slate-50 sticky top-0 z-[5]">');
     expect(cssSrc).toContain('[data-theme="dark"] #participants-card thead');
@@ -63,7 +63,7 @@ describe('Admin Dashboard Batch 5 Adapt & Layout (F11, F14, F16, F17, F20)', () 
     expect(dashboardSrc).toContain("th.setAttribute('aria-sort', 'descending')");
     expect(dashboardSrc).toContain("th.setAttribute('aria-sort', 'none')");
     expect(dashboardSrc).toContain('function syncSortHeadersUI()');
-    expect(dashboardSrc).toContain("if (conferenceChanged) {\n            clearParticipantFiltersState();\n            sortBy = null;\n            sortDir = null;\n            syncSortHeadersUI();\n        }");
+    expect(dashboardSrc).toMatch(/if \(conferenceChanged\) \{[\s\S]*?clearParticipantFiltersState\(\);\s*sortBy = null;\s*sortDir = null;\s*syncSortHeadersUI\(\);/);
 
     expect(dashboardSrc).toContain("if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey)");
     expect(dashboardSrc).toContain("if (document.querySelector('[role=\"dialog\"]:not(.hidden)'))");

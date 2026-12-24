@@ -7,6 +7,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   const STEP_ORDER = ['general', 'registration', 'qr', 'documents', 'speakers'];
   const REQUIRED_LAST_STEP_INDEX = 2;
+  const OPTIONAL_STEP_LABELS = {
+    documents: 'Tùy chọn • Tài liệu đính kèm',
+    speakers: 'Tùy chọn • Diễn giả'
+  };
 
   function getStepIndex(tabName) {
     return STEP_ORDER.indexOf(tabName);
@@ -26,16 +30,17 @@
     function getState() {
       const maxUnlockedIndex = getMaxUnlockedIndex();
       const hasCompletedRequiredSteps = maxReachedIndex >= REQUIRED_LAST_STEP_INDEX;
-      const stepLabel = editMode
-        ? `Mục ${currentIndex + 1} / ${STEP_ORDER.length}`
-        : (currentIndex <= REQUIRED_LAST_STEP_INDEX
-          ? `Bước ${currentIndex + 1} / ${REQUIRED_LAST_STEP_INDEX + 1}`
-          : `Bước ${currentIndex + 1} (Tùy chọn)`);
+      const currentTab = STEP_ORDER[currentIndex];
+      const isOptionalStep = currentIndex > REQUIRED_LAST_STEP_INDEX;
+      const stepLabel = isOptionalStep
+        ? (OPTIONAL_STEP_LABELS[currentTab] || 'Tùy chọn bổ sung')
+        : `Bước ${currentIndex + 1} / ${REQUIRED_LAST_STEP_INDEX + 1}`;
 
       return {
         steps: STEP_ORDER.slice(),
         currentIndex,
-        currentTab: STEP_ORDER[currentIndex],
+        currentTab,
+        isOptionalStep,
         maxReachedIndex,
         maxUnlockedIndex,
         isEditMode: editMode,

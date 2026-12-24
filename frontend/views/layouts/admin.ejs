@@ -345,6 +345,7 @@
     // Shared Admin Modal behavior (Escape, backdrop click, focus entry, focus trap, scroll lock, restore focus)
     (function() {
       const openerMap = new WeakMap();
+      const optionsMap = new WeakMap();
       const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
       const isElementVisible = (el) => {
         if (!el || !el.isConnected) return false;
@@ -369,6 +370,7 @@
         if (!container) return [];
         return Array.from(container.querySelectorAll(focusableSelector)).filter((el) => {
           if (el.hasAttribute('disabled')) return false;
+          if (el.getAttribute('tabindex') === '-1') return false;
           if (el.closest('[hidden], .hidden')) return false;
           const style = window.getComputedStyle(el);
           return style.display !== 'none' && style.visibility !== 'hidden';
@@ -410,8 +412,23 @@
         openerMap.delete(dialog);
       };
 
-      const openDialog = (dialog, triggerEl) => {
+      const openDialog = (dialog, triggerOrOptions) => {
         if (!dialog) return;
+        const isOptions = Boolean(
+          triggerOrOptions
+          && typeof triggerOrOptions === 'object'
+          && !triggerOrOptions.nodeType
+          && typeof triggerOrOptions.focus !== 'function'
+        );
+        const triggerEl = isOptions ? triggerOrOptions.trigger : triggerOrOptions;
+        if (isOptions) {
+          optionsMap.set(dialog, {
+            beforeClose: typeof triggerOrOptions.beforeClose === 'function' ? triggerOrOptions.beforeClose : null,
+            onClose: typeof triggerOrOptions.onClose === 'function' ? triggerOrOptions.onClose : null
+          });
+        } else {
+          optionsMap.delete(dialog);
+        }
         if (!openerMap.has(dialog)) {
           openerMap.set(dialog, triggerEl || document.activeElement);
         }
@@ -422,13 +439,24 @@
 
       const closeDialog = (dialog) => {
         if (!dialog || dialog.classList.contains('hidden')) return;
+        const opts = optionsMap.get(dialog);
+        optionsMap.delete(dialog);
         dialog.classList.add('hidden');
+        if (opts && typeof opts.onClose === 'function') {
+          opts.onClose(dialog);
+        }
         restoreFocus(dialog);
         syncBodyScrollLock();
       };
 
       const dismissDialog = (dialog) => {
         if (!dialog || dialog.classList.contains('hidden')) return;
+        const opts = optionsMap.get(dialog);
+        if (opts && typeof opts.beforeClose === 'function') {
+          if (opts.beforeClose(dialog) === false) return;
+          closeDialog(dialog);
+          return;
+        }
         const closeTrigger = dialog.querySelector('[data-modal-close], [aria-label="Đóng"]');
         if (closeTrigger && !closeTrigger.disabled) {
           closeTrigger.click();
@@ -503,7 +531,8 @@
         const topDialog = openDialogs[openDialogs.length - 1];
 
         if (event.key === 'Escape') {
-          if (topDialog.dataset.staticBackdrop !== 'true') {
+          const opts = optionsMap.get(topDialog);
+          if (topDialog.dataset.staticBackdrop !== 'true' || (opts && typeof opts.beforeClose === 'function')) {
             dismissDialog(topDialog);
           }
           return;
@@ -533,8 +562,22 @@
 
       document.addEventListener('click', (event) => {
         const target = event.target;
-        if (isVisibleDialog(target) && target.dataset.staticBackdrop !== 'true') {
-          dismissDialog(target);
+        const closeTrigger = target && target.closest ? target.closest('[data-modal-close]') : null;
+        if (closeTrigger && !closeTrigger.disabled) {
+          const parentDialog = closeTrigger.closest('[role="dialog"][aria-modal="true"]');
+          if (parentDialog && isVisibleDialog(parentDialog)) {
+            const opts = optionsMap.get(parentDialog);
+            if (opts && typeof opts.beforeClose === 'function') {
+              dismissDialog(parentDialog);
+              return;
+            }
+          }
+        }
+        if (isVisibleDialog(target)) {
+          const opts = optionsMap.get(target);
+          if (target.dataset.staticBackdrop !== 'true' || (opts && typeof opts.beforeClose === 'function')) {
+            dismissDialog(target);
+          }
         }
       });
     })();

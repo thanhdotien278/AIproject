@@ -301,11 +301,11 @@ function resolveUpdatedQrConfig(existingConference, nextSchedule, incomingQrConf
 }
 
 const getOrgBrand = () => ({
-  name: process.env.ORG_NAME || 'Quản Trị Hội Nghị VMMU',
+  name: process.env.ORG_NAME || process.env.ORG_SHORT_NAME || 'Quản Trị Hội Nghị',
   logo: process.env.ORG_LOGO || '/images/HVQYicon.png',
-  contactEmail: process.env.ORG_CONTACT_EMAIL || 'Thanhdt@vmmu.edu.vn',
-  internalLabel: process.env.ORG_INTERNAL_LABEL || 'Đại biểu Học viện',
-  internalShortLabel: process.env.ORG_INTERNAL_SHORT_LABEL || 'Học viện',
+  contactEmail: String(process.env.ORG_CONTACT_EMAIL || '').trim(),
+  internalLabel: process.env.ORG_INTERNAL_LABEL || 'Đại biểu nội bộ',
+  internalShortLabel: process.env.ORG_INTERNAL_SHORT_LABEL || 'Nội bộ',
   internalKeyword: (process.env.ORG_INTERNAL_KEYWORD || 'học viện').toLowerCase(),
 });
 
@@ -491,9 +491,13 @@ exports.logout = (req, res) => {
 // Show dashboard
 exports.showDashboard = async (req, res) => {
   try {
-    // Fetch conferences and default to the active conference (or first available)
+    // Fetch conferences and honor ?conferenceCode=... if valid, otherwise default to active (or first)
     const conferences = await Conference.find().populate('location').sort({ createdAt: -1 });
-    const selectedConference = conferences.find(c => c.isActive) || conferences[0] || null;
+    const requestedCode = String(req.query?.conferenceCode || '').trim().toUpperCase();
+    const requestedConference = requestedCode
+      ? conferences.find(c => String(c.code || '').toUpperCase() === requestedCode)
+      : null;
+    const selectedConference = requestedConference || conferences.find(c => c.isActive) || conferences[0] || null;
     const selectedConferenceCode = selectedConference ? selectedConference.code : null;
     const participantQuery = selectedConferenceCode ? { conferenceCode: selectedConferenceCode } : {};
     const participants = await Participant.find(participantQuery).sort({ registrationDate: -1 });
@@ -526,7 +530,12 @@ exports.showDashboard = async (req, res) => {
       .slice(0, 5)
       .map(([name, count]) => ({ name, count }));
 
+    const dashboardTitle = selectedConferenceCode
+      ? `Bảng Điều Khiển (${selectedConferenceCode}) — ${orgBrand.name}`
+      : `Bảng Điều Khiển — ${orgBrand.name}`;
+
     res.render('admin/dashboard', {
+      title: dashboardTitle,
       participants,
       conferences,
       selectedConferenceCode,
@@ -557,10 +566,36 @@ exports.showDashboard = async (req, res) => {
 };
 
 // Export participants to Excel
+const MAX_EXPORT_PARTICIPANT_IDS = 500;
+const OBJECT_ID_HEX_REGEX = /^[a-f\d]{24}$/i;
+
 exports.exportToExcel = async (req, res) => {
   try {
     const conferenceCode = req.query.conferenceCode || 'all';
     const query = conferenceCode !== 'all' ? { conferenceCode } : {};
+
+    const rawIds = req.query.ids;
+    if (rawIds !== undefined && rawIds !== null && String(rawIds).trim() !== '') {
+      const idTokens = (Array.isArray(rawIds) ? rawIds : String(rawIds).split(','))
+        .map(item => String(item || '').trim())
+        .filter(Boolean);
+      const seen = new Set();
+      const validIds = [];
+      for (const id of idTokens) {
+        if (!OBJECT_ID_HEX_REGEX.test(id) || seen.has(id)) continue;
+        seen.add(id);
+        validIds.push(id);
+        if (validIds.length >= MAX_EXPORT_PARTICIPANT_IDS) break;
+      }
+
+      if (validIds.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Danh sách đại biểu cần xuất Excel không hợp lệ.'
+        });
+      }
+      query._id = { $in: validIds };
+    }
 
     const participants = await Participant.find(query).sort({ registrationDate: -1 });
     const conference = conferenceCode !== 'all' && typeof Conference.findOne === 'function'
@@ -641,6 +676,8 @@ exports.sendEmail = async (req, res) => {
 };
 
 // Send emails to all participants
+const MAX_BULK_EMAIL_BATCH_SIZE = 50;
+
 exports.sendBulkEmails = async (req, res) => {
   try {
     const query = { emailSent: false };
@@ -648,6 +685,27 @@ exports.sendBulkEmails = async (req, res) => {
     if (conferenceCode && conferenceCode !== 'all') {
       query.conferenceCode = conferenceCode;
     }
+
+    if (Array.isArray(req.body?.participantIds)) {
+      const seen = new Set();
+      const validParticipantIds = [];
+      for (const rawId of req.body.participantIds) {
+        const id = String(rawId == null ? '' : rawId).trim();
+        if (!id || seen.has(id) || !mongoose.Types.ObjectId.isValid(id)) continue;
+        seen.add(id);
+        validParticipantIds.push(id);
+        if (validParticipantIds.length >= MAX_BULK_EMAIL_BATCH_SIZE) break;
+      }
+
+      if (validParticipantIds.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Danh sách đại biểu cần gửi email không hợp lệ.'
+        });
+      }
+      query._id = { $in: validParticipantIds };
+    }
+
     const participants = await Participant.find(query);
 
     if (participants.length === 0) {
@@ -657,7 +715,8 @@ exports.sendBulkEmails = async (req, res) => {
         sentCount: 0,
         failedCount: 0,
         totalCount: 0,
-        failedEmails: []
+        failedEmails: [],
+        failedItems: []
       });
     }
 
@@ -672,6 +731,7 @@ exports.sendBulkEmails = async (req, res) => {
     // Send emails to each participant
     let successCount = 0;
     const failedEmails = [];
+    const failedItems = [];
     const conferencesByCode = {};
     for (const participant of participants) {
       try {
@@ -682,6 +742,12 @@ exports.sendBulkEmails = async (req, res) => {
         if (!conference) {
           console.error(`Conference not found for ${participant.email}`);
           failedEmails.push(participant.email);
+          failedItems.push({
+            id: String(participant._id || ''),
+            name: participant.name || '',
+            email: participant.email || '',
+            reason: 'Không tìm thấy cấu hình hội nghị'
+          });
           continue;
         }
 
@@ -695,6 +761,12 @@ exports.sendBulkEmails = async (req, res) => {
       } catch (error) {
         console.error(`Error sending email to ${participant.email}:`, error);
         failedEmails.push(participant.email);
+        failedItems.push({
+          id: String(participant._id || ''),
+          name: participant.name || '',
+          email: participant.email || '',
+          reason: 'Không thể gửi email xác nhận'
+        });
         // Continue with next participant
       }
     }
@@ -705,13 +777,25 @@ exports.sendBulkEmails = async (req, res) => {
       sentCount: successCount,
       failedCount: failedEmails.length,
       totalCount: participants.length,
-      failedEmails
+      failedEmails,
+      failedItems
     });
   } catch (error) {
     console.error('Error sending bulk emails:', error);
     res.status(500).json({ success: false, message: 'Đã xảy ra lỗi khi gửi email hàng loạt. Vui lòng thử lại sau.' });
   }
 };
+
+function normalizeTargetAudience(rawValue) {
+  const rawList = Array.isArray(rawValue)
+    ? rawValue
+    : (rawValue ? [rawValue] : []);
+  return [...new Set(
+    rawList
+      .map((item) => String(item || '').trim())
+      .filter(Boolean)
+  )];
+}
 
 // Create new conference
 exports.createConference = async (req, res) => {
@@ -725,14 +809,8 @@ exports.createConference = async (req, res) => {
       registrationFields = [];
     }
 
-    // Extract target audience
-    let targetAudience = req.body.targetAudience || [];
-    // Handle single value vs array from form submission
-    if (req.body.targetAudience && !Array.isArray(req.body.targetAudience)) {
-      targetAudience = [req.body.targetAudience];
-    } else if (!req.body.targetAudience) {
-      targetAudience = [];
-    }
+    // Extract target audience (optional, multi-organization)
+    const targetAudience = normalizeTargetAudience(req.body.targetAudience);
 
     // Make sure required fields are always included
     const requiredFields = ['name', 'email', 'phone'];
@@ -1298,14 +1376,32 @@ exports.showConferencesPage = async (req, res) => {
       .populate('location') // Populate location details
       .sort({ createdAt: -1 });
 
+    // Aggregate actual registration counts per conference in one query for table display
+    const conferenceCodes = conferences.map((conf) => conf.code).filter(Boolean);
+    let participantCountByCode = {};
+    if (conferenceCodes.length > 0 && typeof Participant.aggregate === 'function') {
+      const counts = await Participant.aggregate([
+        { $match: { conferenceCode: { $in: conferenceCodes } } },
+        { $group: { _id: '$conferenceCode', count: { $sum: 1 } } }
+      ]);
+      participantCountByCode = counts.reduce((acc, item) => {
+        if (item && item._id) {
+          acc[item._id] = item.count || 0;
+        }
+        return acc;
+      }, {});
+    }
+
     // Fetch all locations for the "Add/Edit Conference" modal dropdown
     const locations = await Location.find().sort({ name: 1 });
 
     res.render('admin/conferences', {
       layout: 'layouts/admin',
       username: req.session.username,
+      userRole: req.currentUser?.userRole || req.session?.userRole || 'user',
       currentPath: '/admin/conferences',
       conferences: conferences,
+      participantCountByCode: participantCountByCode,
       locations: locations, // Pass locations for the modal
       title: 'Quản lý Hội Nghị'
     });
@@ -1369,13 +1465,8 @@ exports.updateConference = async (req, res) => {
     });
     registrationFields = [...new Set(registrationFields)];
 
-    // Extract and process target audience
-    let targetAudience = req.body.targetAudience || [];
-    if (req.body.targetAudience && !Array.isArray(req.body.targetAudience)) {
-      targetAudience = [req.body.targetAudience];
-    } else if (!req.body.targetAudience) {
-      targetAudience = [];
-    }
+    // Extract and process target audience (optional, multi-organization)
+    const targetAudience = normalizeTargetAudience(req.body.targetAudience);
 
     const incomingQrConfig = normalizeQrConfig(req.body);
     const resolvedQrConfig = resolveUpdatedQrConfig(

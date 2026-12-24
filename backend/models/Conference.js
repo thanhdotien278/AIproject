@@ -194,13 +194,7 @@ const conferenceSchema = new mongoose.Schema({
   },
   targetAudience: [{
     type: String,
-    enum: [
-      'Sĩ quan',
-      'Quân nhân chuyên nghiệp',
-      'Viên chức quốc phòng',
-      'Hạ sĩ quan binh sĩ',
-      'Học viên'
-    ]
+    trim: true
   }],
   registrationFields: [{
     type: String,

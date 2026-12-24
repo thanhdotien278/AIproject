@@ -90,14 +90,16 @@ describe('conference wizard state machine', () => {
     expect(step4.state.canOpenOptionalDocuments).toBe(false);
     expect(step4.state.canOpenOptionalSpeakers).toBe(true);
     expect(step4.state.canSave).toBe(true);
-    expect(step4.state.stepLabel).toBe('Bước 4 (Tùy chọn)');
+    expect(step4.state.isOptionalStep).toBe(true);
+    expect(step4.state.stepLabel).toBe('Tùy chọn • Tài liệu đính kèm');
 
     const step5 = wizard.goToTab('speakers', () => true);
     expect(step5.ok).toBe(true);
     expect(step5.state.currentTab).toBe('speakers');
     expect(step5.state.canOpenOptionalSpeakers).toBe(false);
     expect(step5.state.canSave).toBe(true);
-    expect(step5.state.stepLabel).toBe('Bước 5 (Tùy chọn)');
+    expect(step5.state.isOptionalStep).toBe(true);
+    expect(step5.state.stepLabel).toBe('Tùy chọn • Diễn giả');
 
     const backToDocs = wizard.goPrev();
     expect(backToDocs.ok).toBe(true);
@@ -132,7 +134,8 @@ describe('conference wizard state machine', () => {
 
     expect(editState.isEditMode).toBe(true);
     expect(editState.canSave).toBe(true);
-    expect(editState.stepLabel).toBe('Mục 1 / 5');
+    expect(editState.isOptionalStep).toBe(false);
+    expect(editState.stepLabel).toBe('Bước 1 / 3');
     expect(wizard.isTabUnlocked('general')).toBe(true);
     expect(wizard.isTabUnlocked('registration')).toBe(true);
     expect(wizard.isTabUnlocked('qr')).toBe(true);
@@ -143,13 +146,15 @@ describe('conference wizard state machine', () => {
     expect(jumpedDocs.ok).toBe(true);
     expect(jumpedDocs.state.currentTab).toBe('documents');
     expect(jumpedDocs.state.canSave).toBe(true);
-    expect(jumpedDocs.state.stepLabel).toBe('Mục 4 / 5');
+    expect(jumpedDocs.state.isOptionalStep).toBe(true);
+    expect(jumpedDocs.state.stepLabel).toBe('Tùy chọn • Tài liệu đính kèm');
 
     const jumpedSpeakers = wizard.goToTab('speakers');
     expect(jumpedSpeakers.ok).toBe(true);
     expect(jumpedSpeakers.state.currentTab).toBe('speakers');
     expect(jumpedSpeakers.state.canSave).toBe(true);
-    expect(jumpedSpeakers.state.stepLabel).toBe('Mục 5 / 5');
+    expect(jumpedSpeakers.state.isOptionalStep).toBe(true);
+    expect(jumpedSpeakers.state.stepLabel).toBe('Tùy chọn • Diễn giả');
 
     const resetState = wizard.reset();
     expect(resetState.isEditMode).toBe(false);
@@ -173,15 +178,18 @@ describe('conferences modal wizard wiring', () => {
     expect(conferencesViewSrc).toContain('id="summary-time"');
     expect(conferencesViewSrc).toContain('id="summary-docs"');
     expect(conferencesViewSrc).toContain('id="summary-speakers"');
+    expect(conferencesViewSrc).toContain('id="conference-prev-btn"');
     expect(conferencesViewSrc).toContain('id="next-conference-step-btn"');
-    expect(conferencesViewSrc).toContain('id="optional-documents-step-btn"');
-    expect(conferencesViewSrc).toContain('id="optional-speakers-step-btn"');
+    expect(conferencesViewSrc).not.toContain('id="optional-documents-step-btn"');
+    expect(conferencesViewSrc).not.toContain('id="optional-speakers-step-btn"');
     expect(conferencesViewSrc).toContain('id="save-conference-btn"');
     expect(conferencesViewSrc).toContain('id="conference-step-indicator"');
     expect(conferencesViewSrc).not.toContain('1. Thông tin chung');
     expect(conferencesViewSrc).not.toContain('4. Tài liệu đính kèm');
-    expect(conferencesViewSrc).toContain('Tài liệu đính kèm (Tùy chọn)');
-    expect(conferencesViewSrc).toContain('Diễn giả (Tùy chọn)');
+    expect(conferencesViewSrc).toContain('Bắt buộc (3 bước)');
+    expect(conferencesViewSrc).toContain('Tùy chọn bổ sung');
+    expect(conferencesViewSrc).toContain('Tài liệu đính kèm');
+    expect(conferencesViewSrc).toContain('Diễn giả');
     expect(conferencesViewSrc).toContain('id="conference-modal-conference-name"');
     expect(conferencesViewSrc).toContain('h-[90vh] sm:h-[85vh]');
     expect(conferencesViewSrc).toContain('id="speaker-full-name"');
@@ -202,5 +210,30 @@ describe('conferences modal wizard wiring', () => {
     expect(conferencesViewSrc).toContain('conferenceWizard.setEditMode(true);');
     expect(conferencesViewSrc).toContain('<h2 id="modal-title"');
     expect(conferencesViewSrc).toContain('id="conference-modal-mode-badge"');
+  });
+
+  test('keeps speaker add button secondary and limits step 3 footer to at most 3 buttons', () => {
+    expect(conferencesViewSrc).toMatch(/id="save-speaker-item-btn"[^>]*class="[^"]*admin-btn-secondary/);
+    expect(conferencesViewSrc).not.toMatch(/id="save-speaker-item-btn"[^>]*class="[^"]*admin-btn-primary/);
+
+    const footerMatch = conferencesViewSrc.match(/<!-- Modal Footer -->([\s\S]*?)<!-- End Add\/Edit Conference Modal -->/);
+    expect(footerMatch).not.toBeNull();
+    const footerHtml = footerMatch[1];
+    expect(footerHtml).not.toContain('optional-documents-step-btn');
+    expect(footerHtml).not.toContain('optional-speakers-step-btn');
+
+    const wizard = createConferenceWizard();
+    wizard.goNext(() => true);
+    const step3 = wizard.goNext(() => true).state;
+    const footerButtons = [...footerHtml.matchAll(/<button\b[^>]*id="([^"]+)"[^>]*>/g)].map((m) => m[1]);
+    const visibleStep3Buttons = footerButtons.filter((id) => {
+      if (id === 'cancel-conference-btn') return true;
+      if (id === 'conference-prev-btn') return step3.canGoPrev;
+      if (id === 'next-conference-step-btn') return step3.canGoNext;
+      if (id === 'save-conference-btn') return step3.canSave;
+      return true;
+    });
+    expect(visibleStep3Buttons.length).toBeLessThanOrEqual(3);
+    expect(visibleStep3Buttons).toEqual(['cancel-conference-btn', 'conference-prev-btn', 'save-conference-btn']);
   });
 });
