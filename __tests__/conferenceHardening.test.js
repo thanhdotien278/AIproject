@@ -170,3 +170,98 @@ describe('Conferences hardening: Safe Delete Modal (F3) & Edit Loading State (F1
     expect(rawTemplate).toContain('button.innerHTML = originalHtml;');
   });
 });
+
+function loadValidateAllowedIpsHelper() {
+  const rawTemplate = fs.readFileSync(CONFERENCES_VIEW_PATH, 'utf8');
+  const match = rawTemplate.match(/const validateAllowedIps = [\s\S]*?\n    \};/);
+  if (!match) {
+    throw new Error('Could not locate validateAllowedIps helper in conferences.ejs');
+  }
+  const sandbox = {};
+  vm.runInNewContext(`${match[0]}\nthis.validateAllowedIps = validateAllowedIps;`, sandbox);
+  return sandbox.validateAllowedIps;
+}
+
+describe('Conferences harden step 1/5: F1, F6, F7, F9', () => {
+  const timeUx = require('../frontend/public/js/conference-time-ux');
+
+  test('F1: renders accessible #toggle-registration-modal and confirms close/switch before calling toggle API', () => {
+    const html = renderConferencesHtml();
+    const rawTemplate = fs.readFileSync(CONFERENCES_VIEW_PATH, 'utf8');
+
+    expect(html).toMatch(
+      /<div id="toggle-registration-modal"[\s\S]*?role="dialog"[\s\S]*?aria-modal="true"[\s\S]*?aria-labelledby="toggle-registration-modal-title"/
+    );
+    expect(html).toContain('id="cancel-toggle-registration-btn"');
+    expect(html).toContain('id="confirm-toggle-registration-btn"');
+    expect(html).toContain('data-initial-focus');
+    expect(rawTemplate).toContain('if (isCurrentlyActive || prevActiveItem)');
+    expect(rawTemplate).toContain('openToggleRegistrationConfirm(payload, button)');
+    expect(rawTemplate).toContain('window.adminModal.open(toggleRegModal, triggerBtn)');
+    expect(rawTemplate).toContain('Đại biểu sẽ lập tức không thể quét QR hoặc đăng ký mới.');
+    expect(rawTemplate).toContain('Hội nghị sắp đóng:');
+  });
+
+  test('F6: validates IPv4/IPv6/CIDR tokens and renders non-blocking capacity warning markup', () => {
+    const html = renderConferencesHtml();
+    const rawTemplate = fs.readFileSync(CONFERENCES_VIEW_PATH, 'utf8');
+    const validateAllowedIps = loadValidateAllowedIpsHelper();
+
+    expect(html).toContain('id="capacity-warning"');
+    expect(html).toContain('id="qr-allowed-ips-error"');
+    expect(rawTemplate).toContain('updateCapacityWarning');
+    expect(rawTemplate).toContain("qrAllowedIpsInput.addEventListener('blur'");
+
+    expect(validateAllowedIps('')).toEqual({ valid: true, invalidTokens: [] });
+    expect(validateAllowedIps('192.168.1.0/24, 203.0.113.10\n2001:db8::1/64').valid).toBe(true);
+    expect(validateAllowedIps('10.0.0.1/32').valid).toBe(true);
+    expect(validateAllowedIps('999.168.1.1, bad-ip, 192.168.1.0/33')).toEqual({
+      valid: false,
+      invalidTokens: ['999.168.1.1', 'bad-ip', '192.168.1.0/33']
+    });
+  });
+
+  test('F7: uses consistent inline role="alert" errors for required step 1 fields and specific dateError toast', () => {
+    const html = renderConferencesHtml();
+    const rawTemplate = fs.readFileSync(CONFERENCES_VIEW_PATH, 'utf8');
+
+    expect(html).toContain('id="conference-name-error"');
+    expect(html).toContain('id="conference-code-error"');
+    expect(html).toContain('id="conference-location-error"');
+    expect(rawTemplate).toContain("notify(scheduleCtx.dateError, 'error');");
+    expect(rawTemplate).not.toContain("notify('Vui lòng kiểm tra lại thông tin hội nghị.', 'error');");
+    expect(rawTemplate).toContain('setFieldError(conferenceNameInput, conferenceNameErrorEl, msg)');
+    expect(rawTemplate).toContain('setFieldError(conferenceCodeInput, conferenceCodeErrorEl, msg)');
+    expect(rawTemplate).toContain('setFieldError(locationSelect, conferenceLocationErrorEl, msg)');
+  });
+
+  test('F9: flags legacy free-text time strings in parseSessionRanges and displays warning notice in conferences.ejs', () => {
+    const html = renderConferencesHtml();
+    const rawTemplate = fs.readFileSync(CONFERENCES_VIEW_PATH, 'utf8');
+
+    expect(timeUx.parseSessionRanges('Cả ngày từ sáng tới chiều')).toMatchObject({
+      matchedCount: 0,
+      isLegacyFallback: true,
+      rawTime: 'Cả ngày từ sáng tới chiều'
+    });
+    expect(timeUx.parseSessionRanges('Khai mạc lúc 08:30')).toMatchObject({
+      matchedCount: 1,
+      isLegacyFallback: true,
+      rawTime: 'Khai mạc lúc 08:30'
+    });
+    expect(timeUx.parseSessionRanges('')).toMatchObject({
+      matchedCount: 0,
+      isLegacyFallback: false,
+      rawTime: ''
+    });
+    expect(timeUx.parseSessionRanges('08:00 - 11:30')).toMatchObject({
+      matchedCount: 2,
+      isLegacyFallback: false
+    });
+
+    expect(html).toContain('id="legacy-time-warning"');
+    expect(html).toContain('id="legacy-time-warning-raw"');
+    expect(rawTemplate).toContain('if (parsed.isLegacyFallback)');
+    expect(rawTemplate).toContain('showLegacyTimeWarning(parsed.rawTime)');
+  });
+});

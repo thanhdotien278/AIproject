@@ -18,7 +18,7 @@ describe('Admin Dashboard Layout Session 2 (F3)', () => {
     expect(topCommandBar).toContain('id="toggle-conference-btn"');
     expect(topCommandBar).toContain('id="new-conference-btn"');
     expect(topCommandBar).toContain('flex flex-col sm:flex-row sm:items-center');
-    expect(topCommandBar).toContain('sm:ml-auto');
+    expect(topCommandBar).not.toContain('ml-auto');
   });
 
   test('inlines #quick-filter-chips on the search/tabs toolbar row without standalone Lọc nhanh label', () => {
@@ -31,7 +31,7 @@ describe('Admin Dashboard Layout Session 2 (F3)', () => {
     expect(chipsIdx).toBeGreaterThan(tabsIdx);
     expect(summaryIdx).toBeGreaterThan(chipsIdx);
 
-    expect(dashboardSrc).not.toContain('data-quick-chip="all"');
+    expect(dashboardSrc).toContain('data-quick-chip="all"');
     expect(dashboardSrc).toContain('data-quick-chip="speech"');
     expect(dashboardSrc).toContain('id="active-kpi-filter-pill"');
     expect(dashboardSrc).toContain('id="active-kpi-filter-label"');

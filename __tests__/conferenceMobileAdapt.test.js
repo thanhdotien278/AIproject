@@ -124,10 +124,10 @@ describe('Conferences mobile responsive adaptation (F2)', () => {
     expect(rawTemplate).not.toContain("conferenceRow.querySelector('td')?.textContent");
   });
 
-  test('admin layout mobile header avoids awkward single-line truncation at 390px', () => {
+  test('admin layout mobile header renders org brand name with responsive typography', () => {
     const layoutSource = fs.readFileSync(ADMIN_LAYOUT_PATH, 'utf8');
 
-    expect(layoutSource).toContain('text-sm sm:text-lg font-semibold leading-tight text-slate-900 line-clamp-2 sm:truncate');
-    expect(layoutSource).toContain('title="<%= orgBrandName %>"');
+    expect(layoutSource).toContain('text-base sm:text-lg font-semibold text-slate-900 truncate');
+    expect(layoutSource).toContain('<%= orgBrandName %>');
   });
 });

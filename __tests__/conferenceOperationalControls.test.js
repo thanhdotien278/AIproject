@@ -116,7 +116,7 @@ describe('Conferences operational controls (F4)', () => {
     });
   });
 
-  test('renders working Dashboard and QR shortcuts plus role-gated registration toggle buttons on both views', () => {
+  test('renders direct Edit/Delete buttons plus role-gated registration toggle buttons on both views without QR/Dashboard shortcuts', () => {
     const adminHtml = renderConferencesHtml({
       conferences: [activeConf, closedConf],
       userRole: 'admin'
@@ -128,12 +128,10 @@ describe('Conferences operational controls (F4)', () => {
     )?.[0] || '';
 
     [tableHtml, mobileHtml].forEach((section) => {
-      expect(section).toContain('href="/admin/dashboard?conferenceCode=YDT1"');
-      expect(section).toContain('href="/admin/dashboard?conferenceCode=TM02"');
-      expect(section).toContain('href="/qrcode?code=YDT1"');
-      expect(section).toContain('href="/qrcode?code=TM02"');
-      expect(section).toContain('target="_blank"');
-      expect(section).toContain('rel="noopener noreferrer"');
+      expect(section).not.toContain('conference-dashboard-link');
+      expect(section).not.toContain('conference-qr-link');
+      expect(section).toMatch(/class="[^"]*edit-conference-btn[^"]*"[\s\S]*?data-id="64b000000000000000000201"/);
+      expect(section).toMatch(/class="[^"]*delete-conference-btn[^"]*"[\s\S]*?data-id="64b000000000000000000201"/);
       expect(section).toMatch(/class="[^"]*toggle-registration-btn[^"]*"[\s\S]*?data-code="YDT1"[\s\S]*?data-active="true"/);
       expect(section).toMatch(/class="[^"]*toggle-registration-btn[^"]*"[\s\S]*?data-code="TM02"[\s\S]*?data-active="false"/);
     });
@@ -149,10 +147,8 @@ describe('Conferences operational controls (F4)', () => {
     )?.[0] || '';
     expect(staffTableHtml).not.toContain('toggle-registration-btn');
     expect(staffMobileHtml).not.toContain('toggle-registration-btn');
-    expect(staffTableHtml).toContain('href="/admin/dashboard?conferenceCode=YDT1"');
-    expect(staffTableHtml).toContain('href="/qrcode?code=YDT1"');
-    expect(staffMobileHtml).toContain('href="/admin/dashboard?conferenceCode=YDT1"');
-    expect(staffMobileHtml).toContain('href="/qrcode?code=YDT1"');
+    expect(staffTableHtml).toContain('edit-conference-btn');
+    expect(staffMobileHtml).toContain('edit-conference-btn');
   });
 
   test('client script wires toggle API with readAdminJsonResponse, single-active DOM sync, and Vietnamese-friendly search', () => {

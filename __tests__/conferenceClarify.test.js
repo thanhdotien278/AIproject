@@ -274,3 +274,42 @@ describe('Conferences clarify: Multi-org Copy & Non-blocking targetAudience (F9)
     }
   });
 });
+
+describe('Conferences clarify: QR WiFi plain copy & collapsible CIDR guidance (F4)', () => {
+  const rawTemplate = fs.readFileSync(CONFERENCES_VIEW_PATH, 'utf8');
+  const html = renderConferencesHtml();
+
+  test('uses plain event-operations WiFi copy outside the advanced accordion and keeps technical CIDR guidance inside <details id="qr-wifi-advanced">', () => {
+    expect(html).toContain('Chỉ cho phép đại biểu đang kết nối WiFi hội trường');
+    expect(html).toContain('id="qr-wifi-name"');
+    expect(html).toContain('id="qr-wifi-name-error"');
+
+    const detailsMatch = html.match(/<details id="qr-wifi-advanced"[\s\S]*?<\/details>/);
+    expect(detailsMatch).not.toBeNull();
+    const detailsHtml = detailsMatch[0];
+
+    expect(detailsHtml).toContain('Cấu hình mạng nâng cao (dành cho kỹ thuật)');
+    expect(detailsHtml).toContain('focus-visible:ring-2');
+    expect(detailsHtml).toContain('id="qr-allowed-ips"');
+    expect(detailsHtml).toContain('id="qr-allowed-ips-error"');
+    expect(detailsHtml).toContain('id="use-current-ip-btn"');
+    expect(detailsHtml).toContain('192.168.1.0/24');
+    expect(detailsHtml).toContain('LAN');
+    expect(detailsHtml).toContain('IP public');
+    expect(detailsHtml).toContain('cloud');
+
+    // Keep technical jargon tucked inside <details>, not exposed in the primary WiFi card copy
+    const wifiCardMatch = html.match(/<div id="qr-wifi-card"[\s\S]*?<\/details>/);
+    expect(wifiCardMatch).not.toBeNull();
+    const outsideDetailsHtml = wifiCardMatch[0].replace(detailsHtml, '');
+    expect(outsideDetailsHtml).not.toContain('192.168.1.0/24');
+    expect(outsideDetailsHtml).not.toContain('CIDR');
+    expect(outsideDetailsHtml).not.toContain('LAN');
+    expect(outsideDetailsHtml).not.toContain('IP public');
+    expect(outsideDetailsHtml).not.toContain('cloud');
+
+    // Auto-opens accordion when editing existing allowedIps or when validation fails
+    expect(rawTemplate).toContain('qrWifiAdvancedDetails.open = Boolean(qrAllowedIpsInput && qrAllowedIpsInput.value.trim());');
+    expect(rawTemplate).toContain('if (qrWifiAdvancedDetails) qrWifiAdvancedDetails.open = true;');
+  });
+});

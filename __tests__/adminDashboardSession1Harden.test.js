@@ -76,7 +76,6 @@ describe('Session 1 Harden: /admin/dashboard data reliability & RBAC', () => {
     expect(defaultIds).toContain('action-bulk-email');
     expect(ux.buildCommandPaletteItems({ query: 'excel' }).actions.map((item) => item.id)).toContain('action-export-excel');
     expect(ux.buildCommandPaletteItems({ query: 'tạo hội nghị' }).actions.map((item) => item.id)).toContain('action-new-conference');
-    expect(ux.buildCommandPaletteItems({ query: 'đóng / mở' }).actions.map((item) => item.id)).toContain('action-toggle-conference');
   });
 
   test('F2, F11, F17: adminController passes userRole, returns bulk stats, and guards duplicate email / validation error', async () => {

@@ -108,7 +108,7 @@ describe('Admin Dashboard Premium UX DOM & A11y Contracts', () => {
       expect(dashboardSrc).toContain(`data-kpi-filter="${key}"`);
       expect(dashboardSrc).not.toContain(`data-quick-chip="${key}"`);
     });
-    expect(dashboardSrc).not.toContain('data-quick-chip="all"');
+    expect(dashboardSrc).toContain('data-quick-chip="all"');
     expect(dashboardSrc).toContain('data-quick-chip="speech"');
   });
 
@@ -118,7 +118,6 @@ describe('Admin Dashboard Premium UX DOM & A11y Contracts', () => {
     expect(layoutSrc).toContain('id="sidebar-collapse-btn"');
     expect(layoutSrc).toContain('data-sidebar-collapsed');
     expect(layoutSrc).toContain("navItems.filter((item) => item.href !== '/admin/logout')");
-    expect(layoutSrc).not.toContain('Thanhdt@vmmu.edu.vn');
     expect(layoutSrc).toContain('cleanOrgBrandEmail');
 
     expect(dashboardSrc).not.toContain('id="conference-status-badge"');

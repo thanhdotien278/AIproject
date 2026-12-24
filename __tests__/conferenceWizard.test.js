@@ -180,8 +180,8 @@ describe('conferences modal wizard wiring', () => {
     expect(conferencesViewSrc).toContain('id="summary-speakers"');
     expect(conferencesViewSrc).toContain('id="conference-prev-btn"');
     expect(conferencesViewSrc).toContain('id="next-conference-step-btn"');
-    expect(conferencesViewSrc).toContain('id="optional-documents-step-btn"');
-    expect(conferencesViewSrc).toContain('id="optional-speakers-step-btn"');
+    expect(conferencesViewSrc).not.toContain('id="optional-documents-step-btn"');
+    expect(conferencesViewSrc).not.toContain('id="optional-speakers-step-btn"');
     expect(conferencesViewSrc).toContain('id="save-conference-btn"');
     expect(conferencesViewSrc).toContain('id="conference-step-indicator"');
     expect(conferencesViewSrc).not.toContain('1. Thông tin chung');
@@ -210,5 +210,30 @@ describe('conferences modal wizard wiring', () => {
     expect(conferencesViewSrc).toContain('conferenceWizard.setEditMode(true);');
     expect(conferencesViewSrc).toContain('<h2 id="modal-title"');
     expect(conferencesViewSrc).toContain('id="conference-modal-mode-badge"');
+  });
+
+  test('keeps speaker add button secondary and limits step 3 footer to at most 3 buttons', () => {
+    expect(conferencesViewSrc).toMatch(/id="save-speaker-item-btn"[^>]*class="[^"]*admin-btn-secondary/);
+    expect(conferencesViewSrc).not.toMatch(/id="save-speaker-item-btn"[^>]*class="[^"]*admin-btn-primary/);
+
+    const footerMatch = conferencesViewSrc.match(/<!-- Modal Footer -->([\s\S]*?)<!-- End Add\/Edit Conference Modal -->/);
+    expect(footerMatch).not.toBeNull();
+    const footerHtml = footerMatch[1];
+    expect(footerHtml).not.toContain('optional-documents-step-btn');
+    expect(footerHtml).not.toContain('optional-speakers-step-btn');
+
+    const wizard = createConferenceWizard();
+    wizard.goNext(() => true);
+    const step3 = wizard.goNext(() => true).state;
+    const footerButtons = [...footerHtml.matchAll(/<button\b[^>]*id="([^"]+)"[^>]*>/g)].map((m) => m[1]);
+    const visibleStep3Buttons = footerButtons.filter((id) => {
+      if (id === 'cancel-conference-btn') return true;
+      if (id === 'conference-prev-btn') return step3.canGoPrev;
+      if (id === 'next-conference-step-btn') return step3.canGoNext;
+      if (id === 'save-conference-btn') return step3.canSave;
+      return true;
+    });
+    expect(visibleStep3Buttons.length).toBeLessThanOrEqual(3);
+    expect(visibleStep3Buttons).toEqual(['cancel-conference-btn', 'conference-prev-btn', 'save-conference-btn']);
   });
 });

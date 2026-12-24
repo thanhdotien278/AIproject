@@ -48,10 +48,9 @@ describe('Admin Dashboard Batch 5 Adapt & Layout (F11, F14, F16, F17, F20)', () 
     expect(dashboardSrc).toContain("dynamicOpt.dataset.dynamicOption = 'true';");
   });
 
-  test('F16: keeps sticky thead with solid light/dark backgrounds and natural page scroll (updated by Session 5 F3)', () => {
-    expect(dashboardSrc).toContain('id="participants-table-wrapper" class="hidden md:block overflow-x-auto w-full"');
-    expect(dashboardSrc).not.toContain('max-height: 70vh; overflow-y: auto;');
-    expect(dashboardSrc).toContain('<thead class="bg-slate-50 sticky top-0 xl:top-[61px] z-[5]">');
+  test('F16: keeps sticky thead with solid light/dark backgrounds and bounded table scroll', () => {
+    expect(dashboardSrc).toContain('class="hidden md:block overflow-x-auto w-full" style="max-height: 70vh; overflow-y: auto;"');
+    expect(dashboardSrc).toContain('<thead class="bg-slate-50 sticky top-0 z-[5]">');
     expect(cssSrc).toContain('[data-theme="dark"] #participants-card thead');
     expect(cssSrc).toContain('background-color: var(--ux-bg-subtle) !important;');
   });

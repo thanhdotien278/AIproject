@@ -142,6 +142,43 @@ describe('Conferences table compact layout (F1)', () => {
     expect(html).toContain('Chưa có');
   });
 
+  test('shows direct Sửa/Xóa actions alongside registration toggle without Mở QR, Dashboard, or overflow menu', () => {
+    const html = renderConferencesTableHtml({
+      conferences: [
+        {
+          _id: '64b000000000000000000123',
+          name: 'Hội nghị Distill',
+          code: 'DS01',
+          startDate: new Date('2026-09-01T00:00:00.000Z'),
+          endDate: new Date('2026-09-01T00:00:00.000Z'),
+          time: '08:00 - 11:30',
+          location: { name: 'Hội trường C' },
+          maxAttendees: 100,
+          isActive: true
+        }
+      ],
+      userRole: 'admin'
+    });
+
+    const tableHtml = html.match(/<table id="conferences-table"[\s\S]*?<\/table>/)?.[0] || '';
+    const mobileHtml = html.match(
+      /<div id="conferences-mobile-list"[\s\S]*?<\/div>\s*<!-- Add\/Edit Conference Modal/
+    )?.[0] || '';
+
+    [tableHtml, mobileHtml].forEach((section) => {
+      expect(section).not.toContain('conference-qr-link');
+      expect(section).not.toContain('conference-dashboard-link');
+      expect(section).not.toContain('conference-action-menu');
+      expect(section).toMatch(/class="[^"]*toggle-registration-btn[^"]*"/);
+      expect(section).toMatch(/class="[^"]*edit-conference-btn[^"]*"[\s\S]*?>\s*Sửa\s*<\/button>/);
+      expect(section).toMatch(/class="[^"]*delete-conference-btn[^"]*"[\s\S]*?>\s*Xóa\s*<\/button>/);
+    });
+
+    // Mobile action buttons keep >=44px touch targets
+    expect(mobileHtml).toMatch(/class="[^"]*edit-conference-btn[^"]*min-h-\[44px\]/);
+    expect(mobileHtml).toMatch(/class="[^"]*delete-conference-btn[^"]*min-h-\[44px\]/);
+  });
+
   test('showConferencesPage aggregates participant counts per conference code', async () => {
     const mockConferences = [
       { _id: '1', code: 'YDT1', name: 'Conf 1' },

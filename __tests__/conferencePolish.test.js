@@ -122,22 +122,16 @@ describe('Conferences polish (F5, F7 & HTML hygiene)', () => {
     );
   });
 
-  test('covers Dark Mode surfaces, dividers, choice cards, modals, and row hover in admin-premium.css (F5)', () => {
+  test('covers Dark Mode surfaces, dividers, and modals in admin-premium.css (F5)', () => {
     [
-      '[data-theme="dark"] .bg-slate-50\\/60',
-      '[data-theme="dark"] .bg-slate-50\\/70',
-      '[data-theme="dark"] .bg-slate-50\\/80',
-      '[data-theme="dark"] .bg-slate-50\\/90',
-      '[data-theme="dark"] .bg-teal-50',
-      '[data-theme="dark"] .bg-teal-50\\/70',
-      '[data-theme="dark"] .bg-indigo-50',
-      '[data-theme="dark"] .divide-gray-200',
-      '[data-theme="dark"] .conf-choice-card',
-      '[data-theme="dark"] .conf-choice-card.is-checked',
-      '[data-theme="dark"] #conference-modal > div',
-      '[data-theme="dark"] #delete-conference-modal > div',
-      '#conferences-table tbody tr:hover',
-      '[data-theme="dark"] tbody tr:hover'
+      '[data-theme="dark"] .bg-white',
+      '[data-theme="dark"] .bg-slate-50',
+      '[data-theme="dark"] .bg-slate-50\\/50',
+      '[data-theme="dark"] .bg-slate-100',
+      '[data-theme="dark"] .border-gray-200',
+      '[data-theme="dark"] .ux-modal-panel',
+      '[data-theme="dark"] .ux-shell-header',
+      '[data-theme="dark"] .ux-shell-sidebar'
     ].forEach((selector) => {
       expect(adminPremiumCss).toContain(selector);
     });
@@ -154,5 +148,21 @@ describe('Conferences polish (F5, F7 & HTML hygiene)', () => {
     expect(rawTemplate).toContain("existingImg.removeAttribute('src');");
     expect(rawTemplate).not.toContain("backgroundPreview.src = ''");
     expect(rawTemplate).not.toContain("speakerAvatarPreview.src = ''");
+  });
+
+  test('persists success toast in sessionStorage and preserves q/status filters across save reload (F3)', () => {
+    expect(rawTemplate).toContain("const CONFERENCE_SAVED_TOAST_KEY = 'conference_saved_toast';");
+    expect(rawTemplate).toContain('savePendingToast(buildConferenceSavedMessage({');
+    expect(rawTemplate).toContain("persistConferenceFilterParams(searchInput ? searchInput.value : '', activeStatusFilter);");
+    expect(rawTemplate).toContain('window.sessionStorage.setItem(CONFERENCE_SAVED_TOAST_KEY, message);');
+    expect(rawTemplate).toContain('window.sessionStorage.getItem(CONFERENCE_SAVED_TOAST_KEY);');
+    expect(rawTemplate).toContain('window.sessionStorage.removeItem(CONFERENCE_SAVED_TOAST_KEY);');
+    expect(rawTemplate).toContain("notify(message, 'success');");
+    expect(rawTemplate).toContain('restoreConferenceFiltersFromUrl();');
+    expect(rawTemplate).toContain('restorePendingToast();');
+    expect(rawTemplate).toContain("params.delete('action');");
+
+    expect(rawTemplate).toMatch(/try\s*\{\s*window\.sessionStorage\.setItem\(CONFERENCE_SAVED_TOAST_KEY, message\);\s*\}\s*catch \(_\) \{\}/);
+    expect(rawTemplate).toMatch(/try\s*\{\s*const message = window\.sessionStorage\.getItem\(CONFERENCE_SAVED_TOAST_KEY\);[\s\S]*?removeItem\(CONFERENCE_SAVED_TOAST_KEY\);[\s\S]*?\}\s*catch \(_\) \{\}/);
   });
 });

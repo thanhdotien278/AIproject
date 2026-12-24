@@ -23,7 +23,7 @@ describe('Admin Dashboard Batch 4 Clarify (F9, F15, F23, F24)', () => {
     });
 
     expect(grouped.conferences[0].shortcut).toBe('Chuyển');
-    expect(grouped.participants).toEqual([]);
+    expect(grouped.participants[0].shortcut).toBe('Chưa gửi');
 
     const searched = ux.buildCommandPaletteItems({
       query: 'Nguyễn',

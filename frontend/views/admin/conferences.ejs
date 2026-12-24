@@ -51,8 +51,6 @@
           isActive,
           statusKey: isActive ? 'active' : 'closed',
           searchText,
-          dashboardUrl: `/admin/dashboard?conferenceCode=${codeParam}`,
-          qrUrl: `/qrcode?code=${codeParam}`,
           scheduleDateLabel: formatConferenceDateRange(conference.startDate, conference.endDate),
           registeredCount: Number(countByCode[conference.code] ?? conference.registeredCount ?? 0),
           expectedCount: Number(conference.expectedParticipants || 0),
@@ -146,7 +144,7 @@
           </tr>
         </thead>
         <tbody class="bg-white divide-y divide-gray-200">
-          <% conferenceRows.forEach(({ conference, isActive, statusKey, searchText, dashboardUrl, qrUrl, scheduleDateLabel, registeredCount, expectedCount, docCount, speakerCount, locationLabel }) => { %>
+          <% conferenceRows.forEach(({ conference, isActive, statusKey, searchText, scheduleDateLabel, registeredCount, expectedCount, docCount, speakerCount, locationLabel }) => { %>
             <tr class="hover:bg-slate-50/70 transition-colors"
                 data-conference-id="<%= conference._id %>"
                 data-conference-code="<%= conference.code %>"
@@ -199,48 +197,31 @@
                 <% } %>
               </td>
               <td class="px-4 py-3.5 align-top w-[1%] whitespace-nowrap text-right text-sm font-medium">
-                <div class="flex flex-col items-end gap-1.5">
-                  <div class="inline-flex items-center justify-end gap-1.5">
-                    <% if (canManageRegistration) { %>
-                      <button type="button"
-                              class="toggle-registration-btn inline-flex items-center justify-center px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed <%= isActive ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100' %>"
-                              data-code="<%= conference.code %>"
-                              data-conference-name="<%= conference.name %>"
-                              data-active="<%= isActive ? 'true' : 'false' %>"
-                              aria-label="<%= isActive ? 'Đóng đăng ký' : 'Mở đăng ký' %> hội nghị <%= conference.name %>">
-                        <%= isActive ? 'Đóng đăng ký' : 'Mở đăng ký' %>
-                      </button>
-                    <% } %>
-                    <a href="<%= qrUrl %>"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="conference-qr-link inline-flex items-center justify-center px-2 py-1 rounded-md text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-                       title="Mở màn hình QR check-in (mở tab mới)"
-                       aria-label="Mở màn hình QR hội nghị <%= conference.name %> (mở tab mới)">
-                      QR
-                    </a>
-                  </div>
-                  <div class="inline-flex items-center justify-end gap-1.5 text-xs">
-                    <a href="<%= dashboardUrl %>"
-                       class="conference-dashboard-link inline-flex items-center justify-center min-h-[34px] px-2.5 rounded-lg text-teal-700 hover:text-teal-900 hover:bg-teal-50 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1"
-                       aria-label="Mở bảng điều khiển hội nghị <%= conference.name %>">
-                      Dashboard
-                    </a>
+                <div class="inline-flex items-center justify-end gap-1.5">
+                  <% if (canManageRegistration) { %>
                     <button type="button"
-                            class="edit-conference-btn ux-row-action-edit inline-flex items-center justify-center min-h-[34px] px-2.5 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-not-allowed"
-                            data-id="<%= conference._id %>"
+                            class="toggle-registration-btn inline-flex items-center justify-center min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed <%= isActive ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100' %>"
+                            data-code="<%= conference.code %>"
                             data-conference-name="<%= conference.name %>"
-                            aria-label="Sửa hội nghị <%= conference.name %>">
-                      Sửa
+                            data-active="<%= isActive ? 'true' : 'false' %>"
+                            aria-label="<%= isActive ? 'Đóng đăng ký' : 'Mở đăng ký' %> hội nghị <%= conference.name %>">
+                      <%= isActive ? 'Đóng đăng ký' : 'Mở đăng ký' %>
                     </button>
-                    <button type="button"
-                            class="delete-conference-btn ux-row-action-delete inline-flex items-center justify-center min-h-[34px] px-2.5 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1"
-                            data-id="<%= conference._id %>"
-                            data-conference-name="<%= conference.name %>"
-                            aria-label="Xóa hội nghị <%= conference.name %>">
-                      Xóa
-                    </button>
-                  </div>
+                  <% } %>
+                  <button type="button"
+                          class="edit-conference-btn ux-row-action-edit inline-flex items-center justify-center min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-not-allowed"
+                          data-id="<%= conference._id %>"
+                          data-conference-name="<%= conference.name %>"
+                          aria-label="Sửa hội nghị <%= conference.name %>">
+                    Sửa
+                  </button>
+                  <button type="button"
+                          class="delete-conference-btn ux-row-action-delete inline-flex items-center justify-center min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-1"
+                          data-id="<%= conference._id %>"
+                          data-conference-name="<%= conference.name %>"
+                          aria-label="Xóa hội nghị <%= conference.name %>">
+                    Xóa
+                  </button>
                 </div>
               </td>
             </tr>
@@ -251,7 +232,7 @@
   </div>
 
   <div id="conferences-mobile-list" class="lg:hidden space-y-3" aria-label="Danh sách hội nghị">
-    <% conferenceRows.forEach(({ conference, isActive, statusKey, searchText, dashboardUrl, qrUrl, scheduleDateLabel, registeredCount, expectedCount, docCount, speakerCount, locationLabel }) => { %>
+    <% conferenceRows.forEach(({ conference, isActive, statusKey, searchText, scheduleDateLabel, registeredCount, expectedCount, docCount, speakerCount, locationLabel }) => { %>
       <article class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3"
                data-conference-id="<%= conference._id %>"
                data-conference-code="<%= conference.code %>"
@@ -313,11 +294,11 @@
           </div>
         </dl>
 
-        <div class="pt-3 border-t border-slate-100 space-y-2">
+        <div class="pt-3 border-t border-slate-100">
           <div class="flex flex-wrap items-center gap-2">
             <% if (canManageRegistration) { %>
               <button type="button"
-                      class="toggle-registration-btn min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed <%= isActive ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100' %>"
+                      class="toggle-registration-btn min-h-[44px] flex-1 basis-full sm:basis-auto inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed <%= isActive ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100' %>"
                       data-code="<%= conference.code %>"
                       data-conference-name="<%= conference.name %>"
                       data-active="<%= isActive ? 'true' : 'false' %>"
@@ -325,20 +306,6 @@
                 <%= isActive ? 'Đóng đăng ký' : 'Mở đăng ký' %>
               </button>
             <% } %>
-            <a href="<%= dashboardUrl %>"
-               class="conference-dashboard-link min-h-[44px] inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-               aria-label="Mở bảng điều khiển hội nghị <%= conference.name %>">
-              Dashboard
-            </a>
-            <a href="<%= qrUrl %>"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="conference-qr-link min-h-[44px] inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-               aria-label="Mở màn hình QR hội nghị <%= conference.name %> (mở tab mới)">
-              Mở QR
-            </a>
-          </div>
-          <div class="flex items-center gap-2.5">
             <button type="button"
                     class="edit-conference-btn ux-row-action-edit ux-row-action-card min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 disabled:opacity-60 disabled:cursor-not-allowed"
                     data-id="<%= conference._id %>"
@@ -500,12 +467,14 @@
             <h3 class="conf-section-heading">Định danh hội nghị</h3>
             <div>
               <label for="conference-name" class="block text-sm font-medium text-slate-700 mb-1">Tên hội nghị <span class="text-red-600">*</span></label>
-              <input type="text" id="conference-name" name="name" data-initial-focus autocomplete="off" class="admin-input" placeholder="VD: Hội nghị Khoa học Thường niên 2026" required>
+              <input type="text" id="conference-name" name="name" data-initial-focus autocomplete="off" class="admin-input" placeholder="VD: Hội nghị Khoa học Thường niên 2026" aria-invalid="false" aria-describedby="conference-name-error" required>
+              <p id="conference-name-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
             </div>
 
             <div>
               <label for="conference-code" class="block text-sm font-medium text-slate-700 mb-1">Mã hội nghị (4 ký tự) <span class="text-red-600">*</span></label>
-              <input type="text" id="conference-code" name="code" maxlength="4" autocomplete="off" class="admin-input font-mono uppercase tracking-wider sm:max-w-xs" placeholder="VD: HN26" required pattern="[A-Za-z0-9]{4}" title="Chỉ dùng chữ và số, 4 ký tự.">
+              <input type="text" id="conference-code" name="code" maxlength="4" autocomplete="off" class="admin-input font-mono uppercase tracking-wider sm:max-w-xs" placeholder="VD: HN26" aria-invalid="false" aria-describedby="conference-code-note conference-code-error" required pattern="[A-Za-z0-9]{4}" title="Chỉ dùng chữ và số, 4 ký tự.">
+              <p id="conference-code-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
               <p id="conference-code-note" class="mt-1.5 text-xs text-slate-600 hidden">Mã hội nghị cố định sau khi tạo để giữ liên kết QR &amp; dữ liệu.</p>
             </div>
           </div>
@@ -627,6 +596,9 @@
                   </div>
                 </div>
 
+                <p id="legacy-time-warning" class="hidden rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 leading-relaxed" role="status">
+                  Giờ cũ lưu dạng văn bản (<strong id="legacy-time-warning-raw" class="font-semibold"></strong>) chưa khớp định dạng 2 khung giờ HH:mm. Vui lòng kiểm tra và xác nhận lại khung giờ Sáng/Chiều trước khi lưu để tránh ghi đè ngoài ý muốn.
+                </p>
                 <p id="time-error" class="text-xs text-red-600 hidden" role="alert"></p>
               </div>
             </div>
@@ -638,7 +610,7 @@
                   + Thêm địa điểm nhanh
                 </button>
               </div>
-              <select id="conference-location-select" name="location" class="admin-input" required>
+              <select id="conference-location-select" name="location" class="admin-input" aria-invalid="false" aria-describedby="conference-location-error" required>
                 <option value="" disabled>Chọn địa điểm...</option>
                 <% if (typeof locations !== 'undefined' && locations.length > 0) { %>
                   <% locations.forEach(loc => { %>
@@ -648,6 +620,7 @@
                   <option value="" disabled>Không có địa điểm nào</option>
                 <% } %>
               </select>
+              <p id="conference-location-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
 
               <!-- Inline Quick Add Location Panel -->
               <div id="quick-location-panel" class="mt-3 p-4 rounded-xl border border-teal-200 bg-teal-50/60 space-y-3 hidden">
@@ -690,6 +663,7 @@
                 <p class="mt-1 text-xs text-slate-600">Dùng khi chưa có danh sách đăng ký online.</p>
               </div>
             </div>
+            <p id="capacity-warning" class="hidden rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900 leading-relaxed" role="status"></p>
           </div>
 
           <!-- Group 4: Collapsible Secondary Options (Homepage Background & Description) -->
@@ -932,8 +906,8 @@
               <div class="flex items-start gap-2.5">
                 <input type="checkbox" id="qr-require-wifi" name="qrConfig[requireWifi]" value="true" class="form-checkbox h-4 w-4 mt-0.5 accent-teal-700 text-teal-700 rounded border-slate-300 focus:ring-teal-600">
                 <div>
-                  <label for="qr-require-wifi" class="block text-sm font-semibold text-slate-900 cursor-pointer">Bắt buộc kết nối đúng WiFi hội trường mới được check-in</label>
-                  <p class="text-xs text-slate-600 mt-0.5">Bật để chặn đăng ký qua 4G/5G. Bỏ tích để đại biểu dùng 4G/5G vẫn đăng ký được.</p>
+                  <label for="qr-require-wifi" class="block text-sm font-semibold text-slate-900 cursor-pointer">Chỉ cho phép đại biểu đang kết nối WiFi hội trường</label>
+                  <p class="text-xs text-slate-600 mt-0.5">Bật để tránh điểm danh từ xa bằng 4G/5G. Để trống (bỏ tích) nếu đại biểu dùng mạng di động vẫn được phép check-in.</p>
                 </div>
               </div>
               <span id="qr-wifi-status-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-200/70 text-slate-700 shrink-0">
@@ -941,21 +915,31 @@
               </span>
             </div>
 
-            <div id="qr-wifi-fields-group" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200/80 transition-opacity opacity-65">
+            <div id="qr-wifi-fields-group" class="space-y-3 pt-3 border-t border-slate-200/80 transition-opacity opacity-65">
               <div>
                 <label for="qr-wifi-name" class="block text-sm font-medium text-slate-700 mb-1">Tên WiFi hội trường</label>
                 <input type="text" id="qr-wifi-name" name="qrConfig[wifiName]" autocomplete="off" placeholder="VD: HoiTruong-WiFi" class="admin-input" aria-invalid="false" aria-describedby="qr-wifi-name-hint qr-wifi-name-error">
-                <p id="qr-wifi-name-hint" class="mt-1 text-xs text-slate-600">Tên WiFi sẽ hiển thị trong thông báo yêu cầu kết nối khi bị chặn.</p>
+                <p id="qr-wifi-name-hint" class="mt-1 text-xs text-slate-600">Tên mạng sẽ hiện trong thông báo nhắc đại biểu chuyển đúng WiFi khi bị chặn.</p>
                 <p id="qr-wifi-name-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
               </div>
-              <div>
-                <div class="flex items-center justify-between gap-2 mb-1">
-                  <label for="qr-allowed-ips" class="block text-sm font-medium text-slate-700">IP / Dải IP WiFi được phép (tùy chọn)</label>
-                  <button type="button" id="use-current-ip-btn" class="text-xs font-semibold text-teal-700 hover:text-teal-900 shrink-0 rounded px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">Lấy IP hiện tại</button>
+
+              <details id="qr-wifi-advanced" class="group rounded-lg border border-slate-200 bg-white/80 overflow-hidden">
+                <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer select-none list-none text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-100/70 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-600">
+                  <span>Cấu hình mạng nâng cao (dành cho kỹ thuật)</span>
+                  <svg class="h-4 w-4 text-slate-500 shrink-0 transition-transform duration-200 group-open:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </summary>
+                <div class="px-3.5 pb-3.5 pt-2.5 border-t border-slate-200/80 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <label for="qr-allowed-ips" class="block text-sm font-medium text-slate-700">IP / Dải IP WiFi được phép (tùy chọn)</label>
+                    <button type="button" id="use-current-ip-btn" class="text-xs font-semibold text-teal-700 hover:text-teal-900 shrink-0 rounded px-1 py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600">Lấy IP hiện tại</button>
+                  </div>
+                  <input type="text" id="qr-allowed-ips" name="qrConfig[allowedIps]" autocomplete="off" placeholder="VD: 192.168.1.0/24 hoặc IP public WiFi" class="admin-input font-mono text-xs sm:text-sm" aria-invalid="false" aria-describedby="qr-allowed-ips-hint qr-allowed-ips-error">
+                  <p id="qr-allowed-ips-error" class="mt-1 text-xs text-red-600 hidden" role="alert"></p>
+                  <p id="qr-allowed-ips-hint" class="text-xs text-slate-600 leading-relaxed">Để trống sẽ dùng dải mạng LAN mặc định. Khi cần giới hạn cụ thể, nhập IP public hoặc dải CIDR (VD: <code class="font-mono">192.168.1.0/24</code>, ngăn cách bằng dấu phẩy). Nếu hệ thống chạy trên cloud, hãy nối WiFi hội trường và bấm &ldquo;Lấy IP hiện tại&rdquo;.</p>
                 </div>
-                <input type="text" id="qr-allowed-ips" name="qrConfig[allowedIps]" autocomplete="off" placeholder="VD: 192.168.1.0/24 hoặc IP public WiFi" class="admin-input font-mono text-xs sm:text-sm">
-                <p class="mt-1 text-xs text-slate-600">Để trống sẽ dùng dải mạng LAN mặc định. Nếu chạy trên cloud, hãy nối WiFi hội trường và bấm "Lấy IP hiện tại".</p>
-              </div>
+              </details>
             </div>
           </div>
         </div>
@@ -1077,7 +1061,7 @@
             <p id="speaker-form-error" class="text-xs text-red-600 hidden" role="alert"></p>
 
             <div class="flex justify-end">
-              <button type="button" id="save-speaker-item-btn" class="admin-btn-primary h-9 px-4 text-xs">
+              <button type="button" id="save-speaker-item-btn" class="admin-btn-secondary h-9 px-4 text-xs">
                 Thêm diễn giả
               </button>
             </div>
@@ -1123,8 +1107,6 @@
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" id="cancel-conference-btn" data-modal-close class="admin-btn-secondary">Hủy</button>
         <button type="button" id="conference-prev-btn" class="admin-btn-secondary hidden">Quay lại</button>
-        <button type="button" id="optional-documents-step-btn" class="admin-btn-secondary hidden">Tài liệu đính kèm</button>
-        <button type="button" id="optional-speakers-step-btn" class="admin-btn-secondary hidden">Diễn giả</button>
         <button type="button" id="next-conference-step-btn" class="admin-btn-primary">Tiếp theo</button>
         <button type="submit" form="conference-form" id="save-conference-btn" class="admin-btn-primary hidden">Lưu Hội Nghị</button>
       </div>
@@ -1248,6 +1230,60 @@
 </div>
 <!-- End Delete Conference Confirmation Modal -->
 
+<!-- Toggle Registration Confirmation Modal (F1: confirm closing or switching active conference) -->
+<div id="toggle-registration-modal"
+     class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
+     role="dialog"
+     aria-modal="true"
+     aria-labelledby="toggle-registration-modal-title"
+     aria-describedby="toggle-registration-modal-description">
+  <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl ring-1 ring-slate-900/10 max-w-md w-full overflow-hidden">
+    <div class="px-5 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="h-9 w-9 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 inline-flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+          </svg>
+        </span>
+        <h2 id="toggle-registration-modal-title" class="text-lg font-bold text-slate-900 truncate">Xác nhận đóng đăng ký</h2>
+      </div>
+      <button type="button"
+              id="close-toggle-registration-modal-btn"
+              data-modal-close
+              aria-label="Đóng"
+              class="h-10 w-10 rounded-xl inline-flex items-center justify-center text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600">
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="px-5 sm:px-6 py-5 space-y-3">
+      <p id="toggle-registration-modal-description" class="text-sm text-slate-700 leading-relaxed"></p>
+      <div class="rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-3 text-xs text-amber-900 space-y-1">
+        <p id="toggle-registration-impact-primary" class="font-semibold"></p>
+        <p id="toggle-registration-impact-secondary" class="text-amber-800"></p>
+      </div>
+    </div>
+
+    <div class="px-5 sm:px-6 py-3.5 border-t border-slate-200 bg-slate-50/90 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+      <button type="button"
+              id="cancel-toggle-registration-btn"
+              data-modal-close
+              data-initial-focus
+              class="admin-btn-secondary w-full sm:w-auto min-h-[44px] sm:min-h-0">
+        Hủy
+      </button>
+      <button type="button"
+              id="confirm-toggle-registration-btn"
+              class="inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold border border-amber-600 bg-amber-600 text-white hover:bg-amber-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-1 w-full sm:w-auto min-h-[44px] sm:min-h-0">
+        Xác nhận
+      </button>
+    </div>
+  </div>
+</div>
+<!-- End Toggle Registration Confirmation Modal -->
+
 <%- contentFor('script') %>
 <script src="/js/conference-wizard.js"></script>
 <script src="/js/conference-time-ux.js"></script>
@@ -1272,8 +1308,6 @@
     const tabPanels = document.querySelectorAll('[data-tab-panel]');
     const nextStepBtn = document.getElementById('next-conference-step-btn');
     const prevStepBtn = document.getElementById('conference-prev-btn');
-    const optionalDocumentsStepBtn = document.getElementById('optional-documents-step-btn');
-    const optionalSpeakersStepBtn = document.getElementById('optional-speakers-step-btn');
     const stepIndicatorEl = document.getElementById('conference-step-indicator');
     const step1AdvancedDetails = document.getElementById('conference-step1-advanced');
     const step1AdvancedBadge = document.getElementById('step1-advanced-badge');
@@ -1422,8 +1456,6 @@
 
       if (prevStepBtn) prevStepBtn.classList.toggle('hidden', !state.canGoPrev);
       if (nextStepBtn) nextStepBtn.classList.toggle('hidden', !state.canGoNext);
-      if (optionalDocumentsStepBtn) optionalDocumentsStepBtn.classList.toggle('hidden', !state.canOpenOptionalDocuments);
-      if (optionalSpeakersStepBtn) optionalSpeakersStepBtn.classList.toggle('hidden', !state.canOpenOptionalSpeakers);
       if (saveConferenceBtn) saveConferenceBtn.classList.toggle('hidden', !state.canSave);
       if (stepIndicatorEl) stepIndicatorEl.textContent = state.stepLabel;
 
@@ -1525,6 +1557,54 @@
       }
     };
 
+    const CONFERENCE_SAVED_TOAST_KEY = 'conference_saved_toast';
+
+    const savePendingToast = (message) => {
+      if (!message) return;
+      try {
+        window.sessionStorage.setItem(CONFERENCE_SAVED_TOAST_KEY, message);
+      } catch (_) {}
+    };
+
+    const restorePendingToast = () => {
+      try {
+        const message = window.sessionStorage.getItem(CONFERENCE_SAVED_TOAST_KEY);
+        if (!message) return;
+        window.sessionStorage.removeItem(CONFERENCE_SAVED_TOAST_KEY);
+        notify(message, 'success');
+      } catch (_) {}
+    };
+
+    const buildConferenceSavedMessage = ({ isEdit, name, code }) => {
+      const actionLabel = isEdit ? 'Đã cập nhật hội nghị' : 'Đã tạo hội nghị mới';
+      const cleanName = String(name || '').trim();
+      const cleanCode = String(code || '').trim().toUpperCase();
+      if (cleanName && cleanCode) return `${actionLabel} "${cleanName}" (${cleanCode}) thành công.`;
+      if (cleanName) return `${actionLabel} "${cleanName}" thành công.`;
+      if (cleanCode) return `${actionLabel} (${cleanCode}) thành công.`;
+      return `${actionLabel} thành công.`;
+    };
+
+    const persistConferenceFilterParams = (query, status) => {
+      if (!window.history || typeof window.history.replaceState !== 'function') return;
+      const params = new URLSearchParams(window.location.search);
+      const trimmedQuery = String(query || '').trim();
+      if (trimmedQuery) {
+        params.set('q', trimmedQuery);
+      } else {
+        params.delete('q');
+      }
+      if (status && status !== 'all' && (status === 'active' || status === 'closed')) {
+        params.set('status', status);
+      } else {
+        params.delete('status');
+      }
+      params.delete('action');
+      const nextSearch = params.toString();
+      const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState(null, '', nextUrl);
+    };
+
     const readAdminJsonResponse = async (response) => {
       const contentType = String(response.headers?.get('content-type') || '').toLowerCase();
       const redirectedToLogin = response.redirected && String(response.url || '').includes('/admin/login');
@@ -1551,6 +1631,26 @@
     };
 
     const qrWifiNameErrorEl = document.getElementById('qr-wifi-name-error');
+    const qrAllowedIpsErrorEl = document.getElementById('qr-allowed-ips-error');
+    const conferenceNameErrorEl = document.getElementById('conference-name-error');
+    const conferenceCodeErrorEl = document.getElementById('conference-code-error');
+    const conferenceLocationErrorEl = document.getElementById('conference-location-error');
+    const capacityWarningEl = document.getElementById('capacity-warning');
+    const maxAttendeesInput = document.getElementById('max-attendees');
+    const expectedParticipantsInput = document.getElementById('expected-participants');
+    const legacyTimeWarningEl = document.getElementById('legacy-time-warning');
+    const legacyTimeWarningRawEl = document.getElementById('legacy-time-warning-raw');
+
+    const setFieldError = (inputEl, errorEl, message) => {
+      const hasError = Boolean(message);
+      if (errorEl) {
+        errorEl.textContent = message || '';
+        errorEl.classList.toggle('hidden', !hasError);
+      }
+      if (inputEl) {
+        inputEl.setAttribute('aria-invalid', hasError ? 'true' : 'false');
+      }
+    };
 
     const setQrWifiNameError = (message) => {
       const hasError = Boolean(message);
@@ -1563,6 +1663,59 @@
       }
     };
 
+    const setQrAllowedIpsError = (message) => {
+      setFieldError(qrAllowedIpsInput, qrAllowedIpsErrorEl, message);
+    };
+
+    const validateAllowedIps = (rawValue) => {
+      const cleaned = String(rawValue || '').trim();
+      if (!cleaned) return { valid: true, invalidTokens: [] };
+      const ipv4Part = '(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)';
+      const ipv4Regex = new RegExp(`^${ipv4Part}(?:\\.${ipv4Part}){3}$`);
+      const ipv4CidrRegex = new RegExp(`^${ipv4Part}(?:\\.${ipv4Part}){3}\\/(?:3[0-2]|[12]?\\d)$`);
+      const ipv6SimpleRegex = /^(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$|^::(?:[0-9a-fA-F]{1,4}:){0,6}[0-9a-fA-F]{1,4}$|^(?:[0-9a-fA-F]{1,4}:){1,7}:$|^::$/;
+      const ipv6CompressedRegex = /^(?:[0-9a-fA-F]{1,4}:){1,6}:(?:[0-9a-fA-F]{1,4}:){0,5}[0-9a-fA-F]{1,4}$/;
+      const isValidToken = (token) => {
+        if (ipv4Regex.test(token) || ipv4CidrRegex.test(token)) return true;
+        const slashIdx = token.indexOf('/');
+        if (slashIdx !== -1) {
+          const ipPart = token.slice(0, slashIdx);
+          const prefixPart = token.slice(slashIdx + 1);
+          if (!/^\d+$/.test(prefixPart)) return false;
+          const prefix = Number(prefixPart);
+          if (prefix < 0 || prefix > 128) return false;
+          return ipv6SimpleRegex.test(ipPart) || ipv6CompressedRegex.test(ipPart);
+        }
+        return ipv6SimpleRegex.test(token) || ipv6CompressedRegex.test(token);
+      };
+      const tokens = cleaned.split(/[\s,;]+/).filter(Boolean);
+      const invalidTokens = tokens.filter((token) => !isValidToken(token));
+      return { valid: invalidTokens.length === 0, invalidTokens };
+    };
+
+    const hideLegacyTimeWarning = () => {
+      if (legacyTimeWarningEl) legacyTimeWarningEl.classList.add('hidden');
+      if (legacyTimeWarningRawEl) legacyTimeWarningRawEl.textContent = '';
+    };
+
+    const showLegacyTimeWarning = (rawTime) => {
+      if (legacyTimeWarningRawEl) legacyTimeWarningRawEl.textContent = rawTime || '';
+      if (legacyTimeWarningEl) legacyTimeWarningEl.classList.remove('hidden');
+    };
+
+    const updateCapacityWarning = () => {
+      if (!capacityWarningEl) return;
+      const maxVal = Number(maxAttendeesInput?.value || 0);
+      const expectedVal = Number(expectedParticipantsInput?.value || 0);
+      if (maxVal > 0 && expectedVal > 0 && expectedVal > maxVal) {
+        capacityWarningEl.textContent = `Số người dự kiến (${expectedVal}) vượt quá sức chứa tối đa (${maxVal}). Hệ thống sẽ ngừng nhận đăng ký khi đạt ${maxVal} đại biểu.`;
+        capacityWarningEl.classList.remove('hidden');
+      } else {
+        capacityWarningEl.textContent = '';
+        capacityWarningEl.classList.add('hidden');
+      }
+    };
+
     const clearValidationErrors = () => {
       [dateErrorEl, timeErrorEl, backgroundErrorEl, targetAudienceErrorEl].forEach(el => {
         if (el) {
@@ -1570,7 +1723,16 @@
           el.classList.add('hidden');
         }
       });
+      setFieldError(conferenceNameInput, conferenceNameErrorEl, '');
+      setFieldError(conferenceCodeInput, conferenceCodeErrorEl, '');
+      setFieldError(locationSelect, conferenceLocationErrorEl, '');
       setQrWifiNameError('');
+      setQrAllowedIpsError('');
+      hideLegacyTimeWarning();
+      if (capacityWarningEl) {
+        capacityWarningEl.textContent = '';
+        capacityWarningEl.classList.add('hidden');
+      }
       if (conferenceTimeCard) conferenceTimeCard.classList.remove('has-error', 'ux-shake-error');
     };
     const qrAvailableFromDateInput = document.getElementById('qr-available-from-date');
@@ -1620,6 +1782,7 @@
     const qrWifiCard = document.getElementById('qr-wifi-card');
     const qrWifiStatusBadge = document.getElementById('qr-wifi-status-badge');
     const qrWifiFieldsGroup = document.getElementById('qr-wifi-fields-group');
+    const qrWifiAdvancedDetails = document.getElementById('qr-wifi-advanced');
     const MAX_DOCUMENT_SIZE_BYTES = 100 * 1024 * 1024;
     const MAX_BACKGROUND_IMAGE_SIZE_BYTES = 10 * 1024 * 1024;
     const ALLOWED_DOCUMENT_EXTENSIONS = ['.pdf', '.doc', '.docx', '.ppt', '.pptx'];
@@ -2493,11 +2656,41 @@
     if (qrWifiNameInput) {
       qrWifiNameInput.addEventListener('input', () => setQrWifiNameError(''));
     }
+    if (qrAllowedIpsInput) {
+      qrAllowedIpsInput.addEventListener('input', () => setQrAllowedIpsError(''));
+      qrAllowedIpsInput.addEventListener('blur', () => {
+        const result = validateAllowedIps(qrAllowedIpsInput.value);
+        if (!result.valid) {
+          setQrAllowedIpsError(`Địa chỉ IP/CIDR không hợp lệ: ${result.invalidTokens.join(', ')}. Ví dụ đúng: 192.168.1.0/24 hoặc 203.0.113.10.`);
+        } else {
+          setQrAllowedIpsError('');
+        }
+      });
+    }
+    if (maxAttendeesInput) {
+      maxAttendeesInput.addEventListener('input', updateCapacityWarning);
+      maxAttendeesInput.addEventListener('change', updateCapacityWarning);
+    }
+    if (expectedParticipantsInput) {
+      expectedParticipantsInput.addEventListener('input', updateCapacityWarning);
+      expectedParticipantsInput.addEventListener('change', updateCapacityWarning);
+    }
     if (conferenceNameInput) {
-      conferenceNameInput.addEventListener('input', updateLiveSummary);
+      conferenceNameInput.addEventListener('input', () => {
+        setFieldError(conferenceNameInput, conferenceNameErrorEl, '');
+        updateLiveSummary();
+      });
     }
     if (conferenceCodeInput) {
-      conferenceCodeInput.addEventListener('input', updateLiveSummary);
+      conferenceCodeInput.addEventListener('input', () => {
+        setFieldError(conferenceCodeInput, conferenceCodeErrorEl, '');
+        updateLiveSummary();
+      });
+    }
+    if (locationSelect) {
+      locationSelect.addEventListener('change', () => {
+        setFieldError(locationSelect, conferenceLocationErrorEl, '');
+      });
     }
     if (descriptionInput) {
       descriptionInput.addEventListener('input', updateStep1AdvancedBadge);
@@ -2647,12 +2840,18 @@
       const hydrateTimeRangeFromRaw = (rawTime) => {
         const parsed = timeUx.parseSessionRanges(rawTime);
         applySessionsValues(parsed, { syncQr: false });
+        if (parsed.isLegacyFallback) {
+          showLegacyTimeWarning(parsed.rawTime);
+        } else {
+          hideLegacyTimeWarning();
+        }
       };
 
       timePresetButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           const preset = timeUx.TIME_PRESETS.find((p) => p.id === btn.dataset.timePreset);
           if (!preset) return;
+          hideLegacyTimeWarning();
           applySessionsValues({ morning: preset.morning, afternoon: preset.afternoon }, { syncQr: true });
           markConferenceFormDirty();
         });
@@ -2678,7 +2877,10 @@
 
       [conferenceMorningEnabledInput, conferenceAfternoonEnabledInput].forEach((checkbox) => {
         if (!checkbox) return;
-        checkbox.addEventListener('change', () => syncTimeUxUI({ syncQr: true }));
+        checkbox.addEventListener('change', () => {
+          hideLegacyTimeWarning();
+          syncTimeUxUI({ syncQr: true });
+        });
       });
 
       [
@@ -2688,8 +2890,14 @@
         conferenceAfternoonEndInput
       ].forEach((input) => {
         if (!input) return;
-        input.addEventListener('input', () => syncTimeUxUI({ syncQr: true }));
-        input.addEventListener('change', () => syncTimeUxUI({ syncQr: true }));
+        input.addEventListener('input', () => {
+          hideLegacyTimeWarning();
+          syncTimeUxUI({ syncQr: true });
+        });
+        input.addEventListener('change', () => {
+          hideLegacyTimeWarning();
+          syncTimeUxUI({ syncQr: true });
+        });
       });
 
       const showBackgroundError = (message) => {
@@ -2924,6 +3132,9 @@
       if (qrAllowedIpsInput) {
         qrAllowedIpsInput.value = Array.isArray(qrConfig.allowedIps) ? qrConfig.allowedIps.join(', ') : '';
       }
+      if (qrWifiAdvancedDetails) {
+        qrWifiAdvancedDetails.open = Boolean(qrAllowedIpsInput && qrAllowedIpsInput.value.trim());
+      }
     };
 
     // Function to open the modal via shared adminModal lifecycle
@@ -3051,39 +3262,56 @@
           timeErrorEl.textContent = '';
           timeErrorEl.classList.add('hidden');
         }
+        setFieldError(conferenceNameInput, conferenceNameErrorEl, '');
+        setFieldError(conferenceCodeInput, conferenceCodeErrorEl, '');
+        setFieldError(locationSelect, conferenceLocationErrorEl, '');
         if (conferenceTimeCard) {
           conferenceTimeCard.classList.remove('has-error');
         }
-        const generalRequiredFields = [
-          document.getElementById('conference-name'),
-          conferenceCodeInput,
-          startDateInput,
-          endDateInput,
-          conferenceTimeStartInput,
-          conferenceTimeEndInput,
-          conferenceAfternoonStartInput,
-          conferenceAfternoonEndInput,
-          locationSelect
-        ];
-        for (const field of generalRequiredFields) {
-          if (field && !field.disabled && !field.checkValidity()) {
+
+        if (conferenceNameInput && !conferenceNameInput.value.trim()) {
+          const msg = 'Vui lòng nhập tên hội nghị.';
+          focusStep('general');
+          setFieldError(conferenceNameInput, conferenceNameErrorEl, msg);
+          conferenceNameInput.focus();
+          notify(msg, 'error');
+          return false;
+        }
+
+        if (conferenceCodeInput && !conferenceCodeInput.disabled) {
+          const codeVal = conferenceCodeInput.value.trim();
+          if (!codeVal) {
+            const msg = 'Vui lòng nhập mã hội nghị (4 ký tự).';
             focusStep('general');
-            field.reportValidity();
-            if (
-              field === conferenceTimeStartInput
-              || field === conferenceTimeEndInput
-              || field === conferenceAfternoonStartInput
-              || field === conferenceAfternoonEndInput
-              || field === startDateInput
-              || field === endDateInput
-            ) {
-              if (conferenceTimeCard) conferenceTimeCard.classList.add('has-error');
-              triggerShakeError(conferenceTimeCard);
-            }
-            notify('Vui lòng điền đầy đủ thông tin chung và địa điểm.', 'error');
+            setFieldError(conferenceCodeInput, conferenceCodeErrorEl, msg);
+            conferenceCodeInput.focus();
+            notify(msg, 'error');
+            return false;
+          }
+          if (!/^[A-Za-z0-9]{4}$/.test(codeVal)) {
+            const msg = 'Mã hội nghị phải gồm đúng 4 ký tự chữ hoặc số.';
+            focusStep('general');
+            setFieldError(conferenceCodeInput, conferenceCodeErrorEl, msg);
+            conferenceCodeInput.focus();
+            notify(msg, 'error');
             return false;
           }
         }
+
+        if ((startDateInput && !startDateInput.value) || (endDateInput && !endDateInput.value)) {
+          const msg = 'Vui lòng chọn đầy đủ ngày bắt đầu và ngày kết thúc.';
+          focusStep('general');
+          if (dateErrorEl) {
+            dateErrorEl.textContent = msg;
+            dateErrorEl.classList.remove('hidden');
+          }
+          if (conferenceTimeCard) conferenceTimeCard.classList.add('has-error');
+          triggerShakeError(conferenceTimeCard);
+          (startDateInput && !startDateInput.value ? startDateInput : endDateInput)?.focus();
+          notify(msg, 'error');
+          return false;
+        }
+
         const sessionsState = getSessionsState();
         const scheduleCtx = timeUx.describeSessionsContext({
           startDate: startDateInput ? startDateInput.value : '',
@@ -3099,7 +3327,7 @@
           }
           if (conferenceTimeCard) conferenceTimeCard.classList.add('has-error');
           triggerShakeError(conferenceTimeCard);
-          notify('Vui lòng kiểm tra lại thông tin hội nghị.', 'error');
+          notify(scheduleCtx.dateError, 'error');
           return false;
         }
         if (scheduleCtx.timeError) {
@@ -3113,6 +3341,16 @@
           notify(scheduleCtx.timeError, 'error');
           return false;
         }
+
+        if (locationSelect && !locationSelect.disabled && !locationSelect.value) {
+          const msg = 'Vui lòng chọn địa điểm tổ chức.';
+          focusStep('general');
+          setFieldError(locationSelect, conferenceLocationErrorEl, msg);
+          locationSelect.focus();
+          notify(msg, 'error');
+          return false;
+        }
+
         if (conferenceTimeInput) {
           conferenceTimeInput.value = timeUx.formatSessionRanges(sessionsState);
         }
@@ -3130,6 +3368,7 @@
 
       if (stepName === 'qr') {
         setQrWifiNameError('');
+        setQrAllowedIpsError('');
         const qrFields = [qrAvailableDurationMinutesInput, qrRotationTtlSecondsInput];
         for (const field of qrFields) {
           if (field && !field.checkValidity()) {
@@ -3146,6 +3385,18 @@
           qrWifiNameInput?.focus();
           notify(msg, 'error');
           return false;
+        }
+        if (qrAllowedIpsInput && qrAllowedIpsInput.value.trim()) {
+          const ipCheck = validateAllowedIps(qrAllowedIpsInput.value);
+          if (!ipCheck.valid) {
+            const msg = `Địa chỉ IP/CIDR không hợp lệ: ${ipCheck.invalidTokens.join(', ')}. Ví dụ đúng: 192.168.1.0/24 hoặc 203.0.113.10.`;
+            focusStep('qr');
+            if (qrWifiAdvancedDetails) qrWifiAdvancedDetails.open = true;
+            setQrAllowedIpsError(msg);
+            qrAllowedIpsInput.focus();
+            notify(msg, 'error');
+            return false;
+          }
         }
         return true;
       }
@@ -3167,24 +3418,6 @@
     if (prevStepBtn) {
       prevStepBtn.addEventListener('click', () => {
         const result = conferenceWizard.goPrev();
-        if (result.ok) {
-          renderWizardState({ resetScroll: true });
-        }
-      });
-    }
-
-    if (optionalDocumentsStepBtn) {
-      optionalDocumentsStepBtn.addEventListener('click', () => {
-        const result = conferenceWizard.goToTab('documents', validateConferenceStep);
-        if (result.ok) {
-          renderWizardState({ resetScroll: true });
-        }
-      });
-    }
-
-    if (optionalSpeakersStepBtn) {
-      optionalSpeakersStepBtn.addEventListener('click', () => {
-        const result = conferenceWizard.goToTab('speakers', validateConferenceStep);
         if (result.ok) {
           renderWizardState({ resetScroll: true });
         }
@@ -3374,6 +3607,14 @@
 
         if (response.ok) {
             isConferenceFormDirty = false;
+            const savedName = (parsed.data?.conference?.name || (conferenceNameInput ? conferenceNameInput.value : '') || '').trim();
+            const savedCode = (parsed.data?.conference?.code || (conferenceCodeInput ? conferenceCodeInput.value : '') || '').trim().toUpperCase();
+            savePendingToast(buildConferenceSavedMessage({
+              isEdit: Boolean(conferenceId),
+              name: savedName,
+              code: savedCode
+            }));
+            persistConferenceFilterParams(searchInput ? searchInput.value : '', activeStatusFilter);
             window.location.reload();
         } else {
             isSavingConference = false;
@@ -3520,6 +3761,28 @@
       });
     }
 
+    const restoreConferenceFiltersFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      const initialQuery = params.get('q');
+      const initialStatus = params.get('status');
+      let shouldApply = false;
+      if (initialQuery !== null && searchInput) {
+        searchInput.value = initialQuery;
+        shouldApply = true;
+      }
+      if (initialStatus === 'active' || initialStatus === 'closed' || initialStatus === 'all') {
+        activeStatusFilter = initialStatus;
+        syncStatusFilterButtons();
+        shouldApply = true;
+      }
+      if (shouldApply) {
+        applyConferenceFilters();
+      }
+    };
+
+    restoreConferenceFiltersFromUrl();
+    restorePendingToast();
+
     const applyRowStatusAppearance = (item, nextIsActive) => {
       item.dataset.conferenceStatus = nextIsActive ? 'active' : 'closed';
 
@@ -3574,6 +3837,138 @@
       applyConferenceFilters();
     };
 
+    const toggleRegModal = document.getElementById('toggle-registration-modal');
+    const toggleRegModalTitle = document.getElementById('toggle-registration-modal-title');
+    const toggleRegModalDesc = document.getElementById('toggle-registration-modal-description');
+    const toggleRegImpactPrimary = document.getElementById('toggle-registration-impact-primary');
+    const toggleRegImpactSecondary = document.getElementById('toggle-registration-impact-secondary');
+    const cancelToggleRegBtn = document.getElementById('cancel-toggle-registration-btn');
+    const closeToggleRegBtn = document.getElementById('close-toggle-registration-modal-btn');
+    const confirmToggleRegBtn = document.getElementById('confirm-toggle-registration-btn');
+    let pendingToggleRegistration = null;
+
+    const closeToggleRegistrationModal = () => {
+      pendingToggleRegistration = null;
+      if (!toggleRegModal) return;
+      if (window.adminModal?.close) {
+        window.adminModal.close(toggleRegModal);
+      } else {
+        toggleRegModal.classList.add('hidden');
+      }
+    };
+
+    const executeToggleRegistration = async ({ code, isCurrentlyActive, nextIsActive, confName, prevActiveName }) => {
+      if (isTogglingConference || !code) return;
+      const action = nextIsActive ? 'activate' : 'deactivate';
+      const matchingButtons = toggleRegButtons.filter((btn) => btn.dataset.code === code);
+      isTogglingConference = true;
+      matchingButtons.forEach((btn) => {
+        btn.disabled = true;
+        btn.setAttribute('aria-busy', 'true');
+        btn.textContent = 'Đang xử lý...';
+      });
+
+      let authExpired = false;
+      let succeeded = false;
+      try {
+        const response = await fetch(`/admin/api/conferences/${encodeURIComponent(code)}/${action}`, {
+          method: 'POST',
+          headers: { Accept: 'application/json' }
+        });
+        const parsed = await readAdminJsonResponse(response);
+        if (parsed.authExpired) {
+          authExpired = true;
+          return;
+        }
+
+        if (response.ok && parsed.data?.success) {
+          succeeded = true;
+          syncConferenceStatusInDom(code, nextIsActive);
+          if (nextIsActive) {
+            const message = prevActiveName
+              ? `Đã mở đăng ký cho "${confName}" (đã tự động đóng "${prevActiveName}").`
+              : (parsed.data.message || `Đã mở đăng ký cho hội nghị "${confName}" thành công.`);
+            notify(message, 'success');
+          } else {
+            notify(parsed.data.message || `Đã đóng đăng ký cho hội nghị "${confName}" thành công.`, 'warning');
+          }
+        } else {
+          const errorData = parsed.data || {};
+          notify(errorData.message || 'Không thể cập nhật trạng thái đăng ký hội nghị.', 'error');
+        }
+      } catch (error) {
+        console.error('Error toggling conference registration status:', error);
+        notify('Không thể kết nối máy chủ để cập nhật trạng thái hội nghị.', 'error');
+      } finally {
+        if (!authExpired) {
+          matchingButtons.forEach((btn) => {
+            btn.disabled = false;
+            btn.removeAttribute('aria-busy');
+            if (!succeeded) {
+              btn.textContent = isCurrentlyActive ? 'Đóng đăng ký' : 'Mở đăng ký';
+            }
+          });
+        }
+        isTogglingConference = false;
+      }
+    };
+
+    const openToggleRegistrationConfirm = (payload, triggerBtn) => {
+      if (!toggleRegModal) {
+        executeToggleRegistration(payload);
+        return;
+      }
+      pendingToggleRegistration = payload;
+      const { confName, registeredCount, isCurrentlyActive, prevActiveName, prevActiveRegistered } = payload;
+
+      if (isCurrentlyActive) {
+        if (toggleRegModalTitle) toggleRegModalTitle.textContent = 'Xác nhận đóng đăng ký';
+        if (toggleRegModalDesc) {
+          toggleRegModalDesc.textContent = `Bạn có chắc muốn đóng đăng ký hội nghị "${confName}"?`;
+        }
+        if (toggleRegImpactPrimary) {
+          toggleRegImpactPrimary.textContent = 'Đại biểu sẽ lập tức không thể quét QR hoặc đăng ký mới.';
+        }
+        if (toggleRegImpactSecondary) {
+          toggleRegImpactSecondary.textContent = `Hiện đã có ${registeredCount} đại biểu đăng ký.`;
+        }
+        if (confirmToggleRegBtn) confirmToggleRegBtn.textContent = 'Đóng đăng ký';
+      } else {
+        if (toggleRegModalTitle) toggleRegModalTitle.textContent = 'Xác nhận chuyển hội nghị đang mở';
+        if (toggleRegModalDesc) {
+          toggleRegModalDesc.textContent = `Mở đăng ký cho "${confName}" sẽ tự động đóng hội nghị "${prevActiveName}".`;
+        }
+        if (toggleRegImpactPrimary) {
+          toggleRegImpactPrimary.textContent = `Hội nghị sắp đóng: "${prevActiveName}" (${prevActiveRegistered} đại biểu đã đăng ký).`;
+        }
+        if (toggleRegImpactSecondary) {
+          toggleRegImpactSecondary.textContent = 'Mỗi thời điểm chỉ có 1 hội nghị được mở đăng ký trực tiếp.';
+        }
+        if (confirmToggleRegBtn) confirmToggleRegBtn.textContent = 'Đóng cũ & mở mới';
+      }
+
+      if (window.adminModal?.open) {
+        window.adminModal.open(toggleRegModal, triggerBtn);
+      } else {
+        toggleRegModal.classList.remove('hidden');
+      }
+    };
+
+    if (cancelToggleRegBtn) {
+      cancelToggleRegBtn.addEventListener('click', closeToggleRegistrationModal);
+    }
+    if (closeToggleRegBtn) {
+      closeToggleRegBtn.addEventListener('click', closeToggleRegistrationModal);
+    }
+    if (confirmToggleRegBtn) {
+      confirmToggleRegBtn.addEventListener('click', async () => {
+        if (!pendingToggleRegistration) return;
+        const payload = pendingToggleRegistration;
+        closeToggleRegistrationModal();
+        await executeToggleRegistration(payload);
+      });
+    }
+
     toggleRegButtons.forEach((button) => {
       button.addEventListener('click', async () => {
         if (isTogglingConference) return;
@@ -3582,66 +3977,33 @@
 
         const isCurrentlyActive = button.dataset.active === 'true';
         const nextIsActive = !isCurrentlyActive;
-        const action = nextIsActive ? 'activate' : 'deactivate';
         const confName = button.dataset.conferenceName || code;
+        const targetItem = button.closest('[data-conference-code]') || button.closest('[data-conference-id]');
+        const registeredCount = Math.max(0, Number.parseInt(targetItem?.dataset?.conferenceRegistered || '0', 10) || 0);
         const prevActiveItem = nextIsActive
           ? (desktopRows.length > 0 ? desktopRows : mobileCards).find(
               (el) => el.dataset.conferenceStatus === 'active' && el.dataset.conferenceCode !== code
             )
           : null;
         const prevActiveName = prevActiveItem?.dataset?.conferenceName || '';
+        const prevActiveRegistered = Math.max(0, Number.parseInt(prevActiveItem?.dataset?.conferenceRegistered || '0', 10) || 0);
 
-        const matchingButtons = toggleRegButtons.filter((btn) => btn.dataset.code === code);
-        isTogglingConference = true;
-        matchingButtons.forEach((btn) => {
-          btn.disabled = true;
-          btn.setAttribute('aria-busy', 'true');
-          btn.textContent = 'Đang xử lý...';
-        });
+        const payload = {
+          code,
+          isCurrentlyActive,
+          nextIsActive,
+          confName,
+          registeredCount,
+          prevActiveName,
+          prevActiveRegistered
+        };
 
-        let authExpired = false;
-        let succeeded = false;
-        try {
-          const response = await fetch(`/admin/api/conferences/${encodeURIComponent(code)}/${action}`, {
-            method: 'POST',
-            headers: { Accept: 'application/json' }
-          });
-          const parsed = await readAdminJsonResponse(response);
-          if (parsed.authExpired) {
-            authExpired = true;
-            return;
-          }
-
-          if (response.ok && parsed.data?.success) {
-            succeeded = true;
-            syncConferenceStatusInDom(code, nextIsActive);
-            if (nextIsActive) {
-              const message = prevActiveName
-                ? `Đã mở đăng ký cho "${confName}" (đã tự động đóng "${prevActiveName}").`
-                : (parsed.data.message || `Đã mở đăng ký cho hội nghị "${confName}" thành công.`);
-              notify(message, 'success');
-            } else {
-              notify(parsed.data.message || `Đã đóng đăng ký cho hội nghị "${confName}" thành công.`, 'warning');
-            }
-          } else {
-            const errorData = parsed.data || {};
-            notify(errorData.message || 'Không thể cập nhật trạng thái đăng ký hội nghị.', 'error');
-          }
-        } catch (error) {
-          console.error('Error toggling conference registration status:', error);
-          notify('Không thể kết nối máy chủ để cập nhật trạng thái hội nghị.', 'error');
-        } finally {
-          if (!authExpired) {
-            matchingButtons.forEach((btn) => {
-              btn.disabled = false;
-              btn.removeAttribute('aria-busy');
-              if (!succeeded) {
-                btn.textContent = isCurrentlyActive ? 'Đóng đăng ký' : 'Mở đăng ký';
-              }
-            });
-          }
-          isTogglingConference = false;
+        if (isCurrentlyActive || prevActiveItem) {
+          openToggleRegistrationConfirm(payload, button);
+          return;
         }
+
+        await executeToggleRegistration(payload);
       });
     });
 
@@ -3704,6 +4066,7 @@
             document.getElementById('conference-location-select').value = conf.location ? conf.location._id : ''; // Use location ID
             document.getElementById('max-attendees').value = conf.maxAttendees || 100;
             document.getElementById('expected-participants').value = conf.expectedParticipants || 0;
+            updateCapacityWarning();
             document.getElementById('description').value = conf.description || '';
             if (step1AdvancedDetails) {
               step1AdvancedDetails.open = Boolean(conf.backgroundImageUrl || (conf.description && String(conf.description).trim()));

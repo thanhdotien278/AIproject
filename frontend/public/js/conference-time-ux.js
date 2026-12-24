@@ -135,7 +135,7 @@
   }
 
   function parseSessionRanges(rawTime) {
-    const text = String(rawTime || '');
+    const text = String(rawTime || '').trim();
     const matches = Array.from(text.matchAll(ALL_HH_MM_PATTERN))
       .map((m) => `${pad2(Number(m[1]))}:${m[2]}`);
 
@@ -143,7 +143,9 @@
       return {
         morning: { enabled: true, start: matches[0], end: matches[1] },
         afternoon: { enabled: true, start: matches[2], end: matches[3] },
-        matchedCount: matches.length
+        matchedCount: matches.length,
+        isLegacyFallback: false,
+        rawTime: text
       };
     }
 
@@ -153,20 +155,26 @@
         return {
           morning: { enabled: false, start: DEFAULT_MORNING_SESSION.start, end: DEFAULT_MORNING_SESSION.end },
           afternoon: { enabled: true, start: matches[0], end: matches[1] },
-          matchedCount: matches.length
+          matchedCount: matches.length,
+          isLegacyFallback: false,
+          rawTime: text
         };
       }
       return {
         morning: { enabled: true, start: matches[0], end: matches[1] },
         afternoon: { enabled: false, start: DEFAULT_AFTERNOON_SESSION.start, end: DEFAULT_AFTERNOON_SESSION.end },
-        matchedCount: matches.length
+        matchedCount: matches.length,
+        isLegacyFallback: false,
+        rawTime: text
       };
     }
 
     return {
       morning: { enabled: true, start: DEFAULT_MORNING_SESSION.start, end: DEFAULT_MORNING_SESSION.end },
       afternoon: { enabled: true, start: DEFAULT_AFTERNOON_SESSION.start, end: DEFAULT_AFTERNOON_SESSION.end },
-      matchedCount: matches.length
+      matchedCount: matches.length,
+      isLegacyFallback: text.length > 0,
+      rawTime: text
     };
   }
 
