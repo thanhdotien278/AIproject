@@ -689,6 +689,51 @@
     </button>
   </div>
 
+  <!-- Contextual Multi-Row Bulk Selection Bar (F11) -->
+  <div id="bulk-selection-bar" role="region" aria-label="Thao tác hàng loạt với đại biểu đã chọn" class="hidden ux-bulk-bar px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="inline-flex items-center gap-1.5 font-semibold whitespace-nowrap">
+        <svg class="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Đã chọn <strong id="bulk-selected-count" class="tabular-nums">0</strong> đại biểu</span>
+      </span>
+      <button type="button"
+              id="bulk-clear-selection-btn"
+              class="ux-btn-press inline-flex items-center min-h-[32px] px-2 py-1 rounded-lg font-medium underline underline-offset-2 hover:bg-teal-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 whitespace-nowrap">
+        Bỏ chọn
+      </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+      <% if (isAdmin) { %>
+      <button type="button"
+              id="bulk-selected-email-btn"
+              class="ux-btn-press admin-btn-primary !min-h-[36px] !py-1.5 !px-3 !text-xs whitespace-nowrap">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+        </svg>
+        <span data-bulk-email-label>Gửi email (0)</span>
+      </button>
+      <button type="button"
+              id="bulk-selected-export-btn"
+              class="ux-btn-press admin-btn-secondary !min-h-[36px] !py-1.5 !px-3 !text-xs whitespace-nowrap">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 mr-1.5 text-teal-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span data-bulk-export-label>Xuất Excel (0)</span>
+      </button>
+      <button type="button"
+              id="bulk-selected-delete-btn"
+              class="ux-btn-press ux-btn-danger-outline inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+        <svg class="h-3.5 w-3.5 mr-1.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        <span data-bulk-delete-label>Xóa (0)</span>
+      </button>
+      <% } %>
+    </div>
+  </div>
+
   <!-- Mobile Card List (< md) -->
   <div id="participants-mobile-list" class="md:hidden divide-y divide-slate-200">
     <% if (participants.length === 0) { %>
@@ -709,6 +754,12 @@
         <% if (participant.speech) logistics.push('Phát biểu'); %>
         <div class="p-3 bg-white space-y-2" data-id="<%= participant._id %>" data-conference="<%= participant.conferenceCode || 'CONF' %>">
           <div class="flex items-start justify-between gap-2">
+            <label class="inline-flex items-center justify-center min-w-[32px] min-h-[32px] -ml-1 -mt-0.5 shrink-0 cursor-pointer">
+              <input type="checkbox"
+                     class="participant-select-checkbox h-4 w-4 rounded border-slate-300 accent-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                     data-participant-id="<%= participant._id %>"
+                     aria-label="Chọn đại biểu <%= participant.name %>">
+            </label>
             <div class="min-w-0 flex-1">
               <span class="ux-font-mono inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-800 tabular-nums"><%= participantIdToDisplay %></span>
               <h3 class="mt-1 text-sm font-semibold text-slate-900 break-words"><%= participant.name %></h3>
@@ -755,16 +806,32 @@
     <table class="min-w-full divide-y divide-slate-200">
       <thead class="bg-slate-50 sticky top-0 xl:top-[61px] z-[5]">
         <tr>
+          <th scope="col" class="w-9 px-2 py-2 text-center">
+            <input type="checkbox"
+                   id="select-all-participants-checkbox"
+                   aria-label="Chọn tất cả đại biểu trên trang hiện tại"
+                   class="h-4 w-4 rounded border-slate-300 accent-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 align-middle">
+          </th>
           <th scope="col" aria-sort="none" class="px-2 py-1 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
             <button type="button" data-sort-by="displayId" class="inline-flex items-center gap-1 min-h-[32px] px-1 -ml-1 py-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
               <span>Mã ĐB</span>
               <span data-sort-icon class="text-xs text-slate-400" aria-hidden="true">↕</span>
             </button>
           </th>
-          <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Đại biểu</th>
-          <th scope="col" class="px-2 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Đơn vị / Đối tượng</th>
+          <th scope="col" aria-sort="none" class="px-2 py-1 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
+            <button type="button" data-sort-by="name" class="inline-flex items-center gap-1 min-h-[32px] px-1 -ml-1 py-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
+              <span>Đại biểu</span>
+              <span data-sort-icon class="text-xs text-slate-400" aria-hidden="true">↕</span>
+            </button>
+          </th>
+          <th scope="col" aria-sort="none" class="px-2 py-1 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
+            <button type="button" data-sort-by="workunit" class="inline-flex items-center gap-1 min-h-[32px] px-1 -ml-1 py-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
+              <span>Đơn vị / Đối tượng</span>
+              <span data-sort-icon class="text-xs text-slate-400" aria-hidden="true">↕</span>
+            </button>
+          </th>
           <th scope="col" class="w-[150px] min-w-[144px] max-w-[152px] px-2 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Hậu cần</th>
-          <th scope="col" class="px-2 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Email</th>
+          <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Email</th>
           <th scope="col" aria-sort="none" class="min-w-[92px] min-[1400px]:min-w-[118px] px-2 py-1 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
             <button type="button" data-sort-by="registrationTime" class="inline-flex items-center gap-1 min-h-[32px] px-1 -ml-1 py-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
               <span>Ngày ĐK</span>
@@ -777,7 +844,7 @@
       <tbody class="bg-white divide-y divide-slate-200" id="participants-table-body">
         <% if (participants.length === 0) { %>
           <tr>
-            <td colspan="7" class="p-8 text-center">
+            <td colspan="8" class="p-8 text-center">
               <p class="text-base font-medium text-slate-800">Chưa có đại biểu nào đăng ký cho hội nghị này.</p>
               <p class="text-sm text-slate-600 mt-1">Chia sẻ đường dẫn đăng ký công khai hoặc kiểm tra lại trạng thái mở đăng ký của hội nghị.</p>
               <a href="/admin/conferences" class="mt-4 admin-btn-secondary">
@@ -794,14 +861,20 @@
             <% if (participant.transport) logistics.push('Xe'); %>
             <% if (participant.speech) logistics.push('Phát biểu'); %>
             <tr data-id="<%= participant._id %>" data-conference="<%= participant.conferenceCode || 'CONF' %>">
+              <td class="w-9 px-2 py-2 text-center align-middle">
+                <input type="checkbox"
+                       class="participant-select-checkbox h-4 w-4 rounded border-slate-300 accent-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 align-middle"
+                       data-participant-id="<%= participant._id %>"
+                       aria-label="Chọn đại biểu <%= participant.name %>">
+              </td>
               <td class="ux-font-mono px-3 py-2 whitespace-nowrap text-sm font-medium text-slate-900 tabular-nums">
                 <%= participantIdToDisplay %>
               </td>
-              <td class="min-w-[168px] px-2.5 py-2 text-sm leading-snug max-w-[200px] min-[1400px]:max-w-[290px]">
+              <td class="min-w-[156px] px-2 py-2 text-sm leading-snug max-w-[188px] min-[1400px]:max-w-[258px]">
                 <div class="font-medium text-slate-900 break-words"><%= participant.name %></div>
                 <div class="ux-sensitive text-xs text-slate-600 break-words"><span class="break-all"><%= participant.email %></span> · <span class="tabular-nums whitespace-nowrap"><%= participant.phone || '-' %></span></div>
               </td>
-              <td class="px-2 py-2 text-sm leading-snug max-w-[148px] min-[1400px]:max-w-[200px]">
+              <td class="px-2 py-2 text-sm leading-snug max-w-[136px] min-[1400px]:max-w-[180px]">
                 <div class="text-slate-700 break-words"><%= participant.workunit || '-' %></div>
                 <div class="text-xs text-slate-600 break-words"><%= participant.targetAudience || '-' %></div>
               </td>
@@ -1125,6 +1198,31 @@
   </div>
 </div>
 
+<!-- Bulk Delete Confirmation Modal (F11) -->
+<div id="bulk-delete-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="bulk-delete-modal-title">
+  <div class="ux-modal-panel bg-white rounded-2xl max-w-md w-full mx-4 shadow-2xl">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+      <h3 class="text-lg font-semibold text-gray-900" id="bulk-delete-modal-title">Xác nhận xóa nhiều đại biểu</h3>
+      <button type="button" id="close-bulk-delete-modal" data-modal-close aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
+        </svg>
+      </button>
+    </div>
+    <div class="px-6 py-4">
+      <p id="bulk-delete-modal-message" class="text-sm text-gray-700 leading-relaxed"></p>
+      <div id="bulk-delete-preview" class="mt-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700 space-y-1.5 hidden"></div>
+      <p class="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 leading-relaxed">Hành động này sẽ xóa vĩnh viễn các đại biểu đã chọn khỏi hội nghị và không thể hoàn tác.</p>
+      <p id="bulk-delete-progress" role="status" aria-live="polite" class="hidden mt-3 text-xs font-medium text-slate-700"></p>
+      <p id="bulk-delete-modal-error" role="alert" class="hidden mt-3 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+    </div>
+    <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-2">
+      <button type="button" id="cancel-bulk-delete-btn" data-initial-focus class="admin-btn-secondary">Hủy</button>
+      <button type="button" id="confirm-bulk-delete-btn" class="admin-btn-danger">Xóa đại biểu</button>
+    </div>
+  </div>
+</div>
+
 <!-- Command Palette (⌘K / Ctrl+K) -->
 <div id="admin-command-palette" class="fixed inset-0 bg-slate-950/55 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-4 z-[55] hidden" role="dialog" aria-modal="true" aria-labelledby="cmd-palette-title">
   <div class="ux-cmd-panel w-full max-w-2xl rounded-2xl overflow-hidden">
@@ -1294,6 +1392,23 @@ document.addEventListener('DOMContentLoaded', function() {
     const realtimeUpdatesText = document.getElementById('realtime-updates-text');
     const applyRealtimeUpdatesBtn = document.getElementById('apply-realtime-updates-btn');
 
+    // Multi-row bulk selection elements (F11)
+    const selectAllParticipantsCheckbox = document.getElementById('select-all-participants-checkbox');
+    const bulkSelectionBar = document.getElementById('bulk-selection-bar');
+    const bulkSelectedCountEl = document.getElementById('bulk-selected-count');
+    const bulkClearSelectionBtn = document.getElementById('bulk-clear-selection-btn');
+    const bulkSelectedEmailBtn = document.getElementById('bulk-selected-email-btn');
+    const bulkSelectedExportBtn = document.getElementById('bulk-selected-export-btn');
+    const bulkSelectedDeleteBtn = document.getElementById('bulk-selected-delete-btn');
+    const bulkDeleteModal = document.getElementById('bulk-delete-modal');
+    const bulkDeleteModalMessage = document.getElementById('bulk-delete-modal-message');
+    const bulkDeletePreviewEl = document.getElementById('bulk-delete-preview');
+    const bulkDeleteProgressEl = document.getElementById('bulk-delete-progress');
+    const bulkDeleteModalErrorEl = document.getElementById('bulk-delete-modal-error');
+    const closeBulkDeleteModalBtn = document.getElementById('close-bulk-delete-modal');
+    const cancelBulkDeleteBtn = document.getElementById('cancel-bulk-delete-btn');
+    const confirmBulkDeleteBtn = document.getElementById('confirm-bulk-delete-btn');
+
     const conferenceSelectDropdown = conferenceSelect;
     const searchInput = document.getElementById('participant-search');
     const resetFiltersToolbarBtn = document.getElementById('reset-filters-btn');
@@ -1398,6 +1513,13 @@ document.addEventListener('DOMContentLoaded', function() {
     let bulkEmailFailedItems = [];
     let isBulkEmailRunning = false;
     let bulkEmailCancelRequested = false;
+    let selectedParticipantIds = new Set();
+    let currentPageParticipantIds = Array.from(document.querySelectorAll('#participants-table-body .participant-select-checkbox'))
+        .map((cb) => String(cb.dataset.participantId || ''))
+        .filter(Boolean);
+    let lastToggledParticipantId = null;
+    let bulkDeleteTargetList = [];
+    let isBulkDeleting = false;
     let searchDebounceTimer = null;
     let isEditFormDirty = false;
     let isSavingParticipant = false;
@@ -1819,6 +1941,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const nextParticipants = pendingRealtimeParticipants;
                 hideRealtimeUpdatesBanner();
                 currentParticipants = nextParticipants;
+                pruneSelectionAgainstParticipants(currentParticipants);
                 currentPage = UX.clampPageNumber
                     ? UX.clampPageNumber(currentPage, currentParticipants.length, pageSize)
                     : currentPage;
@@ -1855,6 +1978,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else {
                     hideRealtimeUpdatesBanner();
                     currentParticipants = updatedStats.participants;
+                    pruneSelectionAgainstParticipants(currentParticipants);
                     renderParticipantsTable(updatedStats.participants);
                 }
             } else if (isUserInteractingWithParticipantsTable()) {
@@ -2059,7 +2183,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (classified.isAuthExpired) {
                 participantsTableBody.innerHTML = `
                     <tr>
-                        <td colspan="7" class="text-center py-6 text-red-600">
+                        <td colspan="8" class="text-center py-6 text-red-600">
                             <div>${escapeHtml(displayMessage)}</div>
                             <a href="${escapeHtml(classified.loginUrl)}" id="relogin-dashboard-btn" class="admin-btn-primary mt-3 inline-flex items-center justify-center">Đăng nhập lại</a>
                         </td>
@@ -2068,7 +2192,7 @@ document.addEventListener('DOMContentLoaded', function() {
             } else {
                 participantsTableBody.innerHTML = `
                     <tr>
-                        <td colspan="7" class="text-center py-6 text-red-600">
+                        <td colspan="8" class="text-center py-6 text-red-600">
                             <div>${escapeHtml(displayMessage)}</div>
                             <button type="button" id="retry-dashboard-fetch-btn" class="admin-btn-secondary mt-3">Thử lại</button>
                         </td>
@@ -2125,6 +2249,7 @@ document.addEventListener('DOMContentLoaded', function() {
             sortBy = null;
             sortDir = null;
             syncSortHeadersUI();
+            clearParticipantSelection();
             currentPage = 1;
             hideRealtimeUpdatesBanner();
         }
@@ -2135,7 +2260,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (participantsTableBody) {
                 participantsTableBody.innerHTML = `
                     <tr>
-                        <td colspan="7" class="text-center py-6">
+                        <td colspan="8" class="text-center py-6">
                             <div class="flex justify-center items-center">
                                 <svg class="animate-spin h-5 w-5 mr-3 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -2211,6 +2336,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         }
 
                         currentParticipants = nextParticipants;
+                        pruneSelectionAgainstParticipants(currentParticipants);
                         currentPage = (conferenceChanged || !silent)
                             ? 1
                             : (UX.clampPageNumber ? UX.clampPageNumber(currentPage, currentParticipants.length, pageSize) : currentPage);
@@ -2434,6 +2560,9 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         if (!sortBy || !sortDir) return filtered;
+        if (UX.compareParticipants) {
+            return [...filtered].sort((a, b) => UX.compareParticipants(a, b, sortBy, sortDir));
+        }
         const factor = sortDir === 'asc' ? 1 : -1;
         return [...filtered].sort((a, b) => {
             if (sortBy === 'displayId') {
@@ -2446,8 +2575,94 @@ document.addEventListener('DOMContentLoaded', function() {
                 const timeB = new Date(b.registrationTime || b.registrationDate || b.createdAt || 0).getTime() || 0;
                 return (timeA - timeB) * factor;
             }
+            if (sortBy === 'name') {
+                return String(a.name || '').trim().localeCompare(String(b.name || '').trim(), 'vi', { sensitivity: 'base' }) * factor;
+            }
+            if (sortBy === 'workunit') {
+                return String(a.workunit || '').trim().localeCompare(String(b.workunit || '').trim(), 'vi', { sensitivity: 'base' }) * factor;
+            }
             return 0;
         });
+    }
+
+    function pruneSelectionAgainstParticipants(participants) {
+        if (UX.pruneSelectedIds) {
+            selectedParticipantIds = UX.pruneSelectedIds(selectedParticipantIds, participants);
+        } else {
+            const validIds = new Set((Array.isArray(participants) ? participants : []).map((p) => String(p._id)));
+            selectedParticipantIds = new Set(Array.from(selectedParticipantIds).filter((id) => validIds.has(id)));
+        }
+        if (lastToggledParticipantId && !selectedParticipantIds.has(lastToggledParticipantId)) {
+            lastToggledParticipantId = null;
+        }
+    }
+
+    function syncSelectionUI() {
+        const count = selectedParticipantIds.size;
+        if (bulkSelectionBar) {
+            bulkSelectionBar.classList.toggle('hidden', count === 0);
+        }
+        if (bulkSelectedCountEl) {
+            bulkSelectedCountEl.textContent = String(count);
+        }
+        if (bulkSelectedEmailBtn) {
+            const label = bulkSelectedEmailBtn.querySelector('[data-bulk-email-label]');
+            if (label) label.textContent = `Gửi email (${count})`;
+        }
+        if (bulkSelectedExportBtn) {
+            const label = bulkSelectedExportBtn.querySelector('[data-bulk-export-label]');
+            if (label) label.textContent = `Xuất Excel (${count})`;
+        }
+        if (bulkSelectedDeleteBtn) {
+            const label = bulkSelectedDeleteBtn.querySelector('[data-bulk-delete-label]');
+            if (label) label.textContent = `Xóa (${count})`;
+        }
+
+        document.querySelectorAll('.participant-select-checkbox').forEach((cb) => {
+            const id = String(cb.dataset.participantId || '');
+            const checked = Boolean(id && selectedParticipantIds.has(id));
+            if (cb.checked !== checked) cb.checked = checked;
+            const row = cb.closest('[data-id]');
+            if (row) row.classList.toggle('ux-row-selected', checked);
+        });
+
+        if (selectAllParticipantsCheckbox) {
+            const state = UX.computePageSelectionState
+                ? UX.computePageSelectionState(selectedParticipantIds, currentPageParticipantIds)
+                : {
+                    totalOnPage: currentPageParticipantIds.length,
+                    allSelected: currentPageParticipantIds.length > 0 && currentPageParticipantIds.every((id) => selectedParticipantIds.has(id)),
+                    isIndeterminate: currentPageParticipantIds.some((id) => selectedParticipantIds.has(id)) && !currentPageParticipantIds.every((id) => selectedParticipantIds.has(id)),
+                };
+            selectAllParticipantsCheckbox.disabled = state.totalOnPage === 0;
+            selectAllParticipantsCheckbox.checked = state.allSelected;
+            selectAllParticipantsCheckbox.indeterminate = state.isIndeterminate;
+        }
+    }
+
+    function clearParticipantSelection() {
+        selectedParticipantIds = new Set();
+        lastToggledParticipantId = null;
+        syncSelectionUI();
+    }
+
+    if (selectAllParticipantsCheckbox) {
+        selectAllParticipantsCheckbox.addEventListener('change', () => {
+            const shouldSelect = selectAllParticipantsCheckbox.checked;
+            currentPageParticipantIds.forEach((id) => {
+                if (shouldSelect) {
+                    selectedParticipantIds.add(id);
+                } else {
+                    selectedParticipantIds.delete(id);
+                }
+            });
+            lastToggledParticipantId = null;
+            syncSelectionUI();
+        });
+    }
+
+    if (bulkClearSelectionBtn) {
+        bulkClearSelectionBtn.addEventListener('click', clearParticipantSelection);
     }
 
     function updatePaginationUI(filteredCount, totalCount, startIdx, endIdx, totalPages) {
@@ -2512,10 +2727,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const allParticipants = Array.isArray(participants) ? participants : [];
         if (allParticipants.length === 0) {
+            currentPageParticipantIds = [];
             updatePaginationUI(0, 0, 0, 0, 1);
             participantsTableBody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="p-8 text-center">
+                    <td colspan="8" class="p-8 text-center">
                         <p class="text-base font-medium text-slate-800">Chưa có đại biểu nào đăng ký cho hội nghị này.</p>
                         <p class="text-sm text-slate-600 mt-1">Chia sẻ đường dẫn đăng ký công khai hoặc kiểm tra lại trạng thái mở đăng ký của hội nghị.</p>
                         <a href="/admin/conferences" class="mt-4 inline-flex items-center px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">
@@ -2535,6 +2751,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                 `;
             }
+            syncSelectionUI();
             return;
         }
 
@@ -2545,10 +2762,11 @@ document.addEventListener('DOMContentLoaded', function() {
         if (currentPage < 1) currentPage = 1;
 
         if (totalFiltered === 0) {
+            currentPageParticipantIds = [];
             updatePaginationUI(0, allParticipants.length, 0, 0, 1);
             participantsTableBody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="p-8 text-center">
+                    <td colspan="8" class="p-8 text-center">
                         <p class="text-base font-medium text-slate-800">Không tìm thấy đại biểu phù hợp với bộ lọc hiện tại.</p>
                         <button type="button" id="reset-participant-filters-btn" class="mt-3 inline-flex items-center px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">
                             Xóa bộ lọc
@@ -2574,18 +2792,23 @@ document.addEventListener('DOMContentLoaded', function() {
                     resetFiltersMobileBtn.addEventListener('click', resetParticipantFilters);
                 }
             }
+            syncSelectionUI();
             return;
         }
 
         const startZero = (currentPage - 1) * pageSize;
         const endZero = Math.min(startZero + pageSize, totalFiltered);
         const pageItems = filtered.slice(startZero, endZero);
+        currentPageParticipantIds = pageItems.map((p) => String(p._id || '')).filter(Boolean);
         updatePaginationUI(totalFiltered, allParticipants.length, startZero + 1, endZero, totalPages);
 
         pageItems.forEach((participant, idx) => {
             const rawParticipantId = participant.displayId || participant.participantId || 'N/A';
             const participantIdToDisplay = UX.highlightMatchHtml ? UX.highlightMatchHtml(rawParticipantId, searchQuery) : escapeHtml(rawParticipantId);
-            const escapedId = escapeHtml(participant._id);
+            const rawId = String(participant._id || '');
+            const escapedId = escapeHtml(rawId);
+            const isSelected = Boolean(rawId && selectedParticipantIds.has(rawId));
+            const selectedRowClass = isSelected ? 'ux-row-selected' : '';
             const escapedName = escapeHtml(participant.name);
             const highlightedName = UX.highlightMatchHtml ? UX.highlightMatchHtml(participant.name, searchQuery) : escapedName;
             const escapedConf = escapeHtml(participant.conferenceCode || 'CONF');
@@ -2623,13 +2846,16 @@ document.addEventListener('DOMContentLoaded', function() {
             const staggerStyle = stagger ? `style="--stagger-i:${staggerIndex}"` : '';
 
             const row = `
-                <tr class="${staggerClass}" ${staggerStyle} data-id="${escapedId}" data-conference="${escapedConf}">
+                <tr class="${staggerClass} ${selectedRowClass}" ${staggerStyle} data-id="${escapedId}" data-conference="${escapedConf}">
+                    <td class="w-9 px-2 py-2 text-center align-middle">
+                        <input type="checkbox" class="participant-select-checkbox h-4 w-4 rounded border-slate-300 accent-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 align-middle" data-participant-id="${escapedId}" ${isSelected ? 'checked' : ''} aria-label="Chọn đại biểu ${escapedName}">
+                    </td>
                     <td class="ux-font-mono px-3 py-2 whitespace-nowrap text-sm font-medium text-slate-900 tabular-nums">${participantIdToDisplay}</td>
-                    <td class="min-w-[168px] px-2.5 py-2 text-sm leading-snug max-w-[200px] min-[1400px]:max-w-[290px]">
+                    <td class="min-w-[156px] px-2 py-2 text-sm leading-snug max-w-[188px] min-[1400px]:max-w-[258px]">
                         <div class="font-medium text-slate-900 break-words">${highlightedName}</div>
                         <div class="ux-sensitive text-xs text-slate-500 break-words"><span class="break-all">${highlightedEmail}</span> · <span class="tabular-nums whitespace-nowrap">${highlightedPhone}</span></div>
                     </td>
-                    <td class="px-2 py-2 text-sm leading-snug max-w-[148px] min-[1400px]:max-w-[200px]">
+                    <td class="px-2 py-2 text-sm leading-snug max-w-[136px] min-[1400px]:max-w-[180px]">
                         <div class="text-slate-700 break-words">${highlightedWorkunit}</div>
                         <div class="text-xs text-slate-500 break-words">${escapedAudience || '-'}</div>
                     </td>
@@ -2658,8 +2884,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     ? `<div class="flex flex-wrap gap-1.5">${logistics.map(item => `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium leading-4 whitespace-nowrap bg-slate-100 text-slate-700 border border-slate-200">${item}</span>`).join('')}</div>`
                     : '';
                 const mobileCard = `
-                    <div class="${staggerClass} p-3 bg-white space-y-2" ${staggerStyle} data-id="${escapedId}" data-conference="${escapedConf}">
+                    <div class="${staggerClass} ${selectedRowClass} p-3 bg-white space-y-2" ${staggerStyle} data-id="${escapedId}" data-conference="${escapedConf}">
                         <div class="flex items-start justify-between gap-2">
+                            <label class="inline-flex items-center justify-center min-w-[32px] min-h-[32px] -ml-1 -mt-0.5 shrink-0 cursor-pointer">
+                                <input type="checkbox" class="participant-select-checkbox h-4 w-4 rounded border-slate-300 accent-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500" data-participant-id="${escapedId}" ${isSelected ? 'checked' : ''} aria-label="Chọn đại biểu ${escapedName}">
+                            </label>
                             <div class="min-w-0 flex-1">
                                 <span class="ux-font-mono inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-800 tabular-nums">${participantIdToDisplay}</span>
                                 <h3 class="mt-1 text-sm font-semibold text-slate-900 break-words">${highlightedName}</h3>
@@ -2688,6 +2917,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         addTableActionListeners();
+        syncSelectionUI();
     }
 
     if (searchInput) {
@@ -2761,6 +2991,35 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function addTableActionListeners() {
+        document.querySelectorAll('.participant-select-checkbox').forEach(checkbox => {
+            checkbox.addEventListener('click', function(event) {
+                const participantId = String(this.dataset.participantId || '');
+                if (!participantId) return;
+                const isChecked = this.checked;
+                if (event.shiftKey && lastToggledParticipantId && currentPageParticipantIds.length > 0) {
+                    const startIdx = currentPageParticipantIds.indexOf(lastToggledParticipantId);
+                    const endIdx = currentPageParticipantIds.indexOf(participantId);
+                    if (startIdx !== -1 && endIdx !== -1) {
+                        const [from, to] = startIdx < endIdx ? [startIdx, endIdx] : [endIdx, startIdx];
+                        for (let i = from; i <= to; i += 1) {
+                            if (isChecked) selectedParticipantIds.add(currentPageParticipantIds[i]);
+                            else selectedParticipantIds.delete(currentPageParticipantIds[i]);
+                        }
+                    } else if (isChecked) {
+                        selectedParticipantIds.add(participantId);
+                    } else {
+                        selectedParticipantIds.delete(participantId);
+                    }
+                } else if (isChecked) {
+                    selectedParticipantIds.add(participantId);
+                } else {
+                    selectedParticipantIds.delete(participantId);
+                }
+                lastToggledParticipantId = participantId;
+                syncSelectionUI();
+            });
+        });
+
         document.querySelectorAll('.send-email-btn').forEach(button => {
             button.addEventListener('click', function() {
                 if (this.disabled) return;
@@ -2790,7 +3049,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const row = this.closest('[data-id]');
                 if (!row) return;
                 const participantId = row.dataset.id;
-                const participantName = this.dataset.name || row.querySelector('td:nth-child(2)')?.textContent.trim() || '';
+                const participantName = this.dataset.name || row.querySelector('td:nth-child(3)')?.textContent.trim() || '';
                 const participantObj = currentParticipants.find(p => String(p._id) === String(participantId));
                 confirmAndDeleteParticipant(participantId, participantName, {
                     displayId: (participantObj && (participantObj.displayId || participantObj.participantId)) || this.dataset.displayId || '',
@@ -2909,6 +3168,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 const result = await response.json();
                 if (result.success) {
                     cleanup();
+                    selectedParticipantIds.delete(String(participantId));
+                    syncSelectionUI();
                     document.querySelectorAll(`[data-id="${participantId}"]`).forEach((el) => el.classList.add('ux-row-deleting'));
                     showAdminAlert('Đã xóa đại biểu thành công.', 'success');
                     setTimeout(() => fetchDashboardData(conferenceSelect.value, { silent: true }), 240);
@@ -3221,6 +3482,40 @@ document.addEventListener('DOMContentLoaded', function() {
         bulkEmailResultSummaryEl.classList.remove('hidden');
     }
 
+    function prepareBulkEmailModal({ targetParticipants, messageText }) {
+        const pendingCount = targetParticipants.length;
+        bulkEmailPendingCount = pendingCount;
+        bulkEmailTargetList = targetParticipants.map((p) => ({
+            id: String(p._id),
+            name: p.name || 'Không rõ tên',
+            email: p.email || ''
+        }));
+        bulkEmailFailedItems = [];
+        bulkEmailCancelRequested = false;
+        bulkEmailModalMessage.textContent = messageText;
+        if (bulkEmailPreviewEl) {
+            const sampleRecipients = targetParticipants.slice(0, 3).map((p) => {
+                const displayEmail = privacyMasked
+                    ? (UX.maskEmailAddress ? UX.maskEmailAddress(p.email) : '••••••')
+                    : (p.email || '-');
+                return `<li class="truncate">${escapeHtml(p.name || 'Không rõ tên')} — <span class="text-slate-600">${escapeHtml(displayEmail)}</span></li>`;
+            }).join('');
+            const remaining = pendingCount - Math.min(3, pendingCount);
+            bulkEmailPreviewEl.innerHTML = `<p class="font-semibold text-slate-800">Người nhận mẫu (${Math.min(3, pendingCount)}/${pendingCount}):</p><ul class="list-disc pl-4 space-y-0.5">${sampleRecipients}</ul>${remaining > 0 ? `<p class="text-slate-500">... và ${remaining} đại biểu khác.</p>` : ''}`;
+            bulkEmailPreviewEl.classList.remove('hidden');
+        }
+        if (bulkEmailProgressEl) bulkEmailProgressEl.classList.add('hidden');
+        if (bulkEmailProgressTextEl) bulkEmailProgressTextEl.textContent = '';
+        setBulkEmailProgressBar(0);
+        if (bulkEmailResultSummaryEl) bulkEmailResultSummaryEl.classList.add('hidden');
+        if (retryFailedBulkEmailsBtn) retryFailedBulkEmailsBtn.classList.add('hidden');
+        if (confirmBulkEmailBtn) confirmBulkEmailBtn.classList.remove('hidden');
+        if (cancelBulkEmailBtn) cancelBulkEmailBtn.textContent = 'Hủy';
+        setModalInlineError(bulkEmailModalErrorEl, '');
+        bulkEmailDefaultConfirmLabel = `Gửi ${pendingCount} Email`;
+        confirmBulkEmailBtn.textContent = bulkEmailDefaultConfirmLabel;
+    }
+
     if (sendBulkEmailsBtn) {
         sendBulkEmailsBtn.addEventListener('click', () => {
             const selectedConference = conferenceSelect.value;
@@ -3239,40 +3534,200 @@ document.addEventListener('DOMContentLoaded', function() {
             const selectedConferenceName = (selectedOption
                 ? selectedOption.text.replace(' (Đang mở)', '').trim()
                 : '') || (currentConferences.find(c => c.code === selectedConference)?.name) || selectedConference;
-            bulkEmailPendingCount = pendingCount;
-            bulkEmailTargetList = pendingParticipants.map((p) => ({
-                id: String(p._id),
-                name: p.name || 'Không rõ tên',
-                email: p.email || ''
-            }));
-            bulkEmailFailedItems = [];
-            bulkEmailCancelRequested = false;
-            bulkEmailModalMessage.textContent = `Gửi email xác nhận tới ${pendingCount}/${totalCount} đại biểu chưa nhận email của hội nghị "${selectedConferenceName}" (${selectedConference})?`;
-            if (bulkEmailPreviewEl) {
-                const sampleRecipients = pendingParticipants.slice(0, 3).map((p) => {
-                    const displayEmail = privacyMasked
-                        ? (UX.maskEmailAddress ? UX.maskEmailAddress(p.email) : '••••••')
-                        : (p.email || '-');
-                    return `<li class="truncate">${escapeHtml(p.name || 'Không rõ tên')} — <span class="text-slate-600">${escapeHtml(displayEmail)}</span></li>`;
-                }).join('');
-                const remaining = pendingCount - Math.min(3, pendingCount);
-                bulkEmailPreviewEl.innerHTML = `<p class="font-semibold text-slate-800">Người nhận mẫu (${Math.min(3, pendingCount)}/${pendingCount}):</p><ul class="list-disc pl-4 space-y-0.5">${sampleRecipients}</ul>${remaining > 0 ? `<p class="text-slate-500">... và ${remaining} đại biểu khác.</p>` : ''}`;
-                bulkEmailPreviewEl.classList.remove('hidden');
-            }
-            if (bulkEmailProgressEl) bulkEmailProgressEl.classList.add('hidden');
-            if (bulkEmailProgressTextEl) bulkEmailProgressTextEl.textContent = '';
-            setBulkEmailProgressBar(0);
-            if (bulkEmailResultSummaryEl) bulkEmailResultSummaryEl.classList.add('hidden');
-            if (retryFailedBulkEmailsBtn) retryFailedBulkEmailsBtn.classList.add('hidden');
-            if (confirmBulkEmailBtn) confirmBulkEmailBtn.classList.remove('hidden');
-            if (cancelBulkEmailBtn) cancelBulkEmailBtn.textContent = 'Hủy';
-            setModalInlineError(bulkEmailModalErrorEl, '');
-            bulkEmailDefaultConfirmLabel = `Gửi ${pendingCount} Email`;
-            confirmBulkEmailBtn.textContent = bulkEmailDefaultConfirmLabel;
+            prepareBulkEmailModal({
+                targetParticipants: pendingParticipants,
+                messageText: `Gửi email xác nhận tới ${pendingCount}/${totalCount} đại biểu chưa nhận email của hội nghị "${selectedConferenceName}" (${selectedConference})?`
+            });
             if (window.adminModal) {
                 window.adminModal.open(bulkEmailModal, sendBulkEmailsBtn);
             } else {
                 bulkEmailModal.classList.remove('hidden');
+            }
+        });
+    }
+
+    if (bulkSelectedEmailBtn) {
+        bulkSelectedEmailBtn.addEventListener('click', () => {
+            const selectedConference = conferenceSelect.value;
+            if (!selectedConference || selectedConference === 'all') {
+                showAdminAlert('Vui lòng chọn một hội nghị cụ thể trước khi gửi email.', 'warning');
+                return;
+            }
+            const selectedList = currentParticipants.filter((p) => selectedParticipantIds.has(String(p._id)));
+            if (selectedList.length === 0) {
+                showAdminAlert('Vui lòng chọn ít nhất một đại biểu.', 'warning');
+                return;
+            }
+            const pendingSelected = selectedList.filter((p) => !p.emailSent);
+            if (pendingSelected.length === 0) {
+                showAdminAlert(`Tất cả ${selectedList.length} đại biểu đã chọn đều đã nhận email trước đó. Dùng nút "Gửi lại" trên từng dòng nếu cần gửi lại.`, 'info');
+                return;
+            }
+            const alreadySentCount = selectedList.length - pendingSelected.length;
+            const skipNote = alreadySentCount > 0 ? ` (bỏ qua ${alreadySentCount} đại biểu đã gửi trước đó)` : '';
+            prepareBulkEmailModal({
+                targetParticipants: pendingSelected,
+                messageText: `Gửi email xác nhận tới ${pendingSelected.length} đại biểu đã chọn${skipNote}?`
+            });
+            if (window.adminModal) {
+                window.adminModal.open(bulkEmailModal, bulkSelectedEmailBtn);
+            } else {
+                bulkEmailModal.classList.remove('hidden');
+            }
+        });
+    }
+
+    if (bulkSelectedExportBtn) {
+        bulkSelectedExportBtn.addEventListener('click', () => {
+            const selectedConference = conferenceSelect.value;
+            const exportInfo = UX.buildSelectedExportUrl
+                ? UX.buildSelectedExportUrl(selectedConference, selectedParticipantIds, 200)
+                : {
+                    url: `/admin/export?conferenceCode=${encodeURIComponent(selectedConference || 'all')}&ids=${encodeURIComponent(Array.from(selectedParticipantIds).join(','))}`,
+                    validIds: Array.from(selectedParticipantIds),
+                    totalValidCount: selectedParticipantIds.size,
+                    truncated: false,
+                };
+            if (!exportInfo.validIds.length) {
+                showAdminAlert('Vui lòng chọn ít nhất một đại biểu hợp lệ để xuất Excel.', 'warning');
+                return;
+            }
+            if (exportInfo.truncated) {
+                showAdminAlert(`Giới hạn xuất tối đa ${exportInfo.validIds.length} đại biểu mỗi lần chọn (đang tải ${exportInfo.validIds.length}/${exportInfo.totalValidCount}).`, 'warning', 6000);
+            } else {
+                showAdminAlert(`Đang chuẩn bị tệp Excel cho ${exportInfo.validIds.length} đại biểu đã chọn...`, 'info', 4000);
+            }
+            window.location.href = exportInfo.url;
+        });
+    }
+
+    const closeBulkDeleteModal = () => {
+        if (isBulkDeleting) return;
+        setModalInlineError(bulkDeleteModalErrorEl, '');
+        if (bulkDeleteProgressEl) bulkDeleteProgressEl.classList.add('hidden');
+        if (window.adminModal) {
+            window.adminModal.close(bulkDeleteModal);
+        } else if (bulkDeleteModal) {
+            bulkDeleteModal.classList.add('hidden');
+        }
+    };
+
+    if (bulkSelectedDeleteBtn && bulkDeleteModal) {
+        bulkSelectedDeleteBtn.addEventListener('click', () => {
+            const selectedList = currentParticipants.filter((p) => selectedParticipantIds.has(String(p._id)));
+            if (selectedList.length === 0) {
+                showAdminAlert('Vui lòng chọn ít nhất một đại biểu để xóa.', 'warning');
+                return;
+            }
+            bulkDeleteTargetList = selectedList.map((p) => ({
+                id: String(p._id),
+                name: p.name || 'Không rõ tên',
+                displayId: p.displayId || p.participantId || 'N/A',
+            }));
+            const total = bulkDeleteTargetList.length;
+            if (bulkDeleteModalMessage) {
+                bulkDeleteModalMessage.textContent = `Bạn có chắc chắn muốn xóa ${total} đại biểu đã chọn?`;
+            }
+            if (bulkDeletePreviewEl) {
+                const sampleItems = bulkDeleteTargetList.slice(0, 5).map((item) => (
+                    `<li class="truncate"><span class="ux-font-mono font-semibold text-slate-800">${escapeHtml(item.displayId)}</span> — ${escapeHtml(item.name)}</li>`
+                )).join('');
+                const remaining = total - Math.min(5, total);
+                bulkDeletePreviewEl.innerHTML = `<p class="font-semibold text-slate-800">Danh sách đại biểu sẽ xóa (${Math.min(5, total)}/${total}):</p><ul class="list-disc pl-4 space-y-0.5">${sampleItems}</ul>${remaining > 0 ? `<p class="text-slate-500">... và ${remaining} đại biểu khác.</p>` : ''}`;
+                bulkDeletePreviewEl.classList.remove('hidden');
+            }
+            if (bulkDeleteProgressEl) {
+                bulkDeleteProgressEl.textContent = '';
+                bulkDeleteProgressEl.classList.add('hidden');
+            }
+            setModalInlineError(bulkDeleteModalErrorEl, '');
+            if (confirmBulkDeleteBtn) {
+                confirmBulkDeleteBtn.disabled = false;
+                confirmBulkDeleteBtn.classList.remove('hidden');
+                confirmBulkDeleteBtn.textContent = `Xóa ${total} đại biểu`;
+            }
+            if (cancelBulkDeleteBtn) cancelBulkDeleteBtn.textContent = 'Hủy';
+            if (window.adminModal) {
+                window.adminModal.open(bulkDeleteModal, bulkSelectedDeleteBtn);
+            } else {
+                bulkDeleteModal.classList.remove('hidden');
+            }
+        });
+    }
+
+    [closeBulkDeleteModalBtn, cancelBulkDeleteBtn].forEach((btn) => {
+        if (btn) btn.addEventListener('click', closeBulkDeleteModal);
+    });
+
+    if (confirmBulkDeleteBtn) {
+        confirmBulkDeleteBtn.addEventListener('click', async () => {
+            if (isBulkDeleting || bulkDeleteTargetList.length === 0) return;
+            const targets = bulkDeleteTargetList.slice();
+            const total = targets.length;
+            isBulkDeleting = true;
+            if (bulkDeleteModal) bulkDeleteModal.dataset.staticBackdrop = 'true';
+            confirmBulkDeleteBtn.disabled = true;
+            confirmBulkDeleteBtn.innerHTML = `${spinnerSvg}Đang xóa...`;
+            if (cancelBulkDeleteBtn) cancelBulkDeleteBtn.disabled = true;
+            if (closeBulkDeleteModalBtn) closeBulkDeleteModalBtn.disabled = true;
+            setModalInlineError(bulkDeleteModalErrorEl, '');
+
+            let deletedCount = 0;
+            const failedNames = [];
+            const deletedIds = [];
+
+            try {
+                for (let i = 0; i < total; i += 1) {
+                    const item = targets[i];
+                    if (bulkDeleteProgressEl) {
+                        bulkDeleteProgressEl.textContent = `Đang xóa ${i + 1}/${total} đại biểu...`;
+                        bulkDeleteProgressEl.classList.remove('hidden');
+                    }
+                    try {
+                        const response = await fetch(`/admin/api/participants/${encodeURIComponent(item.id)}`, {
+                            method: 'DELETE'
+                        });
+                        const result = await response.json().catch(() => ({}));
+                        if (response.ok && result.success) {
+                            deletedCount += 1;
+                            deletedIds.push(item.id);
+                            selectedParticipantIds.delete(item.id);
+                            const safeRowId = window.CSS && typeof CSS.escape === 'function'
+                                ? CSS.escape(item.id)
+                                : item.id.replace(/"/g, '\\"');
+                            document.querySelectorAll(`[data-id="${safeRowId}"]`).forEach((el) => el.classList.add('ux-row-deleting'));
+                        } else {
+                            failedNames.push(item.name);
+                        }
+                    } catch (_) {
+                        failedNames.push(item.name);
+                    }
+                }
+            } finally {
+                isBulkDeleting = false;
+                if (bulkDeleteModal) delete bulkDeleteModal.dataset.staticBackdrop;
+                confirmBulkDeleteBtn.disabled = false;
+                if (cancelBulkDeleteBtn) cancelBulkDeleteBtn.disabled = false;
+                if (closeBulkDeleteModalBtn) closeBulkDeleteModalBtn.disabled = false;
+                if (bulkDeleteProgressEl) bulkDeleteProgressEl.classList.add('hidden');
+                syncSelectionUI();
+
+                if (deletedIds.length > 0) {
+                    fetchDashboardData(conferenceSelect.value, { silent: true });
+                }
+
+                if (failedNames.length === 0) {
+                    closeBulkDeleteModal();
+                    showAdminAlert(`Đã xóa thành công ${deletedCount} đại biểu.`, 'success');
+                } else {
+                    const sampleFailed = failedNames.slice(0, 3).join(', ');
+                    const moreFailed = failedNames.length > 3 ? ` và ${failedNames.length - 3} người khác` : '';
+                    const errText = `Đã xóa ${deletedCount}/${total} đại biểu. Không thể xóa ${failedNames.length} đại biểu (${sampleFailed}${moreFailed}).`;
+                    setModalInlineError(bulkDeleteModalErrorEl, errText);
+                    if (confirmBulkDeleteBtn) confirmBulkDeleteBtn.classList.add('hidden');
+                    if (cancelBulkDeleteBtn) cancelBulkDeleteBtn.textContent = 'Đóng';
+                    showAdminAlert(errText, 'warning', 8000);
+                }
             }
         });
     }
@@ -4023,6 +4478,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Gắn listener cho các dòng SSR ngay khi khởi tạo
     addTableActionListeners();
+    syncSelectionUI();
 
     // Initial fetch based on selected conference (if any)
     if (conferenceSelect && conferenceSelect.value) {

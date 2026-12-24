@@ -561,10 +561,36 @@ exports.showDashboard = async (req, res) => {
 };
 
 // Export participants to Excel
+const MAX_EXPORT_PARTICIPANT_IDS = 500;
+const OBJECT_ID_HEX_REGEX = /^[a-f\d]{24}$/i;
+
 exports.exportToExcel = async (req, res) => {
   try {
     const conferenceCode = req.query.conferenceCode || 'all';
     const query = conferenceCode !== 'all' ? { conferenceCode } : {};
+
+    const rawIds = req.query.ids;
+    if (rawIds !== undefined && rawIds !== null && String(rawIds).trim() !== '') {
+      const idTokens = (Array.isArray(rawIds) ? rawIds : String(rawIds).split(','))
+        .map(item => String(item || '').trim())
+        .filter(Boolean);
+      const seen = new Set();
+      const validIds = [];
+      for (const id of idTokens) {
+        if (!OBJECT_ID_HEX_REGEX.test(id) || seen.has(id)) continue;
+        seen.add(id);
+        validIds.push(id);
+        if (validIds.length >= MAX_EXPORT_PARTICIPANT_IDS) break;
+      }
+
+      if (validIds.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: 'Danh sách đại biểu cần xuất Excel không hợp lệ.'
+        });
+      }
+      query._id = { $in: validIds };
+    }
 
     const participants = await Participant.find(query).sort({ registrationDate: -1 });
     const conference = conferenceCode !== 'all' && typeof Conference.findOne === 'function'

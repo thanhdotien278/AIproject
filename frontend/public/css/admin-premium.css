@@ -1142,6 +1142,54 @@ body.admin-shell {
   }
 }
 
+/* Contextual Multi-Row Bulk Selection Bar & Selected Row Surface (F11) */
+@keyframes ux-bulk-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ux-bulk-bar {
+  background-color: var(--ux-teal-soft-bg);
+  border-bottom: 1px solid var(--ux-teal-soft-border);
+  color: var(--ux-teal-soft-text);
+  animation: ux-bulk-bar-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ux-row-selected {
+  background-color: var(--ux-accent-soft) !important;
+  transition: background-color 160ms ease;
+}
+
+.participant-select-checkbox,
+#select-all-participants-checkbox {
+  accent-color: var(--ux-accent);
+  cursor: pointer;
+}
+
+[data-theme="dark"] .ux-bulk-bar {
+  background-color: var(--ux-teal-soft-bg) !important;
+  border-color: var(--ux-teal-soft-border) !important;
+  color: var(--ux-teal-soft-text) !important;
+}
+
+[data-theme="dark"] .ux-bulk-bar .ux-btn-danger-outline {
+  background-color: var(--ux-bg-elevated);
+  border-color: var(--ux-danger-border);
+  color: var(--ux-danger-text);
+}
+
+[data-theme="dark"] .ux-bulk-bar .ux-btn-danger-outline:hover:not(:disabled) {
+  background-color: var(--ux-danger-hover-bg);
+  border-color: var(--ux-danger);
+  color: var(--ux-danger-hover-text);
+}
+
 /* Cố định độ rộng nút Gửi Email / Đã gửi trong bảng để cột nút Xóa thẳng hàng dọc */
 #participants-table-body .send-email-btn {
   min-width: 84px;
@@ -1223,6 +1271,13 @@ body.admin-shell {
   #participants-page-size,
   #reset-filters-btn,
   #kpi-pending-email-btn {
+    min-height: 44px;
+  }
+
+  #bulk-clear-selection-btn,
+  #bulk-selected-email-btn,
+  #bulk-selected-export-btn,
+  #bulk-selected-delete-btn {
     min-height: 44px;
   }
 

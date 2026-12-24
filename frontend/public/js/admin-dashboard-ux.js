@@ -673,6 +673,116 @@
     };
   }
 
+  function compareParticipants(a, b, sortBy, sortDir) {
+    if (!sortBy || (sortDir !== 'asc' && sortDir !== 'desc')) return 0;
+    const factor = sortDir === 'asc' ? 1 : -1;
+    const left = a || {};
+    const right = b || {};
+
+    if (sortBy === 'displayId' || sortBy === 'code') {
+      const idA = String(left.displayId || left.participantId || '').trim();
+      const idB = String(right.displayId || right.participantId || '').trim();
+      return idA.localeCompare(idB, 'vi', { numeric: true, sensitivity: 'base' }) * factor;
+    }
+
+    if (sortBy === 'registrationTime' || sortBy === 'date') {
+      const timeA = new Date(left.registrationTime || left.registrationDate || left.createdAt || 0).getTime() || 0;
+      const timeB = new Date(right.registrationTime || right.registrationDate || right.createdAt || 0).getTime() || 0;
+      return (timeA - timeB) * factor;
+    }
+
+    if (sortBy === 'name') {
+      const nameA = String(left.name || '').trim();
+      const nameB = String(right.name || '').trim();
+      return nameA.localeCompare(nameB, 'vi', { sensitivity: 'base' }) * factor;
+    }
+
+    if (sortBy === 'workunit') {
+      const unitA = String(left.workunit || '').trim();
+      const unitB = String(right.workunit || '').trim();
+      return unitA.localeCompare(unitB, 'vi', { sensitivity: 'base' }) * factor;
+    }
+
+    return 0;
+  }
+
+  function pruneSelectedIds(selectedIds, participants) {
+    const validIds = new Set(
+      (Array.isArray(participants) ? participants : [])
+        .map((p) => (p && p._id != null ? String(p._id) : ''))
+        .filter(Boolean)
+    );
+    const next = new Set();
+    if (!selectedIds) return next;
+    const iterable = selectedIds instanceof Set
+      ? selectedIds
+      : (Array.isArray(selectedIds) ? selectedIds : []);
+    for (const rawId of iterable) {
+      const id = String(rawId == null ? '' : rawId);
+      if (id && validIds.has(id)) {
+        next.add(id);
+      }
+    }
+    return next;
+  }
+
+  function computePageSelectionState(selectedIds, pageParticipants) {
+    const selectedSet = selectedIds instanceof Set
+      ? selectedIds
+      : new Set(Array.isArray(selectedIds) ? selectedIds.map(String) : []);
+    const pageIds = (Array.isArray(pageParticipants) ? pageParticipants : [])
+      .map((p) => {
+        if (typeof p === 'string') return p;
+        return p && p._id != null ? String(p._id) : '';
+      })
+      .filter(Boolean);
+    let selectedOnPage = 0;
+    for (let i = 0; i < pageIds.length; i += 1) {
+      if (selectedSet.has(pageIds[i])) selectedOnPage += 1;
+    }
+    const totalOnPage = pageIds.length;
+    const allSelected = totalOnPage > 0 && selectedOnPage === totalOnPage;
+    const someSelected = selectedOnPage > 0;
+    return {
+      totalOnPage,
+      selectedOnPage,
+      allSelected,
+      someSelected,
+      isIndeterminate: someSelected && !allSelected,
+    };
+  }
+
+  function buildSelectedExportUrl(conferenceCode, selectedIds, maxIds = 200) {
+    const safeMax = Math.max(1, Math.floor(Number(maxIds) || 200));
+    const seen = new Set();
+    const validIds = [];
+    const iterable = selectedIds instanceof Set
+      ? selectedIds
+      : (Array.isArray(selectedIds) ? selectedIds : []);
+    for (const rawId of iterable) {
+      const id = String(rawId == null ? '' : rawId).trim();
+      if (!/^[a-f\d]{24}$/i.test(id) || seen.has(id)) continue;
+      seen.add(id);
+      validIds.push(id);
+    }
+    const truncated = validIds.length > safeMax;
+    const exportedIds = truncated ? validIds.slice(0, safeMax) : validIds;
+    const params = [];
+    const code = String(conferenceCode || '').trim();
+    if (code) {
+      params.push(`conferenceCode=${encodeURIComponent(code)}`);
+    }
+    if (exportedIds.length > 0) {
+      params.push(`ids=${encodeURIComponent(exportedIds.join(','))}`);
+    }
+    return {
+      url: `/admin/export${params.length ? '?' + params.join('&') : ''}`,
+      validIds: exportedIds,
+      totalValidCount: validIds.length,
+      truncated,
+    };
+  }
+
   return {
     THEME_STORAGE_KEY,
     maskEmailAddress,
@@ -694,5 +804,9 @@
     formatSyncTime,
     computeConferenceOpsStatus,
     computeRegistrationMomentum,
+    compareParticipants,
+    pruneSelectedIds,
+    computePageSelectionState,
+    buildSelectedExportUrl,
   };
 });
