@@ -1131,7 +1131,33 @@ body.admin-shell {
   min-height: 36px;
 }
 
+/* Horizontal scroll strips for mobile KPIs and toolbar actions (F7) */
+.ux-kpi-strip,
+.ux-mobile-scroll-strip {
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ux-border-strong) transparent;
+}
+
+.ux-mobile-scroll-strip > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ux-kpi-strip::-webkit-scrollbar,
+.ux-mobile-scroll-strip::-webkit-scrollbar {
+  height: 4px;
+}
+
+.ux-kpi-strip::-webkit-scrollbar-thumb,
+.ux-mobile-scroll-strip::-webkit-scrollbar-thumb {
+  background-color: var(--ux-border-strong);
+  border-radius: 9999px;
+}
+
 @media (max-width: 639px), (pointer: coarse) {
+  .ux-kpi-card,
   .ux-tab-btn,
   .ux-chip,
   #prev-page-btn,
