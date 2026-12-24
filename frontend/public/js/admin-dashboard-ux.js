@@ -385,6 +385,242 @@
     return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   }
 
+  function parseValidDate(input) {
+    if (!input) return null;
+    const d = input instanceof Date ? input : new Date(input);
+    return Number.isNaN(d.getTime()) ? null : d;
+  }
+
+  function deriveLegacyAvailableFromAt(startDate, availableFromTime) {
+    const start = parseValidDate(startDate);
+    const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(availableFromTime || '').trim());
+    if (!start || !match) return null;
+    const minutes = Number(match[1]) * 60 + Number(match[2]);
+    // Match backend/services/qrConfigTime.js (UTC+7 Vietnam local schedule)
+    const vietnamOffsetMs = 7 * 60 * 60 * 1000;
+    return new Date(
+      Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate(), 0, minutes, 0, 0) - vietnamOffsetMs
+    );
+  }
+
+  function formatQrWindowRange(fromDate, untilDate) {
+    if (!fromDate || !untilDate) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    const sameDay =
+      fromDate.getFullYear() === untilDate.getFullYear() &&
+      fromDate.getMonth() === untilDate.getMonth() &&
+      fromDate.getDate() === untilDate.getDate();
+    const fromTime = `${pad(fromDate.getHours())}:${pad(fromDate.getMinutes())}`;
+    const untilTime = `${pad(untilDate.getHours())}:${pad(untilDate.getMinutes())}`;
+    if (sameDay) {
+      return `${fromTime}–${untilTime} ${pad(fromDate.getDate())}/${pad(fromDate.getMonth() + 1)}/${fromDate.getFullYear()}`;
+    }
+    return `${pad(fromDate.getDate())}/${pad(fromDate.getMonth() + 1)} ${fromTime} – ${pad(untilDate.getDate())}/${pad(untilDate.getMonth() + 1)} ${untilTime}`;
+  }
+
+  function computeConferenceOpsStatus(conference, nowInput) {
+    const conf = conference || null;
+    const now = parseValidDate(nowInput) || new Date();
+    const nowMs = now.getTime();
+    const qrConfig = (conf && conf.qrConfig && typeof conf.qrConfig === 'object') ? conf.qrConfig : {};
+
+    const rawTtl = Number(qrConfig.rotationTtlSeconds);
+    const rotationTtlSeconds = Number.isFinite(rawTtl) && rawTtl > 0 ? Math.round(rawTtl) : 30;
+    const rawDuration = Number(qrConfig.availableDurationMinutes);
+    const availableDurationMinutes = Number.isFinite(rawDuration) && rawDuration > 0 ? rawDuration : 30;
+
+    const availableFromAt =
+      parseValidDate(qrConfig.availableFromAt) ||
+      deriveLegacyAvailableFromAt(conf && conf.startDate, qrConfig.availableFromTime);
+    const availableUntilAt = availableFromAt
+      ? new Date(availableFromAt.getTime() + availableDurationMinutes * 60 * 1000)
+      : null;
+    const windowText = formatQrWindowRange(availableFromAt, availableUntilAt);
+
+    let qr;
+    if (!conf || conf.isActive === false) {
+      qr = {
+        state: 'closed',
+        label: 'Cổng ĐK đã đóng',
+        tone: 'muted',
+        title: windowText
+          ? `Cổng đăng ký hội nghị đang đóng · Khung QR: ${windowText}`
+          : 'Cổng đăng ký hội nghị đang đóng',
+      };
+    } else if (qrConfig.enabled === false || qrConfig.dynamicEnabled === false) {
+      qr = {
+        state: 'static',
+        label: 'QR tĩnh · Đang mở',
+        tone: 'teal',
+        title: 'Mã QR tĩnh đang mở đăng ký',
+      };
+    } else if (!availableFromAt || !availableUntilAt) {
+      qr = {
+        state: 'open_no_window',
+        label: `QR động ${rotationTtlSeconds}s · Đang mở`,
+        tone: 'teal',
+        title: `Mã QR động tự xoay mỗi ${rotationTtlSeconds} giây`,
+      };
+    } else if (nowMs < availableFromAt.getTime()) {
+      qr = {
+        state: 'upcoming',
+        label: `QR động ${rotationTtlSeconds}s · Chưa đến giờ`,
+        tone: 'amber',
+        title: `Khung hiệu lực QR: ${windowText} · Xoay mỗi ${rotationTtlSeconds}s`,
+      };
+    } else if (nowMs > availableUntilAt.getTime()) {
+      qr = {
+        state: 'expired',
+        label: `QR động ${rotationTtlSeconds}s · Đã hết giờ`,
+        tone: 'red',
+        title: `Khung hiệu lực QR đã kết thúc (${windowText}) · Xoay mỗi ${rotationTtlSeconds}s`,
+      };
+    } else {
+      qr = {
+        state: 'active',
+        label: `QR động ${rotationTtlSeconds}s · Đang hiệu lực`,
+        tone: 'emerald',
+        title: `Khung hiệu lực QR: ${windowText} · Xoay mỗi ${rotationTtlSeconds}s`,
+      };
+    }
+
+    const requireWifi = Boolean(qrConfig.requireWifi);
+    const wifiName = String(qrConfig.wifiName || '').trim();
+    const allowedIps = Array.isArray(qrConfig.allowedIps)
+      ? qrConfig.allowedIps.map((ip) => String(ip || '').trim()).filter(Boolean)
+      : [];
+
+    const wifi = requireWifi
+      ? {
+          enabled: true,
+          tone: 'teal',
+          label: wifiName
+            ? `Lọc Wi-Fi: ${wifiName}`
+            : allowedIps.length > 0
+              ? `Lọc IP/Wi-Fi: Đang bật (${allowedIps.length} dải)`
+              : 'Lọc IP/Wi-Fi: Đang bật',
+          title: `Chỉ cho phép check-in qua Wi-Fi/IP nội bộ${wifiName ? ` (${wifiName})` : ''}${allowedIps.length > 0 ? ` · ${allowedIps.join(', ')}` : ' · Dải IP nội bộ mặc định'}`,
+          wifiName,
+          allowedIpCount: allowedIps.length,
+        }
+      : {
+          enabled: false,
+          tone: 'muted',
+          label: 'Lọc IP/Wi-Fi: Mở tự do',
+          title: 'Không giới hạn Wi-Fi/IP nội bộ — đại biểu có thể quét bằng 4G/5G hoặc mạng ngoài',
+          wifiName: '',
+          allowedIpCount: 0,
+        };
+
+    return {
+      qr: {
+        ...qr,
+        rotationTtlSeconds,
+        availableFromAt,
+        availableUntilAt,
+        windowText,
+      },
+      wifi,
+    };
+  }
+
+  function computeRegistrationMomentum(participants, conference, nowInput, totalOverride) {
+    const list = Array.isArray(participants) ? participants : [];
+    const total =
+      totalOverride !== undefined && totalOverride !== null && Number.isFinite(Number(totalOverride))
+        ? Math.max(0, Math.round(Number(totalOverride)))
+        : list.length;
+
+    const conf = conference || null;
+    const expected = Number(conf && conf.expectedParticipants);
+    const maxAttendees = Number(conf && conf.maxAttendees);
+
+    let target = 0;
+    let targetKind = null;
+    let targetUnit = '';
+    let overflowLabel = '';
+    if (Number.isFinite(expected) && expected > 0) {
+      target = Math.round(expected);
+      targetKind = 'expected';
+      targetUnit = 'dự kiến';
+      overflowLabel = 'Vượt dự kiến';
+    } else if (Number.isFinite(maxAttendees) && maxAttendees > 0) {
+      target = Math.round(maxAttendees);
+      targetKind = 'max';
+      targetUnit = 'tối đa';
+      overflowLabel = 'Vượt tối đa';
+    }
+
+    const hasCapacityTarget = target > 0;
+    const capacityPct = hasCapacityTarget ? Math.round((total / target) * 100) : 0;
+    const barPct = hasCapacityTarget ? Math.min(100, Math.max(0, capacityPct)) : 0;
+    const isOverflow = hasCapacityTarget && total > target;
+    const capacityLabel = hasCapacityTarget ? `${total} / ${target} ${targetUnit} (${capacityPct}%)` : '';
+    const capacityTitle = hasCapacityTarget
+      ? (isOverflow
+          ? `Đã vượt mức ${targetUnit} ${total - target} đại biểu`
+          : `Còn ${Math.max(0, target - total)} chỗ so với mức ${targetUnit}`)
+      : '';
+
+    const now = parseValidDate(nowInput) || new Date();
+    const nowMs = now.getTime();
+    const thirtyMinMs = 30 * 60 * 1000;
+    let recent30mCount = 0;
+    let todayCount = 0;
+
+    for (let i = 0; i < list.length; i += 1) {
+      const p = list[i];
+      if (!p) continue;
+      const d = parseValidDate(p.registrationTime || p.registrationDate || p.createdAt);
+      if (!d) continue;
+      const diffMs = nowMs - d.getTime();
+      if (diffMs >= 0 && diffMs <= thirtyMinMs) {
+        recent30mCount += 1;
+      }
+      if (
+        d.getTime() <= nowMs &&
+        d.getFullYear() === now.getFullYear() &&
+        d.getMonth() === now.getMonth() &&
+        d.getDate() === now.getDate()
+      ) {
+        todayCount += 1;
+      }
+    }
+
+    let momentumState = 'idle';
+    let momentumLabel = 'Chưa có đăng ký mới hôm nay';
+    let momentumTitle = 'Chưa ghi nhận lượt đăng ký mới trong ngày hôm nay';
+    if (recent30mCount > 0) {
+      momentumState = 'active';
+      momentumLabel = `+${recent30mCount} trong 30 phút qua`;
+      momentumTitle = todayCount > recent30mCount
+        ? `+${recent30mCount} trong 30 phút qua · Hôm nay: +${todayCount}`
+        : `+${recent30mCount} đại biểu đăng ký trong 30 phút qua`;
+    } else if (todayCount > 0) {
+      momentumState = 'today';
+      momentumLabel = `Hôm nay: +${todayCount}`;
+      momentumTitle = `Có ${todayCount} đại biểu đăng ký trong hôm nay`;
+    }
+
+    return {
+      total,
+      hasCapacityTarget,
+      target,
+      targetKind,
+      capacityPct,
+      barPct,
+      isOverflow,
+      overflowLabel: isOverflow ? overflowLabel : '',
+      capacityLabel,
+      capacityTitle,
+      recent30mCount,
+      todayCount,
+      momentumState,
+      momentumLabel,
+      momentumTitle,
+    };
+  }
+
   return {
     THEME_STORAGE_KEY,
     maskEmailAddress,
@@ -403,5 +639,7 @@
     resolveSafeLoginUrl,
     classifyDashboardFetchError,
     formatSyncTime,
+    computeConferenceOpsStatus,
+    computeRegistrationMomentum,
   };
 });

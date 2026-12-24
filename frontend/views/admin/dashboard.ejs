@@ -34,6 +34,136 @@
   const orgInternalLabel = dashboardOrgBrand.internalLabel || 'Đại biểu Học viện';
   const orgInternalShortLabel = dashboardOrgBrand.internalShortLabel || 'Học viện';
   const orgInternalKeyword = String(dashboardOrgBrand.internalKeyword || 'học viện').toLowerCase();
+
+  // Operational QR & Wi-Fi status + hall capacity & registration pace for zero-CLS SSR
+  const ssrNow = new Date();
+  const ssrNowMs = ssrNow.getTime();
+  const ssrQrCfg = (initialConf && initialConf.qrConfig) ? initialConf.qrConfig : {};
+  const ssrQrTtl = Number.isFinite(Number(ssrQrCfg.rotationTtlSeconds)) && Number(ssrQrCfg.rotationTtlSeconds) > 0
+    ? Math.round(Number(ssrQrCfg.rotationTtlSeconds))
+    : 30;
+  const ssrQrDuration = Number.isFinite(Number(ssrQrCfg.availableDurationMinutes)) && Number(ssrQrCfg.availableDurationMinutes) > 0
+    ? Number(ssrQrCfg.availableDurationMinutes)
+    : 30;
+  const ssrParseDate = (v) => {
+    if (!v) return null;
+    const d = v instanceof Date ? v : new Date(v);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+  let ssrQrFrom = ssrParseDate(ssrQrCfg.availableFromAt);
+  if (!ssrQrFrom && initialConf && initialConf.startDate && ssrQrCfg.availableFromTime) {
+    const startD = ssrParseDate(initialConf.startDate);
+    const tm = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(ssrQrCfg.availableFromTime).trim());
+    if (startD && tm) {
+      const mins = Number(tm[1]) * 60 + Number(tm[2]);
+      ssrQrFrom = new Date(Date.UTC(startD.getUTCFullYear(), startD.getUTCMonth(), startD.getUTCDate(), 0, mins, 0, 0) - 7 * 60 * 60 * 1000);
+    }
+  }
+  const ssrQrUntil = ssrQrFrom ? new Date(ssrQrFrom.getTime() + ssrQrDuration * 60 * 1000) : null;
+  const ssrPad = (n) => String(n).padStart(2, '0');
+  const ssrWindowText = (ssrQrFrom && ssrQrUntil)
+    ? (ssrQrFrom.getFullYear() === ssrQrUntil.getFullYear() && ssrQrFrom.getMonth() === ssrQrUntil.getMonth() && ssrQrFrom.getDate() === ssrQrUntil.getDate()
+        ? `${ssrPad(ssrQrFrom.getHours())}:${ssrPad(ssrQrFrom.getMinutes())}–${ssrPad(ssrQrUntil.getHours())}:${ssrPad(ssrQrUntil.getMinutes())} ${ssrPad(ssrQrFrom.getDate())}/${ssrPad(ssrQrFrom.getMonth() + 1)}/${ssrQrFrom.getFullYear()}`
+        : `${ssrPad(ssrQrFrom.getDate())}/${ssrPad(ssrQrFrom.getMonth() + 1)} ${ssrPad(ssrQrFrom.getHours())}:${ssrPad(ssrQrFrom.getMinutes())} – ${ssrPad(ssrQrUntil.getDate())}/${ssrPad(ssrQrUntil.getMonth() + 1)} ${ssrPad(ssrQrUntil.getHours())}:${ssrPad(ssrQrUntil.getMinutes())}`)
+    : '';
+  let initialQrState = 'closed';
+  let initialQrLabel = 'Cổng ĐK đã đóng';
+  let initialQrTitle = ssrWindowText ? `Cổng đăng ký hội nghị đang đóng · Khung QR: ${ssrWindowText}` : 'Cổng đăng ký hội nghị đang đóng';
+  let initialQrToneClass = 'bg-slate-100 text-slate-700 border-slate-200';
+  let initialQrDotClass = 'bg-slate-400';
+  if (initialConf && initialIsActive) {
+    if (ssrQrCfg.enabled === false || ssrQrCfg.dynamicEnabled === false) {
+      initialQrState = 'static';
+      initialQrLabel = 'QR tĩnh · Đang mở';
+      initialQrTitle = 'Mã QR tĩnh đang mở đăng ký';
+      initialQrToneClass = 'bg-teal-50 text-teal-800 border-teal-200';
+      initialQrDotClass = 'bg-teal-500';
+    } else if (!ssrQrFrom || !ssrQrUntil) {
+      initialQrState = 'open_no_window';
+      initialQrLabel = `QR động ${ssrQrTtl}s · Đang mở`;
+      initialQrTitle = `Mã QR động tự xoay mỗi ${ssrQrTtl} giây`;
+      initialQrToneClass = 'bg-teal-50 text-teal-800 border-teal-200';
+      initialQrDotClass = 'bg-teal-500';
+    } else if (ssrNowMs < ssrQrFrom.getTime()) {
+      initialQrState = 'upcoming';
+      initialQrLabel = `QR động ${ssrQrTtl}s · Chưa đến giờ`;
+      initialQrTitle = `Khung hiệu lực QR: ${ssrWindowText} · Xoay mỗi ${ssrQrTtl}s`;
+      initialQrToneClass = 'bg-amber-50 text-amber-800 border-amber-200';
+      initialQrDotClass = 'bg-amber-500';
+    } else if (ssrNowMs > ssrQrUntil.getTime()) {
+      initialQrState = 'expired';
+      initialQrLabel = `QR động ${ssrQrTtl}s · Đã hết giờ`;
+      initialQrTitle = `Khung hiệu lực QR đã kết thúc (${ssrWindowText}) · Xoay mỗi ${ssrQrTtl}s`;
+      initialQrToneClass = 'bg-red-50 text-red-800 border-red-200';
+      initialQrDotClass = 'bg-red-500';
+    } else {
+      initialQrState = 'active';
+      initialQrLabel = `QR động ${ssrQrTtl}s · Đang hiệu lực`;
+      initialQrTitle = `Khung hiệu lực QR: ${ssrWindowText} · Xoay mỗi ${ssrQrTtl}s`;
+      initialQrToneClass = 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      initialQrDotClass = 'bg-emerald-500';
+    }
+  }
+  const initialWifiEnabled = Boolean(ssrQrCfg.requireWifi);
+  const initialWifiName = String(ssrQrCfg.wifiName || '').trim();
+  const initialAllowedIps = Array.isArray(ssrQrCfg.allowedIps)
+    ? ssrQrCfg.allowedIps.map(ip => String(ip || '').trim()).filter(Boolean)
+    : [];
+  const initialWifiLabel = initialWifiEnabled
+    ? (initialWifiName
+        ? `Lọc Wi-Fi: ${initialWifiName}`
+        : (initialAllowedIps.length > 0 ? `Lọc IP/Wi-Fi: Đang bật (${initialAllowedIps.length} dải)` : 'Lọc IP/Wi-Fi: Đang bật'))
+    : 'Lọc IP/Wi-Fi: Mở tự do';
+  const initialWifiTitle = initialWifiEnabled
+    ? `Chỉ cho phép check-in qua Wi-Fi/IP nội bộ${initialWifiName ? ' (' + initialWifiName + ')' : ''}${initialAllowedIps.length > 0 ? ' · ' + initialAllowedIps.join(', ') : ' · Dải IP nội bộ mặc định'}`
+    : 'Không giới hạn Wi-Fi/IP nội bộ — đại biểu có thể quét bằng 4G/5G hoặc mạng ngoài';
+  const initialWifiToneClass = initialWifiEnabled
+    ? 'bg-teal-50 text-teal-800 border-teal-200'
+    : 'bg-slate-100 text-slate-700 border-slate-200';
+
+  const ssrExpected = Number(initialConf && initialConf.expectedParticipants);
+  const ssrMaxAttendees = Number(initialConf && initialConf.maxAttendees);
+  const initialCapTarget = Number.isFinite(ssrExpected) && ssrExpected > 0
+    ? Math.round(ssrExpected)
+    : (Number.isFinite(ssrMaxAttendees) && ssrMaxAttendees > 0 ? Math.round(ssrMaxAttendees) : 0);
+  const initialCapKind = Number.isFinite(ssrExpected) && ssrExpected > 0
+    ? 'expected'
+    : (initialCapTarget > 0 ? 'max' : null);
+  const initialCapUnit = initialCapKind === 'expected' ? 'dự kiến' : 'tối đa';
+  const initialCapPct = initialCapTarget > 0 ? Math.round((initialTotal / initialCapTarget) * 100) : 0;
+  const initialCapBarPct = initialCapTarget > 0 ? Math.min(100, Math.max(0, initialCapPct)) : 0;
+  const initialCapOverflow = initialCapTarget > 0 && initialTotal > initialCapTarget;
+  const initialCapOverflowLabel = initialCapKind === 'expected' ? 'Vượt dự kiến' : 'Vượt tối đa';
+  const initialCapSummary = initialCapTarget > 0 ? `${initialTotal} / ${initialCapTarget} ${initialCapUnit} (${initialCapPct}%)` : '';
+  const initialCapTitle = initialCapTarget > 0
+    ? (initialCapOverflow
+        ? `Đã vượt mức ${initialCapUnit} ${initialTotal - initialCapTarget} đại biểu`
+        : `Còn ${Math.max(0, initialCapTarget - initialTotal)} chỗ so với mức ${initialCapUnit}`)
+    : '';
+  let initialRecent30m = 0;
+  let initialTodayCount = 0;
+  initialParticipantsList.forEach((p) => {
+    const d = ssrParseDate(p && (p.registrationTime || p.registrationDate || p.createdAt));
+    if (!d) return;
+    const diff = ssrNowMs - d.getTime();
+    if (diff >= 0 && diff <= 30 * 60 * 1000) initialRecent30m += 1;
+    if (d.getTime() <= ssrNowMs && d.getFullYear() === ssrNow.getFullYear() && d.getMonth() === ssrNow.getMonth() && d.getDate() === ssrNow.getDate()) {
+      initialTodayCount += 1;
+    }
+  });
+  const initialMomentumState = initialRecent30m > 0 ? 'active' : (initialTodayCount > 0 ? 'today' : 'idle');
+  const initialMomentumLabel = initialRecent30m > 0
+    ? `+${initialRecent30m} trong 30 phút qua`
+    : (initialTodayCount > 0 ? `Hôm nay: +${initialTodayCount}` : 'Chưa có đăng ký mới hôm nay');
+  const initialMomentumTitle = initialRecent30m > 0
+    ? (initialTodayCount > initialRecent30m ? `+${initialRecent30m} trong 30 phút qua · Hôm nay: +${initialTodayCount}` : `+${initialRecent30m} đại biểu đăng ký trong 30 phút qua`)
+    : (initialTodayCount > 0 ? `Có ${initialTodayCount} đại biểu đăng ký trong hôm nay` : 'Chưa ghi nhận lượt đăng ký mới trong ngày hôm nay');
+  const initialMomentumClass = initialMomentumState === 'active'
+    ? 'text-emerald-700'
+    : (initialMomentumState === 'today' ? 'text-teal-700' : 'text-slate-600');
+  const initialMomentumDotClass = initialMomentumState === 'active'
+    ? 'bg-emerald-500'
+    : (initialMomentumState === 'today' ? 'bg-teal-500' : 'bg-slate-400');
 %>
 <div class="mb-3 space-y-2">
   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -164,6 +294,24 @@
             <span id="conf-time"><%= initialConf ? (initialConf.time || '-') : '-' %></span>
           </span>
         </div>
+        <div id="conference-ops-status" class="flex flex-wrap items-center gap-1.5 pt-0.5 min-w-0">
+          <span id="conf-qr-status"
+                data-qr-state="<%= initialQrState %>"
+                title="<%= initialQrTitle %>"
+                class="ux-ops-pill inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border min-w-0 max-w-full tabular-nums <%= initialQrToneClass %>">
+            <span id="conf-qr-status-dot" class="h-1.5 w-1.5 rounded-full shrink-0 <%= initialQrDotClass %>" aria-hidden="true"></span>
+            <span id="conf-qr-status-label" class="truncate"><%= initialQrLabel %></span>
+          </span>
+          <span id="conf-wifi-status"
+                data-wifi-enabled="<%= initialWifiEnabled ? 'true' : 'false' %>"
+                title="<%= initialWifiTitle %>"
+                class="ux-ops-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border min-w-0 max-w-full <%= initialWifiToneClass %>">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+            </svg>
+            <span id="conf-wifi-status-label" class="truncate max-w-[200px] sm:max-w-[240px]"><%= initialWifiLabel %></span>
+          </span>
+        </div>
       </div>
       <div class="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-1.5 shrink-0">
         <button type="button"
@@ -232,8 +380,8 @@
 <!-- Dashboard Stats (Asymmetric Bento KPI Grid) -->
 <div id="kpi-grid" class="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-2.5 mb-3 <%= initialConf ? '' : 'hidden' %>">
   <h2 id="kpi-section-heading" class="sr-only">Tổng quan số liệu hội nghị</h2>
-  <!-- Hero Card: Total Registrations + Email Coverage Context -->
-  <div class="ux-surface-card ux-kpi-hero col-span-2 md:col-span-6 xl:col-span-3 rounded-xl px-3.5 py-2 flex flex-col justify-between gap-1">
+  <!-- Hero Card: Total Registrations + Hall Capacity & Live Pace + Email Coverage -->
+  <div class="ux-surface-card ux-kpi-hero col-span-2 md:col-span-6 xl:col-span-3 rounded-xl px-3.5 py-2 flex flex-col justify-between gap-1.5">
     <div class="flex justify-between items-start gap-2">
       <div class="min-w-0">
         <p class="text-slate-600 text-xs font-semibold uppercase tracking-wider truncate">Tổng đại biểu</p>
@@ -241,11 +389,27 @@
           <p class="text-2xl font-bold leading-none text-slate-900 tabular-nums" id="total-registrations"><%= stats.totalParticipants %></p>
           <span class="text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200/80 px-1.5 py-0.5 rounded-full tabular-nums whitespace-nowrap" id="kpi-email-coverage-pct"><%= initialEmailPct %>% đã gửi email</span>
         </div>
+        <p id="kpi-recent-momentum"
+           data-momentum-state="<%= initialMomentumState %>"
+           title="<%= initialMomentumTitle %>"
+           class="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium tabular-nums max-w-full <%= initialMomentumClass %>">
+          <span id="kpi-recent-momentum-dot" class="h-1.5 w-1.5 rounded-full shrink-0 <%= initialMomentumDotClass %>" aria-hidden="true"></span>
+          <span id="kpi-recent-momentum-label" class="truncate"><%= initialMomentumLabel %></span>
+        </p>
       </div>
       <div class="bg-teal-50 text-teal-700 p-1.5 rounded-lg shrink-0 border border-teal-200/60">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
         </svg>
+      </div>
+    </div>
+    <div id="kpi-capacity-wrap" class="<%= initialCapTarget > 0 ? '' : 'hidden' %>">
+      <div class="flex items-center justify-between gap-2 text-[11px] text-slate-600 mb-0.5 tabular-nums">
+        <span id="kpi-capacity-summary" title="<%= initialCapTitle %>" class="truncate font-medium"><%= initialCapSummary %></span>
+        <span id="kpi-capacity-overflow" class="font-semibold text-amber-700 whitespace-nowrap shrink-0 <%= initialCapOverflow ? '' : 'hidden' %>"><%= initialCapOverflowLabel %></span>
+      </div>
+      <div class="h-1 w-full rounded-full bg-slate-200/70 overflow-hidden">
+        <div id="kpi-capacity-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialCapBarPct %>" aria-label="Tiến độ đăng ký so với sức chứa hội trường" class="h-full rounded-full transition-all duration-500 <%= initialCapOverflow ? 'bg-amber-500' : 'bg-emerald-600' %>" style="width: <%= initialCapBarPct %>%"></div>
       </div>
     </div>
     <div>
@@ -1001,6 +1165,18 @@ document.addEventListener('DOMContentLoaded', function() {
     const confLocationEl = document.getElementById('conf-location');
     const confTimeEl = document.getElementById('conf-time');
     const confDatesEl = document.getElementById('conf-dates');
+    const confQrStatusEl = document.getElementById('conf-qr-status');
+    const confQrStatusDotEl = document.getElementById('conf-qr-status-dot');
+    const confQrStatusLabelEl = document.getElementById('conf-qr-status-label');
+    const confWifiStatusEl = document.getElementById('conf-wifi-status');
+    const confWifiStatusLabelEl = document.getElementById('conf-wifi-status-label');
+    const kpiCapacityWrapEl = document.getElementById('kpi-capacity-wrap');
+    const kpiCapacitySummaryEl = document.getElementById('kpi-capacity-summary');
+    const kpiCapacityOverflowEl = document.getElementById('kpi-capacity-overflow');
+    const kpiCapacityBarEl = document.getElementById('kpi-capacity-bar');
+    const kpiRecentMomentumEl = document.getElementById('kpi-recent-momentum');
+    const kpiRecentMomentumDotEl = document.getElementById('kpi-recent-momentum-dot');
+    const kpiRecentMomentumLabelEl = document.getElementById('kpi-recent-momentum-label');
     const conferenceInfoDiv = document.getElementById('conference-info');
     const copyRegisterLinkBtn = document.getElementById('copy-register-link-btn');
     const openQrcodeLink = document.getElementById('open-qrcode-link');
@@ -1114,6 +1290,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     let currentParticipants = [];
+    let currentConferenceDetails = null;
     let currentConferences = Array.from(conferenceSelect ? conferenceSelect.options : [])
         .filter(opt => opt.value)
         .map(opt => ({
@@ -1604,7 +1781,82 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    const OPS_TONE_CLASSES = {
+        emerald: { pill: 'bg-emerald-50 text-emerald-800 border-emerald-200', dot: 'bg-emerald-500' },
+        amber: { pill: 'bg-amber-50 text-amber-800 border-amber-200', dot: 'bg-amber-500' },
+        red: { pill: 'bg-red-50 text-red-800 border-red-200', dot: 'bg-red-500' },
+        teal: { pill: 'bg-teal-50 text-teal-800 border-teal-200', dot: 'bg-teal-500' },
+        muted: { pill: 'bg-slate-100 text-slate-700 border-slate-200', dot: 'bg-slate-400' },
+    };
+
+    function updateConferenceOpsStatusDisplay(conference) {
+        if (!UX.computeConferenceOpsStatus) return;
+        const ops = UX.computeConferenceOpsStatus(conference, new Date());
+        if (confQrStatusEl) {
+            const qrTone = OPS_TONE_CLASSES[ops.qr.tone] || OPS_TONE_CLASSES.muted;
+            confQrStatusEl.dataset.qrState = ops.qr.state;
+            confQrStatusEl.title = ops.qr.title;
+            confQrStatusEl.className = `ux-ops-pill inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold border min-w-0 max-w-full tabular-nums ${qrTone.pill}`;
+            if (confQrStatusDotEl) {
+                confQrStatusDotEl.className = `h-1.5 w-1.5 rounded-full shrink-0 ${qrTone.dot}`;
+            }
+            if (confQrStatusLabelEl) {
+                confQrStatusLabelEl.textContent = ops.qr.label;
+            }
+        }
+        if (confWifiStatusEl) {
+            const wifiTone = OPS_TONE_CLASSES[ops.wifi.tone] || OPS_TONE_CLASSES.muted;
+            confWifiStatusEl.dataset.wifiEnabled = ops.wifi.enabled ? 'true' : 'false';
+            confWifiStatusEl.title = ops.wifi.title;
+            confWifiStatusEl.className = `ux-ops-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border min-w-0 max-w-full ${wifiTone.pill}`;
+            if (confWifiStatusLabelEl) {
+                confWifiStatusLabelEl.textContent = ops.wifi.label;
+            }
+        }
+    }
+
+    function updateRegistrationMomentumDisplay(participants, conference, totalOverride) {
+        if (!UX.computeRegistrationMomentum) return;
+        const momentum = UX.computeRegistrationMomentum(participants, conference, new Date(), totalOverride);
+
+        if (kpiCapacityWrapEl) {
+            kpiCapacityWrapEl.classList.toggle('hidden', !momentum.hasCapacityTarget);
+            if (kpiCapacitySummaryEl) {
+                kpiCapacitySummaryEl.textContent = momentum.capacityLabel;
+                kpiCapacitySummaryEl.title = momentum.capacityTitle;
+            }
+            if (kpiCapacityOverflowEl) {
+                kpiCapacityOverflowEl.textContent = momentum.overflowLabel || 'Vượt dự kiến';
+                kpiCapacityOverflowEl.classList.toggle('hidden', !momentum.isOverflow);
+            }
+            if (kpiCapacityBarEl) {
+                kpiCapacityBarEl.style.width = `${momentum.barPct}%`;
+                kpiCapacityBarEl.setAttribute('aria-valuenow', String(momentum.barPct));
+                kpiCapacityBarEl.className = `h-full rounded-full transition-all duration-500 ${momentum.isOverflow ? 'bg-amber-500' : 'bg-emerald-600'}`;
+            }
+        }
+
+        if (kpiRecentMomentumEl) {
+            const textClass = momentum.momentumState === 'active'
+                ? 'text-emerald-700'
+                : (momentum.momentumState === 'today' ? 'text-teal-700' : 'text-slate-600');
+            const dotClass = momentum.momentumState === 'active'
+                ? 'bg-emerald-500'
+                : (momentum.momentumState === 'today' ? 'bg-teal-500' : 'bg-slate-400');
+            kpiRecentMomentumEl.dataset.momentumState = momentum.momentumState;
+            kpiRecentMomentumEl.title = momentum.momentumTitle;
+            kpiRecentMomentumEl.className = `mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium tabular-nums max-w-full ${textClass}`;
+            if (kpiRecentMomentumDotEl) {
+                kpiRecentMomentumDotEl.className = `h-1.5 w-1.5 rounded-full shrink-0 ${dotClass}`;
+            }
+            if (kpiRecentMomentumLabelEl) {
+                kpiRecentMomentumLabelEl.textContent = momentum.momentumLabel;
+            }
+        }
+    }
+
     function updateConferenceInfoDisplay(conference) {
+        currentConferenceDetails = conference || null;
         if (conference) {
             if (confNameEl) {
                 const displayName = conference.name || '-';
@@ -1622,6 +1874,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     : '/qrcode';
             }
             populateTargetAudienceOptions(conference);
+            updateConferenceOpsStatusDisplay(conference);
+            updateRegistrationMomentumDisplay(pendingRealtimeParticipants || currentParticipants, conference);
             if (conferenceInfoDiv) conferenceInfoDiv.classList.remove('hidden');
             syncConferenceSectionsVisibility(true);
             updateConferenceStatusUI(Boolean(conference.isActive), true);
@@ -1629,6 +1883,8 @@ document.addEventListener('DOMContentLoaded', function() {
             if (copyRegisterLinkBtn) copyRegisterLinkBtn.dataset.code = '';
             if (openQrcodeLink) openQrcodeLink.href = '/qrcode';
             populateTargetAudienceOptions(null);
+            updateConferenceOpsStatusDisplay(null);
+            updateRegistrationMomentumDisplay(currentParticipants, null);
             if (conferenceInfoDiv) conferenceInfoDiv.classList.add('hidden');
             syncConferenceSectionsVisibility(false);
         }
@@ -1967,6 +2223,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
             requestAnimationFrame(positionEmailFilterPill);
         }
+        updateRegistrationMomentumDisplay(
+            pendingRealtimeParticipants || currentParticipants,
+            currentConferenceDetails,
+            s.totalParticipants
+        );
     }
 
     function syncSortHeadersUI() {
@@ -3577,18 +3838,23 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // Cập nhật nhẹ nhãn thời gian tương đối mỗi 60s mà không rebuild DOM (F22)
+    // Cập nhật nhẹ nhãn thời gian tương đối, trạng thái khung QR và nhịp đăng ký mỗi 60s mà không rebuild DOM (F22, F9)
     function refreshRelativeTimestamps() {
-        if (!UX.formatRelativeOrFullDate) return;
-        const now = new Date();
-        document.querySelectorAll('#participants-table-body [data-timestamp], #participants-mobile-list [data-timestamp]').forEach((el) => {
-            const iso = el.getAttribute('data-timestamp');
-            if (!iso) return;
-            const meta = UX.formatRelativeOrFullDate(iso, now);
-            const prefix = el.getAttribute('data-timestamp-prefix') || '';
-            el.textContent = `${prefix}${meta.primary}`;
-            el.setAttribute('title', meta.full);
-        });
+        if (UX.formatRelativeOrFullDate) {
+            const now = new Date();
+            document.querySelectorAll('#participants-table-body [data-timestamp], #participants-mobile-list [data-timestamp]').forEach((el) => {
+                const iso = el.getAttribute('data-timestamp');
+                if (!iso) return;
+                const meta = UX.formatRelativeOrFullDate(iso, now);
+                const prefix = el.getAttribute('data-timestamp-prefix') || '';
+                el.textContent = `${prefix}${meta.primary}`;
+                el.setAttribute('title', meta.full);
+            });
+        }
+        if (currentConferenceDetails) {
+            updateConferenceOpsStatusDisplay(currentConferenceDetails);
+            updateRegistrationMomentumDisplay(pendingRealtimeParticipants || currentParticipants, currentConferenceDetails);
+        }
     }
     refreshRelativeTimestamps();
     setInterval(refreshRelativeTimestamps, 60000);

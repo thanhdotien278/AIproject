@@ -1720,6 +1720,10 @@ video {
   max-width: 180px;
 }
 
+.max-w-\[200px\] {
+  max-width: 200px;
+}
+
 .max-w-\[520px\] {
   max-width: 520px;
 }
@@ -2462,6 +2466,11 @@ video {
 .bg-emerald-500 {
   --tw-bg-opacity: 1;
   background-color: rgb(16 185 129 / var(--tw-bg-opacity, 1));
+}
+
+.bg-emerald-600 {
+  --tw-bg-opacity: 1;
+  background-color: rgb(5 150 105 / var(--tw-bg-opacity, 1));
 }
 
 .bg-emerald-600\/80 {
@@ -4506,6 +4515,10 @@ body {
 
   .sm\:min-w-0 {
     min-width: 0px;
+  }
+
+  .sm\:max-w-\[240px\] {
+    max-width: 240px;
   }
 
   .sm\:max-w-sm {
