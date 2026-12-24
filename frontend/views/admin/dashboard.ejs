@@ -686,7 +686,7 @@
           <% if (logistics.length > 0) { %>
             <div class="flex flex-wrap gap-1.5">
               <% logistics.forEach(item => { %>
-                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200"><%= item %></span>
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium leading-4 whitespace-nowrap bg-slate-100 text-slate-700 border border-slate-200"><%= item %></span>
               <% }); %>
             </div>
           <% } %>
@@ -704,27 +704,27 @@
     <% } %>
   </div>
 
-  <div class="hidden md:block overflow-x-auto w-full" style="max-height: 70vh; overflow-y: auto;">
+  <div id="participants-table-wrapper" class="hidden md:block overflow-x-auto w-full">
     <table class="min-w-full divide-y divide-slate-200">
-      <thead class="bg-slate-50 sticky top-0 z-[5]">
+      <thead class="bg-slate-50 sticky top-0 xl:top-[61px] z-[5]">
         <tr>
-          <th scope="col" aria-sort="none" class="px-3 py-1 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
-            <button type="button" data-sort-by="displayId" class="inline-flex items-center gap-1 min-h-[32px] px-1.5 -ml-1.5 py-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
+          <th scope="col" aria-sort="none" class="px-2 py-1 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
+            <button type="button" data-sort-by="displayId" class="inline-flex items-center gap-1 min-h-[32px] px-1 -ml-1 py-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
               <span>Mã ĐB</span>
               <span data-sort-icon class="text-xs text-slate-400" aria-hidden="true">↕</span>
             </button>
           </th>
           <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Đại biểu</th>
-          <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Đơn vị / Đối tượng</th>
-          <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Hậu cần</th>
-          <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Email</th>
-          <th scope="col" aria-sort="none" class="min-w-[118px] px-3 py-1 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
-            <button type="button" data-sort-by="registrationTime" class="inline-flex items-center gap-1 min-h-[32px] px-1.5 -ml-1.5 py-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
+          <th scope="col" class="px-2 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Đơn vị / Đối tượng</th>
+          <th scope="col" class="w-[150px] min-w-[144px] max-w-[152px] px-2 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Hậu cần</th>
+          <th scope="col" class="px-2 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Email</th>
+          <th scope="col" aria-sort="none" class="min-w-[92px] min-[1400px]:min-w-[118px] px-2 py-1 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
+            <button type="button" data-sort-by="registrationTime" class="inline-flex items-center gap-1 min-h-[32px] px-1 -ml-1 py-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
               <span>Ngày ĐK</span>
               <span data-sort-icon class="text-xs text-slate-400" aria-hidden="true">↕</span>
             </button>
           </th>
-          <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Thao tác</th>
+          <th scope="col" class="px-2 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Thao tác</th>
         </tr>
       </thead>
       <tbody class="bg-white divide-y divide-slate-200" id="participants-table-body">
@@ -750,49 +750,49 @@
               <td class="ux-font-mono px-3 py-2 whitespace-nowrap text-sm font-medium text-slate-900 tabular-nums">
                 <%= participantIdToDisplay %>
               </td>
-              <td class="px-3 py-2 text-sm leading-snug">
-                <div class="font-medium text-slate-900"><%= participant.name %></div>
-                <div class="ux-sensitive text-xs text-slate-600"><%= participant.email %> · <span class="tabular-nums"><%= participant.phone || '-' %></span></div>
+              <td class="min-w-[168px] px-2.5 py-2 text-sm leading-snug max-w-[200px] min-[1400px]:max-w-[290px]">
+                <div class="font-medium text-slate-900 break-words"><%= participant.name %></div>
+                <div class="ux-sensitive text-xs text-slate-600 break-words"><span class="break-all"><%= participant.email %></span> · <span class="tabular-nums whitespace-nowrap"><%= participant.phone || '-' %></span></div>
               </td>
-              <td class="px-3 py-2 text-sm leading-snug">
-                <div class="text-slate-700"><%= participant.workunit || '-' %></div>
-                <div class="text-xs text-slate-600"><%= participant.targetAudience || '-' %></div>
+              <td class="px-2 py-2 text-sm leading-snug max-w-[148px] min-[1400px]:max-w-[200px]">
+                <div class="text-slate-700 break-words"><%= participant.workunit || '-' %></div>
+                <div class="text-xs text-slate-600 break-words"><%= participant.targetAudience || '-' %></div>
               </td>
-              <td class="px-3 py-2 text-sm">
+              <td class="w-[150px] min-w-[144px] max-w-[152px] px-2 py-2 text-sm">
                 <% if (logistics.length > 0) { %>
-                  <div class="flex flex-wrap gap-1">
+                  <div class="inline-flex flex-wrap gap-1">
                     <% logistics.forEach(item => { %>
-                      <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200"><%= item %></span>
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium leading-4 whitespace-nowrap bg-slate-100 text-slate-700 border border-slate-200"><%= item %></span>
                     <% }); %>
                   </div>
                 <% } else { %>
                   <span class="text-slate-400 text-xs">-</span>
                 <% } %>
               </td>
-              <td class="px-3 py-2 whitespace-nowrap text-sm">
+              <td class="px-2 py-2 whitespace-nowrap text-sm">
                 <% if (participant.emailSent) { %>
-                  <span class="email-status-<%= participant._id %> px-2.5 py-0.5 inline-flex items-center gap-1.5 text-xs leading-5 font-semibold rounded-full bg-emerald-100 text-emerald-800">
+                  <span class="email-status-<%= participant._id %> px-2 py-0.5 inline-flex items-center gap-1 text-xs leading-5 font-semibold rounded-full bg-emerald-100 text-emerald-800">
                     Đã gửi
                   </span>
                 <% } else { %>
-                  <span class="email-status-<%= participant._id %> ux-pending-badge px-2.5 py-0.5 inline-flex items-center gap-1.5 text-xs leading-5 font-semibold rounded-full">
+                  <span class="email-status-<%= participant._id %> ux-pending-badge px-2 py-0.5 inline-flex items-center gap-1 text-xs leading-5 font-semibold rounded-full">
                     <span class="ux-pending-dot" aria-hidden="true"></span>Chưa gửi
                   </span>
                 <% } %>
               </td>
               <% const ssrDesktopRegTime = participant.registrationTime || participant.registrationDate || participant.createdAt; %>
               <% const ssrDesktopRegIso = ssrDesktopRegTime && !Number.isNaN(new Date(ssrDesktopRegTime).getTime()) ? new Date(ssrDesktopRegTime).toISOString() : ''; %>
-              <td class="min-w-[118px] px-3 py-2 whitespace-nowrap text-xs text-slate-600 tabular-nums" <% if (ssrDesktopRegIso) { %>data-timestamp="<%= ssrDesktopRegIso %>"<% } %>>
+              <td class="min-w-[92px] min-[1400px]:min-w-[118px] px-2 py-2 min-[1400px]:whitespace-nowrap text-xs leading-snug text-slate-600 tabular-nums" <% if (ssrDesktopRegIso) { %>data-timestamp="<%= ssrDesktopRegIso %>"<% } %>>
                 <%= new Date(participant.registrationTime).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
               </td>
-              <td class="px-3 py-2 whitespace-nowrap text-sm font-medium">
-                <div class="flex items-center gap-1.5">
-                  <button type="button" aria-label="Chi tiết / Sửa <%= participant.name %>" class="edit-participant-btn ux-row-action-edit inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
-                  <button type="button" aria-label="<%= participant.emailSent ? 'Gửi lại Email cho ' + participant.name : 'Gửi Email cho ' + participant.name %>" class="send-email-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 <%= participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email' %>" data-email-sent="<%= participant.emailSent ? 'true' : 'false' %>" data-name="<%= participant.name %>">
+              <td class="px-2 py-2 whitespace-nowrap text-sm font-medium">
+                <div class="flex items-center gap-1">
+                  <button type="button" aria-label="Chi tiết / Sửa <%= participant.name %>" class="edit-participant-btn ux-row-action-edit inline-flex items-center justify-center min-h-[36px] px-2 py-1.5 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
+                  <button type="button" aria-label="<%= participant.emailSent ? 'Gửi lại Email cho ' + participant.name : 'Gửi Email cho ' + participant.name %>" class="send-email-btn inline-flex items-center justify-center min-h-[36px] px-2 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 <%= participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email' %>" data-email-sent="<%= participant.emailSent ? 'true' : 'false' %>" data-name="<%= participant.name %>">
                     <%= participant.emailSent ? 'Gửi lại' : 'Gửi Email' %>
                   </button>
                   <% if (isAdmin) { %>
-                  <button type="button" aria-label="Xóa đại biểu <%= participant.name %>" title="Xóa đại biểu" class="ux-btn-press delete-participant-btn ux-row-action-delete inline-flex items-center justify-center min-w-[36px] min-h-[36px] p-1.5 ml-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="<%= participant.name %>" data-display-id="<%= participantIdToDisplay %>" data-email="<%= participant.email || '' %>" data-workunit="<%= participant.workunit || '' %>"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>
+                  <button type="button" aria-label="Xóa đại biểu <%= participant.name %>" title="Xóa đại biểu" class="ux-btn-press delete-participant-btn ux-row-action-delete inline-flex items-center justify-center min-w-[36px] min-h-[36px] p-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="<%= participant.name %>" data-display-id="<%= participantIdToDisplay %>" data-email="<%= participant.email || '' %>" data-workunit="<%= participant.workunit || '' %>"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>
                   <% } %>
                 </div>
               </td>
@@ -2464,7 +2464,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (participant.speech) logistics.push('Phát biểu');
 
             const logisticsHtml = logistics.length > 0
-                ? `<div class="flex flex-wrap gap-1">${logistics.map(item => `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">${item}</span>`).join('')}</div>`
+                ? `<div class="inline-flex flex-wrap gap-1">${logistics.map(item => `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium leading-4 whitespace-nowrap bg-slate-100 text-slate-700 border border-slate-200">${item}</span>`).join('')}</div>`
                 : '<span class="text-slate-400 text-xs">-</span>';
 
             const regDate = participant.registrationTime || participant.registrationDate || participant.createdAt;
@@ -2488,28 +2488,28 @@ document.addEventListener('DOMContentLoaded', function() {
             const row = `
                 <tr class="${staggerClass}" ${staggerStyle} data-id="${escapedId}" data-conference="${escapedConf}">
                     <td class="ux-font-mono px-3 py-2 whitespace-nowrap text-sm font-medium text-slate-900 tabular-nums">${participantIdToDisplay}</td>
-                    <td class="px-3 py-2 text-sm leading-snug">
-                        <div class="font-medium text-slate-900">${highlightedName}</div>
-                        <div class="ux-sensitive text-xs text-slate-500">${highlightedEmail} · <span class="tabular-nums">${highlightedPhone}</span></div>
+                    <td class="min-w-[168px] px-2.5 py-2 text-sm leading-snug max-w-[200px] min-[1400px]:max-w-[290px]">
+                        <div class="font-medium text-slate-900 break-words">${highlightedName}</div>
+                        <div class="ux-sensitive text-xs text-slate-500 break-words"><span class="break-all">${highlightedEmail}</span> · <span class="tabular-nums whitespace-nowrap">${highlightedPhone}</span></div>
                     </td>
-                    <td class="px-3 py-2 text-sm leading-snug">
-                        <div class="text-slate-700">${highlightedWorkunit}</div>
-                        <div class="text-xs text-slate-500">${escapedAudience || '-'}</div>
+                    <td class="px-2 py-2 text-sm leading-snug max-w-[148px] min-[1400px]:max-w-[200px]">
+                        <div class="text-slate-700 break-words">${highlightedWorkunit}</div>
+                        <div class="text-xs text-slate-500 break-words">${escapedAudience || '-'}</div>
                     </td>
-                    <td class="px-3 py-2 text-sm">${logisticsHtml}</td>
-                    <td class="px-3 py-2 whitespace-nowrap text-sm">
-                        <span class="email-status-${escapedId} px-2.5 py-0.5 inline-flex items-center gap-1.5 text-xs leading-5 font-semibold rounded-full ${statusBadgeClass}">
+                    <td class="w-[150px] min-w-[144px] max-w-[152px] px-2 py-2 text-sm">${logisticsHtml}</td>
+                    <td class="px-2 py-2 whitespace-nowrap text-sm">
+                        <span class="email-status-${escapedId} px-2 py-0.5 inline-flex items-center gap-1 text-xs leading-5 font-semibold rounded-full ${statusBadgeClass}">
                             ${statusBadgeContent}
                         </span>
                     </td>
-                    <td class="min-w-[118px] px-3 py-2 whitespace-nowrap text-xs text-slate-600 tabular-nums" title="${escapeHtml(dateMeta.full)}" ${timestampAttr}>${escapeHtml(dateMeta.primary)}</td>
-                    <td class="px-3 py-2 whitespace-nowrap text-sm font-medium">
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" aria-label="Chi tiết / Sửa ${escapedName}" class="ux-btn-press edit-participant-btn ux-row-action-edit inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
-                            <button type="button" aria-label="${participant.emailSent ? 'Gửi lại Email cho ' : 'Gửi Email cho '}${escapedName}" class="ux-btn-press send-email-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email'}" data-email-sent="${participant.emailSent ? 'true' : 'false'}" data-name="${escapedName}">
+                    <td class="min-w-[92px] min-[1400px]:min-w-[118px] px-2 py-2 min-[1400px]:whitespace-nowrap text-xs leading-snug text-slate-600 tabular-nums" title="${escapeHtml(dateMeta.full)}" ${timestampAttr}>${escapeHtml(dateMeta.primary)}</td>
+                    <td class="px-2 py-2 whitespace-nowrap text-sm font-medium">
+                        <div class="flex items-center gap-1">
+                            <button type="button" aria-label="Chi tiết / Sửa ${escapedName}" class="ux-btn-press edit-participant-btn ux-row-action-edit inline-flex items-center justify-center min-h-[36px] px-2 py-1.5 rounded-lg text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
+                            <button type="button" aria-label="${participant.emailSent ? 'Gửi lại Email cho ' : 'Gửi Email cho '}${escapedName}" class="ux-btn-press send-email-btn inline-flex items-center justify-center min-h-[36px] px-2 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 ${participant.emailSent ? 'ux-row-action-email-sent' : 'ux-row-action-email'}" data-email-sent="${participant.emailSent ? 'true' : 'false'}" data-name="${escapedName}">
                                 ${participant.emailSent ? 'Gửi lại' : 'Gửi Email'}
                             </button>
-                            ${CURRENT_USER_IS_ADMIN ? `<button type="button" aria-label="Xóa đại biểu ${escapedName}" title="Xóa đại biểu" class="ux-btn-press delete-participant-btn ux-row-action-delete inline-flex items-center justify-center min-w-[36px] min-h-[36px] p-1.5 ml-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="${escapedName}" data-display-id="${escapeHtml(participant.displayId || participant.participantId || 'N/A')}" data-email="${escapeHtml(participant.email || '')}" data-workunit="${escapeHtml(participant.workunit || '')}"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>` : ''}
+                            ${CURRENT_USER_IS_ADMIN ? `<button type="button" aria-label="Xóa đại biểu ${escapedName}" title="Xóa đại biểu" class="ux-btn-press delete-participant-btn ux-row-action-delete inline-flex items-center justify-center min-w-[36px] min-h-[36px] p-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1" data-name="${escapedName}" data-display-id="${escapeHtml(participant.displayId || participant.participantId || 'N/A')}" data-email="${escapeHtml(participant.email || '')}" data-workunit="${escapeHtml(participant.workunit || '')}"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>` : ''}
                         </div>
                     </td>
                 </tr>
@@ -2518,7 +2518,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (participantsMobileList) {
                 const mobileLogisticsHtml = logistics.length > 0
-                    ? `<div class="flex flex-wrap gap-1.5">${logistics.map(item => `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">${item}</span>`).join('')}</div>`
+                    ? `<div class="flex flex-wrap gap-1.5">${logistics.map(item => `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-xs font-medium leading-4 whitespace-nowrap bg-slate-100 text-slate-700 border border-slate-200">${item}</span>`).join('')}</div>`
                     : '';
                 const mobileCard = `
                     <div class="${staggerClass} p-3 bg-white space-y-2" ${staggerStyle} data-id="${escapedId}" data-conference="${escapedConf}">

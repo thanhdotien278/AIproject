@@ -490,13 +490,28 @@ body.admin-shell {
   color: var(--ux-text-primary);
 }
 
+/* Solid opaque sticky thead cells so scrolled rows never bleed through (F3) */
+#participants-card thead th {
+  background-color: #f8fafc;
+  box-shadow: inset 0 -1px 0 var(--ux-border-subtle);
+}
+
+/* On desktop (>= 1280px) where the 7-column table fits with 0px overflow, use
+ * overflow-x: clip instead of auto so page-level position: sticky works on thead (F3). */
+@media (min-width: 1280px) {
+  #participants-table-wrapper {
+    overflow-x: clip;
+  }
+}
+
 [data-theme="dark"] .bg-slate-50,
 [data-theme="dark"] .bg-slate-50\/50,
 [data-theme="dark"] .bg-slate-50\/60,
 [data-theme="dark"] .bg-slate-50\/70,
 [data-theme="dark"] .bg-slate-50\/80,
 [data-theme="dark"] .bg-slate-50\/90,
-[data-theme="dark"] #participants-card thead {
+[data-theme="dark"] #participants-card thead,
+[data-theme="dark"] #participants-card thead th {
   background-color: var(--ux-bg-subtle) !important;
 }
 
