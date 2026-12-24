@@ -52,7 +52,7 @@ describe('Admin Dashboard Session 2 UX (F3, F4, F7, F8, F13, F15, F21)', () => {
     expect(dashboardSrc).not.toContain('if (e.target === bulkEmailModal');
   });
 
-  test('F7 & F8: defines dark/light pastel tokens, aligns primary button to teal accent, keeps scale(1.5), removes extra .btn', () => {
+  test('F7 & F8: defines dark/light pastel tokens, aligns primary button to teal accent, keeps scale(1.12), removes extra .btn', () => {
     [
       '--ux-emerald-soft-bg',
       '--ux-teal-soft-bg',
@@ -69,7 +69,7 @@ describe('Admin Dashboard Session 2 UX (F3, F4, F7, F8, F13, F15, F21)', () => {
     expect(cssSrc).toContain('[data-theme="dark"] .bg-indigo-50\\/50');
     expect(cssSrc).toContain('[data-theme="dark"] input[readonly]');
     expect(cssSrc).toContain('.admin-shell .admin-btn-primary');
-    expect(cssSrc).toContain('scale(1.5)');
+    expect(cssSrc).toContain('scale(1.12)');
     expect(dashboardSrc).not.toContain('ux-btn-press btn h-10');
   });
 

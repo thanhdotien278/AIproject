@@ -26,7 +26,7 @@ describe('Admin Dashboard Session 3: A11y, safety guards & polish (F6, F9, F10, 
     expect(cssSrc).toContain('#next-page-btn');
     expect(cssSrc).toContain('#participants-page-size');
     expect(cssSrc).toContain('min-height: 44px;');
-    expect(cssSrc).toContain('scale(1.5)');
+    expect(cssSrc).toContain('scale(1.12)');
   });
 
   test('F9: adds skip link, removes legacy sr-only select, adds ARIA progressbars and WAI-ARIA tab keyboard navigation', () => {

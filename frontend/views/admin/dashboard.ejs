@@ -523,7 +523,7 @@
           <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Đơn vị / Đối tượng</th>
           <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Hậu cần</th>
           <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Email</th>
-          <th scope="col" aria-sort="none" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+          <th scope="col" aria-sort="none" class="min-w-[118px] px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
             <button type="button" data-sort-by="registrationTime" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded">
               <span>Ngày ĐK</span>
               <span data-sort-icon class="text-[10px] text-slate-400" aria-hidden="true">↕</span>
@@ -587,7 +587,7 @@
               </td>
               <% const ssrDesktopRegTime = participant.registrationTime || participant.registrationDate || participant.createdAt; %>
               <% const ssrDesktopRegIso = ssrDesktopRegTime && !Number.isNaN(new Date(ssrDesktopRegTime).getTime()) ? new Date(ssrDesktopRegTime).toISOString() : ''; %>
-              <td class="px-4 py-3.5 whitespace-nowrap text-xs text-slate-600 tabular-nums" <% if (ssrDesktopRegIso) { %>data-timestamp="<%= ssrDesktopRegIso %>"<% } %>>
+              <td class="min-w-[118px] px-4 py-3.5 whitespace-nowrap text-xs text-slate-600 tabular-nums" <% if (ssrDesktopRegIso) { %>data-timestamp="<%= ssrDesktopRegIso %>"<% } %>>
                 <%= new Date(participant.registrationTime).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
               </td>
               <td class="px-4 py-3.5 whitespace-nowrap text-sm font-medium">
@@ -769,6 +769,13 @@
     </div>
 
     <div class="border-t border-gray-200 sticky bottom-0 bg-white z-10">
+      <div id="participant-unsaved-banner" role="alert" class="hidden mx-6 mt-3 px-3 py-2.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-medium">Bạn có thay đổi chưa lưu. Bạn có chắc muốn đóng mà không lưu?</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="participant-unsaved-keep-btn" class="admin-btn-secondary !py-1 !px-2.5 text-xs">Tiếp tục sửa</button>
+          <button type="button" id="participant-unsaved-discard-btn" class="inline-flex items-center justify-center rounded-lg px-2.5 py-1 text-xs font-medium bg-red-600 text-white hover:bg-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">Bỏ thay đổi</button>
+        </div>
+      </div>
       <p id="participant-modal-error" role="alert" class="hidden mx-6 mt-3 text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
       <div class="px-6 py-4 flex justify-end gap-2">
         <button type="button" id="close-modal-btn" class="admin-btn-secondary">Hủy</button>
@@ -942,6 +949,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const editParticipantForm = document.getElementById('edit-participant-form');
     const saveParticipantBtn = document.getElementById('save-participant-btn');
     const participantModalErrorEl = document.getElementById('participant-modal-error');
+    const participantUnsavedBanner = document.getElementById('participant-unsaved-banner');
+    const participantUnsavedKeepBtn = document.getElementById('participant-unsaved-keep-btn');
+    const participantUnsavedDiscardBtn = document.getElementById('participant-unsaved-discard-btn');
     const participantModalPrivacyNoticeEl = document.getElementById('participant-modal-privacy-notice');
     const closeModalBtn = document.getElementById('close-modal');
     const closeModalFooterBtn = document.getElementById('close-modal-btn');
@@ -1853,7 +1863,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             ${statusBadgeContent}
                         </span>
                     </td>
-                    <td class="px-4 py-3.5 whitespace-nowrap text-xs text-slate-600 tabular-nums" title="${escapeHtml(dateMeta.full)}" ${timestampAttr}>${escapeHtml(dateMeta.primary)}</td>
+                    <td class="min-w-[118px] px-4 py-3.5 whitespace-nowrap text-xs text-slate-600 tabular-nums" title="${escapeHtml(dateMeta.full)}" ${timestampAttr}>${escapeHtml(dateMeta.primary)}</td>
                     <td class="px-4 py-3.5 whitespace-nowrap text-sm font-medium">
                         <div class="flex items-center gap-1.5">
                             <button type="button" class="ux-btn-press edit-participant-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-600 hover:text-indigo-900 hover:bg-indigo-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
@@ -2208,6 +2218,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 document.getElementById('participant-registration-time').value = registrationTime || 'Không rõ';
                 isEditFormDirty = false;
+                if (participantUnsavedBanner) participantUnsavedBanner.classList.add('hidden');
                 setModalInlineError(participantModalErrorEl, '');
                 if (participantModalPrivacyNoticeEl) {
                     participantModalPrivacyNoticeEl.classList.toggle('hidden', !privacyMasked);
@@ -2305,12 +2316,28 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    function hideParticipantUnsavedBanner() {
+        if (participantUnsavedBanner) participantUnsavedBanner.classList.add('hidden');
+    }
+
     function requestCloseParticipantModal() {
         if (isSavingParticipant) return;
-        if (isEditFormDirty && !window.confirm('Bạn có thay đổi chưa lưu. Bạn có chắc muốn đóng mà không lưu?')) {
+        if (isEditFormDirty) {
+            if (participantUnsavedBanner) {
+                participantUnsavedBanner.classList.remove('hidden');
+                if (participantUnsavedKeepBtn) participantUnsavedKeepBtn.focus();
+            }
             return;
         }
         closeModal();
+    }
+
+    if (participantUnsavedKeepBtn) {
+        participantUnsavedKeepBtn.addEventListener('click', hideParticipantUnsavedBanner);
+    }
+
+    if (participantUnsavedDiscardBtn) {
+        participantUnsavedDiscardBtn.addEventListener('click', closeModal);
     }
 
     [closeModalBtn, closeModalFooterBtn].forEach(btn => {
@@ -2334,6 +2361,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function closeModal() {
         isEditFormDirty = false;
+        hideParticipantUnsavedBanner();
         setModalInlineError(participantModalErrorEl, '');
         if (participantModalPrivacyNoticeEl) {
             participantModalPrivacyNoticeEl.classList.add('hidden');
@@ -2996,6 +3024,7 @@ document.addEventListener('DOMContentLoaded', function() {
             el.setAttribute('title', meta.full);
         });
     }
+    refreshRelativeTimestamps();
     setInterval(refreshRelativeTimestamps, 60000);
 
     // Gắn listener cho các dòng SSR ngay khi khởi tạo

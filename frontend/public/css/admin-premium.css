@@ -604,10 +604,36 @@ body.admin-shell {
   color: var(--ux-indigo-soft-text) !important;
 }
 
+[data-theme="dark"] .bg-red-50,
 [data-theme="dark"] .bg-red-100 {
   background-color: var(--ux-red-soft-bg) !important;
   color: var(--ux-red-soft-text) !important;
   border-color: var(--ux-red-soft-border) !important;
+}
+
+[data-theme="dark"] .hover\:bg-red-50:hover {
+  background-color: var(--ux-red-soft-bg) !important;
+}
+
+[data-theme="dark"] .hover\:bg-slate-50:hover,
+[data-theme="dark"] .hover\:bg-slate-100:hover,
+[data-theme="dark"] .hover\:bg-gray-50:hover {
+  background-color: var(--ux-bg-hover) !important;
+}
+
+[data-theme="dark"] .hover\:bg-teal-100:hover {
+  background-color: var(--ux-teal-soft-bg) !important;
+}
+
+[data-theme="dark"] .hover\:bg-blue-50:hover,
+[data-theme="dark"] .hover\:bg-blue-100:hover,
+[data-theme="dark"] .hover\:bg-blue-100\/70:hover {
+  background-color: var(--ux-blue-soft-bg) !important;
+}
+
+[data-theme="dark"] .hover\:bg-indigo-50:hover,
+[data-theme="dark"] .hover\:bg-indigo-100\/70:hover {
+  background-color: var(--ux-indigo-soft-bg) !important;
 }
 
 [data-theme="dark"] .text-red-800,
@@ -742,7 +768,7 @@ body.admin-shell {
 }
 
 .ux-sidebar-toggle-btn:hover {
-  transform: translateY(-50%) scale(1.5);
+  transform: translateY(-50%) scale(1.12);
   background-color: var(--ux-bg-card);
   color: var(--ux-accent);
   border-color: var(--ux-accent);

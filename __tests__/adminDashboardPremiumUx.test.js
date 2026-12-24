@@ -131,7 +131,7 @@ describe('Admin Dashboard Premium UX DOM & A11y Contracts', () => {
     expect(cssSrc).toContain('position: sticky;');
     expect(cssSrc).toContain('height: 100vh;');
     expect(cssSrc).toContain('.ux-sidebar-toggle-btn:hover');
-    expect(cssSrc).toContain('scale(1.5)');
+    expect(cssSrc).toContain('scale(1.12)');
     expect(cssSrc).toContain('body[data-sidebar-collapsed="true"]');
     expect(cssSrc).toContain('#participants-table-body .send-email-btn');
     expect(cssSrc).toContain('#copy-register-link-btn:hover');
