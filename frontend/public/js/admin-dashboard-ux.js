@@ -354,6 +354,37 @@
     return chunks;
   }
 
+  function resolveSafeLoginUrl(loginUrl, fallback = '/admin/login') {
+    const raw = typeof loginUrl === 'string' ? loginUrl.trim() : '';
+    if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.startsWith('/\\') || /[\r\n\t\0]/.test(raw)) {
+      return fallback;
+    }
+    return raw;
+  }
+
+  function classifyDashboardFetchError(errorOrInfo) {
+    const info = errorOrInfo || {};
+    const status = Number(info.status) || 0;
+    const isAuthExpired = status === 401 || Boolean(info.authRequired);
+    return {
+      isAuthExpired,
+      status,
+      loginUrl: resolveSafeLoginUrl(info.loginUrl),
+      syncState: isAuthExpired ? 'auth_expired' : 'error',
+      summaryText: isAuthExpired
+        ? 'Phiên đăng nhập đã hết hạn'
+        : 'Không thể tải danh sách đại biểu',
+    };
+  }
+
+  function formatSyncTime(dateInput) {
+    if (!dateInput) return '';
+    const date = dateInput instanceof Date ? dateInput : new Date(dateInput);
+    if (Number.isNaN(date.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  }
+
   return {
     THEME_STORAGE_KEY,
     maskEmailAddress,
@@ -369,5 +400,8 @@
     clampPageNumber,
     shouldDeferRealtimeTableRender,
     chunkItems,
+    resolveSafeLoginUrl,
+    classifyDashboardFetchError,
+    formatSyncTime,
   };
 });

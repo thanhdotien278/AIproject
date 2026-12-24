@@ -39,10 +39,26 @@
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex flex-wrap items-center gap-2 min-w-0">
       <h1 class="admin-page-title ux-font-display text-xl sm:text-2xl tracking-tight whitespace-nowrap">Bảng Điều Khiển</h1>
-      <span id="realtime-sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
+      <span id="realtime-sync-pill"
+            role="status"
+            aria-live="polite"
+            data-sync-state="online"
+            title="Trực tuyến"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
         <span id="realtime-sync-dot" class="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
-        <span>Trực tuyến</span>
+        <span id="realtime-sync-label">Trực tuyến</span>
+        <span id="realtime-sync-time" class="hidden sm:inline font-normal opacity-80 tabular-nums"></span>
       </span>
+      <button type="button"
+              id="refresh-dashboard-btn"
+              aria-label="Làm mới dữ liệu"
+              title="Làm mới dữ liệu"
+              class="ux-btn-press inline-flex items-center justify-center gap-1.5 min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[36px] px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed shrink-0">
+        <svg id="refresh-dashboard-icon" class="h-4 w-4 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span class="hidden sm:inline">Làm mới</span>
+      </button>
       <button type="button"
               id="dashboard-help-btn"
               aria-label="Hướng dẫn vận hành & phím tắt"
@@ -744,11 +760,31 @@
               <input type="checkbox" id="participant-transport" name="transport" class="form-checkbox h-4 w-4 text-blue-600">
               <span class="ml-2 text-sm text-gray-700">Xe đưa đón</span>
             </label>
-            <label class="inline-flex items-center">
-              <input type="checkbox" id="participant-email-sent" name="emailSent" class="form-checkbox h-4 w-4 text-blue-600">
-              <span class="ml-2 text-sm text-gray-700">Đã gửi Email</span>
-            </label>
           </div>
+        </div>
+
+        <div class="mt-4 ux-surface-subtle rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-sm font-medium text-gray-700">Trạng thái email xác nhận</span>
+            <span id="participant-email-sent-status-badge"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border bg-amber-50 text-amber-800 border-amber-200">
+              Chưa gửi email xác nhận
+            </span>
+          </div>
+          <details id="participant-email-sent-override" class="text-xs text-slate-600">
+            <summary class="cursor-pointer select-none font-medium text-slate-700 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded py-1">
+              Điều chỉnh trạng thái hệ thống (nâng cao)
+            </summary>
+            <div class="mt-2 pt-2 border-t border-slate-200 space-y-2">
+              <label class="inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="participant-email-sent" name="emailSent" class="form-checkbox h-4 w-4 text-blue-600">
+                <span class="ml-2 text-sm text-gray-700">Đã gửi Email</span>
+              </label>
+              <p id="participant-email-sent-override-note" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 leading-relaxed">
+                Chỉ thay đổi trạng thái đánh dấu trong hệ thống, không tự động gửi email.
+              </p>
+            </div>
+          </details>
         </div>
 
         <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1000,10 +1036,14 @@ document.addEventListener('DOMContentLoaded', function() {
     const searchInput = document.getElementById('participant-search');
     const resetFiltersToolbarBtn = document.getElementById('reset-filters-btn');
     const countSummaryEl = document.getElementById('participants-count-summary');
+    const participantsPaginationEl = document.getElementById('participants-pagination');
     const pageSizeSelect = document.getElementById('participants-page-size');
     const prevPageBtn = document.getElementById('prev-page-btn');
     const nextPageBtn = document.getElementById('next-page-btn');
     const pageIndicatorEl = document.getElementById('page-indicator');
+    const participantEmailSentInput = document.getElementById('participant-email-sent');
+    const participantEmailSentBadge = document.getElementById('participant-email-sent-status-badge');
+    const participantEmailSentOverride = document.getElementById('participant-email-sent-override');
 
     const UX = window.AdminDashboardUX || {};
     const kpiGrid = document.getElementById('kpi-grid');
@@ -1031,6 +1071,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const cmdPaletteResults = document.getElementById('cmd-palette-results');
     const realtimeSyncPill = document.getElementById('realtime-sync-pill');
     const realtimeSyncDot = document.getElementById('realtime-sync-dot');
+    const realtimeSyncLabel = document.getElementById('realtime-sync-label');
+    const realtimeSyncTime = document.getElementById('realtime-sync-time');
+    const refreshDashboardBtn = document.getElementById('refresh-dashboard-btn');
+    const refreshDashboardIcon = document.getElementById('refresh-dashboard-icon');
     const dashboardHelpBtn = document.getElementById('dashboard-help-btn');
     const dashboardHelpModal = document.getElementById('dashboard-help-modal');
     const closeDashboardHelpBtn = document.getElementById('close-dashboard-help-btn');
@@ -1284,18 +1328,104 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const socket = io();
     let hasConnectedOnce = false;
+    let isSocketConnected = true;
+    let lastFetchSyncState = 'ok';
+    let lastSyncedAt = new Date();
+    let isManualRefreshing = false;
+
+    function formatSyncClock(date) {
+        if (UX.formatSyncTime) return UX.formatSyncTime(date);
+        if (!date || Number.isNaN(date.getTime())) return '';
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    }
+
+    function updateRealtimeSyncPill() {
+        if (!realtimeSyncPill) return;
+        realtimeSyncPill.classList.remove(
+            'bg-emerald-50', 'text-emerald-800', 'border-emerald-200',
+            'bg-amber-50', 'text-amber-800', 'border-amber-200',
+            'bg-red-50', 'text-red-800', 'border-red-200'
+        );
+        if (realtimeSyncDot) {
+            realtimeSyncDot.classList.remove('bg-emerald-500', 'bg-amber-500', 'bg-red-500');
+        }
+
+        const timeStr = formatSyncClock(lastSyncedAt);
+        const labelEl = realtimeSyncLabel || realtimeSyncPill.querySelector('span:last-child');
+
+        if (lastFetchSyncState === 'auth_expired') {
+            realtimeSyncPill.classList.add('bg-red-50', 'text-red-800', 'border-red-200');
+            if (realtimeSyncDot) realtimeSyncDot.classList.add('bg-red-500');
+            realtimeSyncPill.dataset.syncState = 'auth_expired';
+            if (labelEl) labelEl.textContent = 'Hết phiên';
+            if (realtimeSyncTime) realtimeSyncTime.textContent = '';
+            realtimeSyncPill.title = timeStr
+                ? `Phiên đăng nhập đã hết hạn · Đồng bộ lần cuối ${timeStr}`
+                : 'Phiên đăng nhập đã hết hạn';
+            return;
+        }
+
+        if (lastFetchSyncState === 'error') {
+            realtimeSyncPill.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+            if (realtimeSyncDot) realtimeSyncDot.classList.add('bg-amber-500');
+            realtimeSyncPill.dataset.syncState = 'error';
+            if (labelEl) labelEl.textContent = 'Mất đồng bộ';
+            if (realtimeSyncTime) realtimeSyncTime.textContent = timeStr ? `· ${timeStr}` : '';
+            realtimeSyncPill.title = timeStr
+                ? `Không thể đồng bộ dữ liệu · Lần cuối ${timeStr}`
+                : 'Không thể đồng bộ dữ liệu';
+            return;
+        }
+
+        if (!isSocketConnected) {
+            realtimeSyncPill.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
+            if (realtimeSyncDot) realtimeSyncDot.classList.add('bg-amber-500');
+            realtimeSyncPill.dataset.syncState = 'reconnecting';
+            if (labelEl) labelEl.textContent = 'Đang kết nối lại';
+            if (realtimeSyncTime) realtimeSyncTime.textContent = timeStr ? `· ${timeStr}` : '';
+            realtimeSyncPill.title = timeStr
+                ? `Đang kết nối lại thời gian thực · Lần cuối ${timeStr}`
+                : 'Đang kết nối lại thời gian thực';
+            return;
+        }
+
+        realtimeSyncPill.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        if (realtimeSyncDot) realtimeSyncDot.classList.add('bg-emerald-500');
+        realtimeSyncPill.dataset.syncState = 'online';
+        if (labelEl) labelEl.textContent = 'Trực tuyến';
+        if (realtimeSyncTime) realtimeSyncTime.textContent = timeStr ? `· ${timeStr}` : '';
+        realtimeSyncPill.title = timeStr
+            ? `Trực tuyến · Đồng bộ lần cuối ${timeStr}`
+            : 'Trực tuyến';
+    }
+
+    updateRealtimeSyncPill();
+
+    if (refreshDashboardBtn) {
+        refreshDashboardBtn.addEventListener('click', () => {
+            if (isManualRefreshing) return;
+            const code = conferenceSelect.value;
+            if (!code) {
+                showAdminAlert('Vui lòng chọn hội nghị hợp lệ.', 'error');
+                return;
+            }
+            isManualRefreshing = true;
+            refreshDashboardBtn.disabled = true;
+            refreshDashboardBtn.setAttribute('aria-busy', 'true');
+            if (refreshDashboardIcon) refreshDashboardIcon.classList.add('animate-spin');
+            Promise.resolve(fetchDashboardData(code)).finally(() => {
+                isManualRefreshing = false;
+                refreshDashboardBtn.disabled = false;
+                refreshDashboardBtn.removeAttribute('aria-busy');
+                if (refreshDashboardIcon) refreshDashboardIcon.classList.remove('animate-spin');
+            });
+        });
+    }
 
     socket.on('connect', () => {
-        if (realtimeSyncPill) {
-            realtimeSyncPill.classList.remove('bg-amber-50', 'text-amber-800', 'border-amber-200');
-            realtimeSyncPill.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
-            if (realtimeSyncDot) {
-                realtimeSyncDot.classList.remove('bg-amber-500');
-                realtimeSyncDot.classList.add('bg-emerald-500');
-            }
-            const label = realtimeSyncPill.querySelector('span:last-child');
-            if (label) label.textContent = 'Trực tuyến';
-        }
+        isSocketConnected = true;
+        updateRealtimeSyncPill();
         if (hasConnectedOnce && conferenceSelect.value) {
             fetchDashboardData(conferenceSelect.value, { silent: true });
         }
@@ -1303,16 +1433,8 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     socket.on('disconnect', () => {
-        if (realtimeSyncPill) {
-            realtimeSyncPill.classList.remove('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
-            realtimeSyncPill.classList.add('bg-amber-50', 'text-amber-800', 'border-amber-200');
-            if (realtimeSyncDot) {
-                realtimeSyncDot.classList.remove('bg-emerald-500');
-                realtimeSyncDot.classList.add('bg-amber-500');
-            }
-            const label = realtimeSyncPill.querySelector('span:last-child');
-            if (label) label.textContent = 'Đang kết nối lại...';
-        }
+        isSocketConnected = false;
+        updateRealtimeSyncPill();
     });
 
     function isUserInteractingWithParticipantsTable() {
@@ -1384,6 +1506,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 ? { ...rawStats, totalParticipants: Number(rawStats.totalRegisteredFromParticipants) || 0 }
                 : rawStats;
             updateStatsDisplay(normalizedStats);
+            lastSyncedAt = new Date();
+            if (lastFetchSyncState !== 'auth_expired') {
+                lastFetchSyncState = 'ok';
+            }
+            updateRealtimeSyncPill();
             const deltaCount = Math.max(0, (Number(normalizedStats && normalizedStats.totalParticipants) || 0) - currentParticipants.length);
             if (updatedStats.participants) {
                 if (isUserInteractingWithParticipantsTable()) {
@@ -1482,39 +1609,96 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    function renderDashboardFetchError(message, conferenceCode) {
+    function renderDashboardFetchError(message, conferenceCode, errorInfo = {}) {
+        const classified = UX.classifyDashboardFetchError
+            ? UX.classifyDashboardFetchError(errorInfo)
+            : {
+                isAuthExpired: Number(errorInfo && errorInfo.status) === 401 || Boolean(errorInfo && errorInfo.authRequired),
+                status: Number(errorInfo && errorInfo.status) || 0,
+                loginUrl: '/admin/login',
+                syncState: (Number(errorInfo && errorInfo.status) === 401 || Boolean(errorInfo && errorInfo.authRequired)) ? 'auth_expired' : 'error',
+                summaryText: (Number(errorInfo && errorInfo.status) === 401 || Boolean(errorInfo && errorInfo.authRequired))
+                    ? 'Phiên đăng nhập đã hết hạn'
+                    : 'Không thể tải danh sách đại biểu',
+            };
+
+        lastFetchSyncState = classified.syncState;
+        updateRealtimeSyncPill();
+
+        if (participantsPaginationEl) participantsPaginationEl.classList.add('hidden');
+        if (prevPageBtn) prevPageBtn.disabled = true;
+        if (nextPageBtn) nextPageBtn.disabled = true;
+        if (pageSizeSelect) pageSizeSelect.disabled = true;
+        if (pageIndicatorEl) pageIndicatorEl.textContent = 'Trang — / —';
+        if (countSummaryEl) countSummaryEl.textContent = classified.summaryText;
+        if (classified.isAuthExpired) hideRealtimeUpdatesBanner();
+
+        const displayMessage = classified.isAuthExpired
+            ? (message || 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
+            : message;
+
         if (participantsTableBody) {
-            participantsTableBody.innerHTML = `
-                <tr>
-                    <td colspan="7" class="text-center py-6 text-red-600">
-                        <div>${escapeHtml(message)}</div>
-                        <button type="button" id="retry-dashboard-fetch-btn" class="admin-btn-secondary mt-3">Thử lại</button>
-                    </td>
-                </tr>
-            `;
-            const retryBtn = document.getElementById('retry-dashboard-fetch-btn');
-            if (retryBtn) {
-                retryBtn.addEventListener('click', () => fetchDashboardData(conferenceCode));
+            if (classified.isAuthExpired) {
+                participantsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-6 text-red-600">
+                            <div>${escapeHtml(displayMessage)}</div>
+                            <a href="${escapeHtml(classified.loginUrl)}" id="relogin-dashboard-btn" class="admin-btn-primary mt-3 inline-flex items-center justify-center">Đăng nhập lại</a>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                participantsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-6 text-red-600">
+                            <div>${escapeHtml(displayMessage)}</div>
+                            <button type="button" id="retry-dashboard-fetch-btn" class="admin-btn-secondary mt-3">Thử lại</button>
+                        </td>
+                    </tr>
+                `;
+                const retryBtn = document.getElementById('retry-dashboard-fetch-btn');
+                if (retryBtn) {
+                    retryBtn.addEventListener('click', () => fetchDashboardData(conferenceCode));
+                }
             }
         }
         if (participantsMobileList) {
-            participantsMobileList.innerHTML = `
-                <div class="p-6 text-center text-red-600">
-                    <div>${escapeHtml(message)}</div>
-                    <button type="button" id="retry-dashboard-fetch-mobile-btn" class="admin-btn-secondary mt-3 min-h-[44px]">Thử lại</button>
-                </div>
-            `;
-            const retryMobileBtn = document.getElementById('retry-dashboard-fetch-mobile-btn');
-            if (retryMobileBtn) {
-                retryMobileBtn.addEventListener('click', () => fetchDashboardData(conferenceCode));
+            if (classified.isAuthExpired) {
+                participantsMobileList.innerHTML = `
+                    <div class="p-6 text-center text-red-600">
+                        <div>${escapeHtml(displayMessage)}</div>
+                        <a href="${escapeHtml(classified.loginUrl)}" id="relogin-dashboard-mobile-btn" class="admin-btn-primary mt-3 inline-flex items-center justify-center min-h-[44px]">Đăng nhập lại</a>
+                    </div>
+                `;
+            } else {
+                participantsMobileList.innerHTML = `
+                    <div class="p-6 text-center text-red-600">
+                        <div>${escapeHtml(displayMessage)}</div>
+                        <button type="button" id="retry-dashboard-fetch-mobile-btn" class="admin-btn-secondary mt-3 min-h-[44px]">Thử lại</button>
+                    </div>
+                `;
+                const retryMobileBtn = document.getElementById('retry-dashboard-fetch-mobile-btn');
+                if (retryMobileBtn) {
+                    retryMobileBtn.addEventListener('click', () => fetchDashboardData(conferenceCode));
+                }
             }
         }
+    }
+
+    function handleDashboardFetchFailure(errorInfo, conferenceCode, fallbackMessage) {
+        const info = errorInfo || {};
+        const isAuthExpired = Number(info.status) === 401 || Boolean(info.authRequired);
+        const message = isAuthExpired
+            ? (info.message || 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
+            : (fallbackMessage || 'Không thể tải dữ liệu bảng điều khiển.');
+        showAdminAlert(message, 'error');
+        renderDashboardFetchError(message, conferenceCode, info);
     }
 
     function fetchDashboardData(conferenceCode, { silent = false, fromRealtime = false } = {}) {
         if (!conferenceCode) {
             showAdminAlert('Vui lòng chọn hội nghị hợp lệ.', 'error');
-            return;
+            return Promise.resolve();
         }
 
         const conferenceChanged = Boolean(lastLoadedConferenceCode && lastLoadedConferenceCode !== conferenceCode);
@@ -1560,18 +1744,25 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }
 
-        fetch(`/admin/api/dashboard-data?conferenceCode=${encodeURIComponent(conferenceCode)}`)
+        return fetch(`/admin/api/dashboard-data?conferenceCode=${encodeURIComponent(conferenceCode)}`)
             .then(async response => {
                 const data = await response.json().catch(() => ({}));
                 if (!response.ok) {
                     const err = new Error(data.message || `HTTP error ${response.status}`);
                     err.status = response.status;
+                    err.authRequired = Boolean(data.authRequired);
+                    err.loginUrl = data.loginUrl;
+                    err.payload = data;
                     throw err;
                 }
                 return { status: response.status, data };
             })
             .then(({ status, data }) => {
                 if (data.success) {
+                    lastFetchSyncState = 'ok';
+                    lastSyncedAt = new Date();
+                    updateRealtimeSyncPill();
+
                     const nextParticipants = data.participants || [];
                     if (fromRealtime && !conferenceChanged && isUserInteractingWithParticipantsTable()) {
                         pendingRealtimeParticipants = nextParticipants;
@@ -1640,16 +1831,24 @@ document.addEventListener('DOMContentLoaded', function() {
                         exportExcelBtn.href = `/admin/export?conferenceCode=${encodeURIComponent(conferenceCode)}`;
                     }
                 } else {
-                    const message = formatActionError(status, data.message || 'Không thể tải dữ liệu bảng điều khiển.', 'Vui lòng thử lại.');
-                    showAdminAlert(message, 'error');
-                    renderDashboardFetchError(message, conferenceCode);
+                    const fallbackMessage = formatActionError(status, data.message || 'Không thể tải dữ liệu bảng điều khiển.', 'Vui lòng thử lại.');
+                    handleDashboardFetchFailure({
+                        status,
+                        authRequired: Boolean(data.authRequired),
+                        loginUrl: data.loginUrl,
+                        message: data.message,
+                    }, conferenceCode, fallbackMessage);
                 }
             })
             .catch(error => {
                 console.error('Error fetching dashboard data:', error);
-                const message = formatActionError(error && error.status, (error && error.message) || 'Không thể tải dữ liệu bảng điều khiển.', 'Vui lòng thử lại.');
-                showAdminAlert(message, 'error');
-                renderDashboardFetchError(message, conferenceCode);
+                const fallbackMessage = formatActionError(error && error.status, (error && error.message) || 'Không thể tải dữ liệu bảng điều khiển.', 'Vui lòng thử lại.');
+                handleDashboardFetchFailure({
+                    status: error && error.status,
+                    authRequired: Boolean(error && error.authRequired),
+                    loginUrl: error && error.loginUrl,
+                    message: error && error.message,
+                }, conferenceCode, fallbackMessage);
             });
     }
 
@@ -1829,6 +2028,8 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updatePaginationUI(filteredCount, totalCount, startIdx, endIdx, totalPages) {
+        if (participantsPaginationEl) participantsPaginationEl.classList.remove('hidden');
+        if (pageSizeSelect) pageSizeSelect.disabled = false;
         if (countSummaryEl) {
             if (totalCount === 0) {
                 countSummaryEl.textContent = 'Hiển thị 0 / 0 đại biểu';
@@ -2314,6 +2515,24 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    function syncParticipantEmailStatusBadge(isSent) {
+        if (!participantEmailSentBadge) return;
+        const sent = Boolean(isSent);
+        participantEmailSentBadge.textContent = sent
+            ? 'Đã gửi email xác nhận'
+            : 'Chưa gửi email xác nhận';
+        participantEmailSentBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border '
+            + (sent
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                : 'bg-amber-50 text-amber-800 border-amber-200');
+    }
+
+    if (participantEmailSentInput) {
+        participantEmailSentInput.addEventListener('change', () => {
+            syncParticipantEmailStatusBadge(participantEmailSentInput.checked);
+        });
+    }
+
     async function openEditParticipantModal(participantId) {
         try {
             const response = await fetch(`/admin/api/participants/${participantId}`);
@@ -2365,7 +2584,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.getElementById('participant-lunch').checked = participant.lunch || false;
                 document.getElementById('participant-dinner').checked = participant.dinner || false;
                 document.getElementById('participant-transport').checked = participant.transport || false;
-                document.getElementById('participant-email-sent').checked = participant.emailSent || false;
+                const emailSentFlag = Boolean(participant.emailSent);
+                document.getElementById('participant-email-sent').checked = emailSentFlag;
+                syncParticipantEmailStatusBadge(emailSentFlag);
+                if (participantEmailSentOverride) participantEmailSentOverride.open = false;
 
                 let registrationTime = participant.registrationTime || participant.registrationDate || participant.createdAt;
                 if (registrationTime) {
@@ -2526,7 +2748,11 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             participantModal.classList.add('hidden');
         }
+        if (participantEmailSentOverride) {
+            participantEmailSentOverride.open = false;
+        }
         editParticipantForm.reset();
+        syncParticipantEmailStatusBadge(false);
     }
 
     const sendBulkEmailsBtn = document.getElementById('send-bulk-emails');
