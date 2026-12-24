@@ -368,9 +368,10 @@
       });
     })();
 
-    // Shared Admin Modal behavior (Escape, backdrop click, focus entry, focus trap, scroll lock, restore focus)
+    // Shared Admin Modal behavior (Escape, backdrop click, [data-modal-close], beforeClose/onClose hooks, focus entry/trap, scroll lock, restore focus)
     (function() {
       const openerMap = new WeakMap();
+      const optionsMap = new WeakMap();
       const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
       const isElementVisible = (el) => {
         if (!el || !el.isConnected) return false;
@@ -395,6 +396,7 @@
         if (!container) return [];
         return Array.from(container.querySelectorAll(focusableSelector)).filter((el) => {
           if (el.hasAttribute('disabled')) return false;
+          if (el.getAttribute('tabindex') === '-1') return false;
           if (el.closest('[hidden], .hidden')) return false;
           const style = window.getComputedStyle(el);
           return style.display !== 'none' && style.visibility !== 'hidden';
@@ -436,9 +438,23 @@
         openerMap.delete(dialog);
       };
 
-      const openDialog = (dialog, triggerEl) => {
+      const openDialog = (dialog, triggerOrOptions) => {
         if (!dialog) return;
-        if (!openerMap.has(dialog)) {
+        const isOptions = Boolean(
+          triggerOrOptions
+          && typeof triggerOrOptions === 'object'
+          && typeof triggerOrOptions.nodeType !== 'number'
+        );
+        const triggerEl = isOptions ? triggerOrOptions.trigger : triggerOrOptions;
+        if (isOptions) {
+          optionsMap.set(dialog, {
+            beforeClose: typeof triggerOrOptions.beforeClose === 'function' ? triggerOrOptions.beforeClose : null,
+            onClose: typeof triggerOrOptions.onClose === 'function' ? triggerOrOptions.onClose : null
+          });
+        } else {
+          optionsMap.delete(dialog);
+        }
+        if (!openerMap.has(dialog) || triggerEl) {
           openerMap.set(dialog, triggerEl || document.activeElement);
         }
         dialog.classList.remove('hidden');
@@ -448,13 +464,26 @@
 
       const closeDialog = (dialog) => {
         if (!dialog || dialog.classList.contains('hidden')) return;
+        const opts = optionsMap.get(dialog);
+        optionsMap.delete(dialog);
         dialog.classList.add('hidden');
+        if (opts && typeof opts.onClose === 'function') {
+          opts.onClose(dialog);
+        }
         restoreFocus(dialog);
         syncBodyScrollLock();
       };
 
       const dismissDialog = (dialog) => {
-        if (!dialog || dialog.classList.contains('hidden')) return;
+        if (!dialog || dialog.classList.contains('hidden')) return false;
+        const opts = optionsMap.get(dialog);
+        if (opts && typeof opts.beforeClose === 'function') {
+          if (opts.beforeClose(dialog) === false) {
+            return false;
+          }
+          closeDialog(dialog);
+          return true;
+        }
         const closeTrigger = dialog.querySelector('[data-modal-close], [aria-label="Đóng"]');
         if (closeTrigger && !closeTrigger.disabled) {
           closeTrigger.click();
@@ -462,11 +491,13 @@
         if (!dialog.classList.contains('hidden')) {
           closeDialog(dialog);
         }
+        return true;
       };
 
       window.adminModal = {
         open: openDialog,
         close: closeDialog,
+        dismiss: dismissDialog,
         syncScrollLock: syncBodyScrollLock
       };
 
@@ -506,6 +537,11 @@
           const el = m.target;
           if (!el || !el.matches || !el.matches('[role="dialog"][aria-modal="true"]') || el.id === 'mobile-drawer' || !el.classList.contains('fixed') || !el.classList.contains('inset-0')) return;
           if (el.classList.contains('hidden')) {
+            const opts = optionsMap.get(el);
+            optionsMap.delete(el);
+            if (opts && typeof opts.onClose === 'function') {
+              opts.onClose(el);
+            }
             restoreFocus(el);
             syncBodyScrollLock();
           } else {
@@ -529,7 +565,8 @@
         const topDialog = openDialogs[openDialogs.length - 1];
 
         if (event.key === 'Escape') {
-          if (topDialog.dataset.staticBackdrop !== 'true') {
+          const opts = optionsMap.get(topDialog);
+          if (topDialog.dataset.staticBackdrop !== 'true' || (opts && typeof opts.beforeClose === 'function')) {
             dismissDialog(topDialog);
           }
           return;
@@ -559,8 +596,23 @@
 
       document.addEventListener('click', (event) => {
         const target = event.target;
-        if (isVisibleDialog(target) && target.dataset.staticBackdrop !== 'true') {
-          dismissDialog(target);
+        if (isVisibleDialog(target)) {
+          const opts = optionsMap.get(target);
+          if (target.dataset.staticBackdrop !== 'true' || (opts && typeof opts.beforeClose === 'function')) {
+            dismissDialog(target);
+          }
+          return;
+        }
+        const closeBtn = target && target.closest ? target.closest('[data-modal-close]') : null;
+        if (closeBtn && !closeBtn.disabled) {
+          const dialog = closeBtn.closest('[role="dialog"][aria-modal="true"]');
+          if (dialog && isVisibleDialog(dialog)) {
+            const opts = optionsMap.get(dialog);
+            if (opts && typeof opts.beforeClose === 'function') {
+              event.preventDefault();
+              dismissDialog(dialog);
+            }
+          }
         }
       });
     })();
