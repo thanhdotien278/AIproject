@@ -34,7 +34,7 @@
   "dependencies": {
     "bcrypt": "^6.0.0",
     "connect-flash": "^0.1.1",
-    "cors": "^2.8.5",
+    "cors": "^2.8.6",
     "dotenv": "^16.3.1",
     "ejs": "^3.1.9",
     "express": "^4.18.2",
@@ -50,7 +50,7 @@
     "react-dom": "^18.3.1",
     "recharts": "^2.15.4",
     "sharp": "^0.35.6",
-    "socket.io": "^4.8.1",
+    "socket.io": "^4.8.4",
     "socket.io-client": "^4.8.1",
     "write-excel-file": "^4.1.18"
   },
@@ -59,7 +59,7 @@
     "autoprefixer": "^10.4.16",
     "concurrently": "^8.2.2",
     "jest": "^30.5.2",
-    "nodemon": "^3.0.1",
+    "nodemon": "^3.1.14",
     "postcss": "^8.4.31",
     "tailwindcss": "^3.3.5",
     "tailwindcss-animation-delay": "^2.0.2",
