@@ -388,6 +388,11 @@
       const focusDialog = (dialog) => {
         if (!dialog) return;
         const focusables = getFocusableElements(dialog);
+        const preferred = dialog.querySelector('[data-initial-focus]');
+        if (preferred && focusables.includes(preferred)) {
+          preferred.focus();
+          return;
+        }
         if (focusables.length > 0) {
           focusables[0].focus();
         } else {
