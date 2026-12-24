@@ -755,6 +755,17 @@ exports.sendBulkEmails = async (req, res) => {
   }
 };
 
+function normalizeTargetAudience(rawValue) {
+  const rawList = Array.isArray(rawValue)
+    ? rawValue
+    : (rawValue ? [rawValue] : []);
+  return [...new Set(
+    rawList
+      .map((item) => String(item || '').trim())
+      .filter(Boolean)
+  )];
+}
+
 // Create new conference
 exports.createConference = async (req, res) => {
   try {
@@ -767,14 +778,8 @@ exports.createConference = async (req, res) => {
       registrationFields = [];
     }
 
-    // Extract target audience
-    let targetAudience = req.body.targetAudience || [];
-    // Handle single value vs array from form submission
-    if (req.body.targetAudience && !Array.isArray(req.body.targetAudience)) {
-      targetAudience = [req.body.targetAudience];
-    } else if (!req.body.targetAudience) {
-      targetAudience = [];
-    }
+    // Extract target audience (optional, multi-organization)
+    const targetAudience = normalizeTargetAudience(req.body.targetAudience);
 
     // Make sure required fields are always included
     const requiredFields = ['name', 'email', 'phone'];
@@ -1429,13 +1434,8 @@ exports.updateConference = async (req, res) => {
     });
     registrationFields = [...new Set(registrationFields)];
 
-    // Extract and process target audience
-    let targetAudience = req.body.targetAudience || [];
-    if (req.body.targetAudience && !Array.isArray(req.body.targetAudience)) {
-      targetAudience = [req.body.targetAudience];
-    } else if (!req.body.targetAudience) {
-      targetAudience = [];
-    }
+    // Extract and process target audience (optional, multi-organization)
+    const targetAudience = normalizeTargetAudience(req.body.targetAudience);
 
     const incomingQrConfig = normalizeQrConfig(req.body);
     const resolvedQrConfig = resolveUpdatedQrConfig(
