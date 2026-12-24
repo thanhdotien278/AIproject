@@ -301,11 +301,11 @@ function resolveUpdatedQrConfig(existingConference, nextSchedule, incomingQrConf
 }
 
 const getOrgBrand = () => ({
-  name: process.env.ORG_NAME || 'Quản Trị Hội Nghị VMMU',
+  name: process.env.ORG_NAME || process.env.ORG_SHORT_NAME || 'Quản Trị Hội Nghị',
   logo: process.env.ORG_LOGO || '/images/HVQYicon.png',
-  contactEmail: process.env.ORG_CONTACT_EMAIL || 'Thanhdt@vmmu.edu.vn',
-  internalLabel: process.env.ORG_INTERNAL_LABEL || 'Đại biểu Học viện',
-  internalShortLabel: process.env.ORG_INTERNAL_SHORT_LABEL || 'Học viện',
+  contactEmail: String(process.env.ORG_CONTACT_EMAIL || '').trim(),
+  internalLabel: process.env.ORG_INTERNAL_LABEL || 'Đại biểu nội bộ',
+  internalShortLabel: process.env.ORG_INTERNAL_SHORT_LABEL || 'Nội bộ',
   internalKeyword: (process.env.ORG_INTERNAL_KEYWORD || 'học viện').toLowerCase(),
 });
 
@@ -530,7 +530,12 @@ exports.showDashboard = async (req, res) => {
       .slice(0, 5)
       .map(([name, count]) => ({ name, count }));
 
+    const dashboardTitle = selectedConferenceCode
+      ? `Bảng Điều Khiển (${selectedConferenceCode}) — ${orgBrand.name}`
+      : `Bảng Điều Khiển — ${orgBrand.name}`;
+
     res.render('admin/dashboard', {
+      title: dashboardTitle,
       participants,
       conferences,
       selectedConferenceCode,

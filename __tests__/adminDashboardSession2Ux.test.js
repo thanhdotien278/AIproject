@@ -73,10 +73,11 @@ describe('Admin Dashboard Session 2 UX (F3, F4, F7, F8, F13, F15, F21)', () => {
     expect(dashboardSrc).not.toContain('ux-btn-press btn h-10');
   });
 
-  test('F4: externalizes org defaults via env with VMMU fallbacks and KPI classification tooltips', () => {
+  test('F4: externalizes org defaults via env with neutral multi-org fallbacks and KPI classification tooltips', () => {
     const originalEnv = { ...process.env };
     try {
       delete process.env.ORG_NAME;
+      delete process.env.ORG_SHORT_NAME;
       delete process.env.ORG_LOGO;
       delete process.env.ORG_CONTACT_EMAIL;
       delete process.env.ORG_INTERNAL_LABEL;
@@ -84,11 +85,11 @@ describe('Admin Dashboard Session 2 UX (F3, F4, F7, F8, F13, F15, F21)', () => {
       delete process.env.ORG_INTERNAL_KEYWORD;
 
       expect(adminController._getOrgBrand()).toEqual({
-        name: 'Quản Trị Hội Nghị VMMU',
+        name: 'Quản Trị Hội Nghị',
         logo: '/images/HVQYicon.png',
-        contactEmail: 'Thanhdt@vmmu.edu.vn',
-        internalLabel: 'Đại biểu Học viện',
-        internalShortLabel: 'Học viện',
+        contactEmail: '',
+        internalLabel: 'Đại biểu nội bộ',
+        internalShortLabel: 'Nội bộ',
         internalKeyword: 'học viện',
       });
 

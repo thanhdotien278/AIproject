@@ -31,8 +31,9 @@
   const initialHocVienPct = pct(stats.hocVienCount);
   const initialDonViNgoaiPct = pct(stats.donViNgoaiCount);
   const dashboardOrgBrand = (typeof orgBrand !== 'undefined' && orgBrand) ? orgBrand : {};
-  const orgInternalLabel = dashboardOrgBrand.internalLabel || 'Đại biểu Học viện';
-  const orgInternalShortLabel = dashboardOrgBrand.internalShortLabel || 'Học viện';
+  const orgBrandTitle = dashboardOrgBrand.name || dashboardOrgBrand.shortName || 'Quản Trị Hội Nghị';
+  const orgInternalLabel = dashboardOrgBrand.internalLabel || 'Đại biểu nội bộ';
+  const orgInternalShortLabel = dashboardOrgBrand.internalShortLabel || 'Nội bộ';
   const orgInternalKeyword = String(dashboardOrgBrand.internalKeyword || 'học viện').toLowerCase();
 
   // Operational QR & Wi-Fi status + hall capacity & registration pace for zero-CLS SSR
@@ -927,7 +928,7 @@
   <div id="participants-pagination" class="px-6 py-3.5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/50 rounded-b-2xl">
     <div class="flex items-center gap-2 text-xs text-slate-600">
       <label for="participants-page-size">Hiển thị</label>
-      <select id="participants-page-size" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 focus:border-blue-500 focus:outline-none">
+      <select id="participants-page-size" class="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 focus:border-teal-500 focus-visible:ring-2 focus-visible:ring-teal-500 focus:outline-none">
         <option value="25" selected>25</option>
         <option value="50">50</option>
         <option value="100">100</option>
@@ -948,17 +949,17 @@
 
 <!-- Modal to view participant details -->
 <div id="participant-modal" data-static-backdrop="true" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="ux-modal-panel bg-white rounded-2xl max-w-3xl w-full mx-4 max-h-[90vh] flex flex-col shadow-2xl">
-    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
+  <div class="ux-modal-panel bg-white rounded-2xl max-w-3xl w-full mx-4 max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center shrink-0 bg-white z-10">
       <h3 class="text-lg font-semibold text-gray-800" id="modal-title">Chi Tiết Đại Biểu</h3>
-      <button type="button" id="close-modal" data-modal-close aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg">
+      <button type="button" id="close-modal" data-modal-close aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded-lg">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
       </button>
     </div>
 
-    <div class="overflow-y-auto px-6 py-4 flex-1">
+    <div class="overflow-y-auto px-6 py-4 flex-1 min-h-0">
       <form id="edit-participant-form" class="space-y-4">
         <p id="participant-modal-privacy-notice" role="status" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
           Chế độ Ẩn liên hệ đang bật — thông tin email và SĐT của đại biểu này đang hiển thị rõ để chỉnh sửa.
@@ -1061,19 +1062,19 @@
             <h4 class="text-sm font-medium text-gray-700 mb-2">Tùy chọn đăng ký</h4>
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
               <label class="inline-flex items-center">
-                <input type="checkbox" id="participant-speech" name="speech" class="form-checkbox h-4 w-4 text-blue-600">
+                <input type="checkbox" id="participant-speech" name="speech" class="form-checkbox h-4 w-4 rounded border-slate-300 text-teal-600 accent-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
                 <span class="ml-2 text-sm text-gray-700">Phát biểu</span>
               </label>
               <label class="inline-flex items-center">
-                <input type="checkbox" id="participant-lunch" name="lunch" class="form-checkbox h-4 w-4 text-blue-600">
+                <input type="checkbox" id="participant-lunch" name="lunch" class="form-checkbox h-4 w-4 rounded border-slate-300 text-teal-600 accent-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
                 <span class="ml-2 text-sm text-gray-700">Ăn trưa</span>
               </label>
               <label class="inline-flex items-center">
-                <input type="checkbox" id="participant-dinner" name="dinner" class="form-checkbox h-4 w-4 text-blue-600">
+                <input type="checkbox" id="participant-dinner" name="dinner" class="form-checkbox h-4 w-4 rounded border-slate-300 text-teal-600 accent-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
                 <span class="ml-2 text-sm text-gray-700">Ăn tối</span>
               </label>
               <label class="inline-flex items-center">
-                <input type="checkbox" id="participant-transport" name="transport" class="form-checkbox h-4 w-4 text-blue-600">
+                <input type="checkbox" id="participant-transport" name="transport" class="form-checkbox h-4 w-4 rounded border-slate-300 text-teal-600 accent-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
                 <span class="ml-2 text-sm text-gray-700">Xe đưa đón</span>
               </label>
             </div>
@@ -1093,7 +1094,7 @@
               </summary>
               <div class="mt-2 pt-2 border-t border-slate-200 space-y-2">
                 <label class="inline-flex items-center cursor-pointer">
-                  <input type="checkbox" id="participant-email-sent" name="emailSent" class="form-checkbox h-4 w-4 text-blue-600">
+                  <input type="checkbox" id="participant-email-sent" name="emailSent" class="form-checkbox h-4 w-4 rounded border-slate-300 text-teal-600 accent-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
                   <span class="ml-2 text-sm text-gray-700">Đã gửi Email</span>
                 </label>
                 <p id="participant-email-sent-override-note" class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2 leading-relaxed">
@@ -1124,7 +1125,7 @@
       </form>
     </div>
 
-    <div class="border-t border-gray-200 sticky bottom-0 bg-white z-10">
+    <div class="border-t border-gray-200 shrink-0 bg-white z-10">
       <div id="participant-unsaved-banner" role="alert" class="hidden mx-6 mt-3 px-3 py-2.5 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span class="font-medium">Bạn có thay đổi chưa lưu. Bạn có chắc muốn đóng mà không lưu?</span>
         <div class="flex items-center gap-2 shrink-0">
@@ -1143,10 +1144,10 @@
 
 <!-- Toggle Conference Registration Modal -->
 <div id="toggle-conference-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="toggle-conf-modal-title">
-  <div class="ux-modal-panel bg-white rounded-2xl max-w-md w-full mx-4 shadow-2xl">
+  <div class="ux-modal-panel bg-white rounded-2xl max-w-md w-full mx-4 overflow-hidden shadow-2xl">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
       <h3 class="text-lg font-semibold text-gray-900" id="toggle-conf-modal-title">Xác nhận thay đổi trạng thái</h3>
-      <button type="button" id="close-toggle-conf-modal" data-modal-close aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+      <button type="button" id="close-toggle-conf-modal" data-modal-close aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
@@ -1165,10 +1166,10 @@
 
 <!-- Bulk Email Confirmation Modal -->
 <div id="bulk-email-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="bulk-email-modal-title">
-  <div class="ux-modal-panel bg-white rounded-2xl max-w-md w-full mx-4 shadow-2xl">
+  <div class="ux-modal-panel bg-white rounded-2xl max-w-md w-full mx-4 overflow-hidden shadow-2xl">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
       <h3 class="text-lg font-semibold text-gray-900" id="bulk-email-modal-title">Xác nhận gửi Email hàng loạt</h3>
-      <button type="button" id="close-bulk-email-modal" data-modal-close aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+      <button type="button" id="close-bulk-email-modal" data-modal-close aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
           <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
         </svg>
@@ -1200,7 +1201,7 @@
 
 <!-- Bulk Delete Confirmation Modal (F11) -->
 <div id="bulk-delete-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="bulk-delete-modal-title">
-  <div class="ux-modal-panel bg-white rounded-2xl max-w-md w-full mx-4 shadow-2xl">
+  <div class="ux-modal-panel bg-white rounded-2xl max-w-md w-full mx-4 overflow-hidden shadow-2xl">
     <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
       <h3 class="text-lg font-semibold text-gray-900" id="bulk-delete-modal-title">Xác nhận xóa nhiều đại biểu</h3>
       <button type="button" id="close-bulk-delete-modal" data-modal-close aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
@@ -1278,11 +1279,11 @@
       </div>
       <div>
         <h4 class="font-semibold text-slate-900">Vận hành mã QR động &amp; cổng đăng ký</h4>
-        <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Mã QR tại màn chiếu <code>/qrcode</code> tự xoay vòng mỗi 30 giây để hạn chế điểm danh hộ từ xa. Trước giờ đón tiếp, kiểm tra trạng thái <strong>Đang mở</strong> / <strong>Đã đóng</strong> của hội nghị để đảm bảo đại biểu quét đúng cổng đăng ký.</p>
+        <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Mã QR tại màn chiếu <code class="ux-inline-code ux-font-mono px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-xs text-slate-800">/qrcode</code> tự xoay vòng mỗi 30 giây để hạn chế điểm danh hộ từ xa. Trước giờ đón tiếp, kiểm tra trạng thái <strong>Đang mở</strong> / <strong>Đã đóng</strong> của hội nghị để đảm bảo đại biểu quét đúng cổng đăng ký.</p>
       </div>
       <div>
         <h4 class="font-semibold text-slate-900">Phân loại đơn vị nội bộ vs đơn vị ngoài</h4>
-        <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Hệ thống xếp đại biểu vào nhóm nội bộ (<strong><%= orgInternalLabel %></strong>) nếu tên đơn vị công tác chứa từ khóa <code><%= orgInternalKeyword %></code>; các trường hợp còn lại được tính vào <strong>Đơn vị ngoài</strong>.</p>
+        <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Hệ thống xếp đại biểu vào nhóm nội bộ (<strong><%= orgInternalLabel %></strong>) nếu tên đơn vị công tác chứa từ khóa <code class="ux-inline-code ux-font-mono px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200 text-xs text-slate-800"><%= orgInternalKeyword %></code>; các trường hợp còn lại được tính vào <strong>Đơn vị ngoài</strong>.</p>
       </div>
       <div>
         <h4 class="font-semibold text-slate-900">Chế độ Ẩn liên hệ</h4>
@@ -1528,7 +1529,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const closeCmdPaletteBtn = document.getElementById('close-cmd-palette');
 
     const ORG_INTERNAL_KEYWORD = <%- JSON.stringify(orgInternalKeyword) %>;
+    const DASHBOARD_ORG_BRAND_TITLE = <%- JSON.stringify(orgBrandTitle) %>;
     const isHocVienParticipant = (p) => Boolean(p && p.workunit && p.workunit.toLowerCase().includes(ORG_INTERNAL_KEYWORD));
+
+    function updateDashboardDocumentTitle(conferenceCode) {
+        const cleanCode = String(conferenceCode || '').trim();
+        document.title = cleanCode
+            ? `Bảng Điều Khiển (${cleanCode}) — ${DASHBOARD_ORG_BRAND_TITLE}`
+            : `Bảng Điều Khiển — ${DASHBOARD_ORG_BRAND_TITLE}`;
+    }
 
     function syncConferenceSectionsVisibility(hasConference) {
         if (zeroConfEmptyState) zeroConfEmptyState.classList.toggle('hidden', hasConference);
@@ -2137,6 +2146,7 @@ document.addEventListener('DOMContentLoaded', function() {
             populateTargetAudienceOptions(conference);
             updateConferenceOpsStatusDisplay(conference);
             updateRegistrationMomentumDisplay(pendingRealtimeParticipants || currentParticipants, conference);
+            updateDashboardDocumentTitle(conference.code || '');
             if (conferenceInfoDiv) conferenceInfoDiv.classList.remove('hidden');
             syncConferenceSectionsVisibility(true);
             updateConferenceStatusUI(Boolean(conference.isActive), true);
@@ -2146,6 +2156,7 @@ document.addEventListener('DOMContentLoaded', function() {
             populateTargetAudienceOptions(null);
             updateConferenceOpsStatusDisplay(null);
             updateRegistrationMomentumDisplay(currentParticipants, null);
+            updateDashboardDocumentTitle('');
             if (conferenceInfoDiv) conferenceInfoDiv.classList.add('hidden');
             syncConferenceSectionsVisibility(false);
         }
@@ -2254,6 +2265,7 @@ document.addEventListener('DOMContentLoaded', function() {
             hideRealtimeUpdatesBanner();
         }
         lastLoadedConferenceCode = conferenceCode;
+        updateDashboardDocumentTitle(conferenceCode);
 
         // Show loading indicator in the participants table and mobile list
         if (!silent) {
@@ -2262,7 +2274,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <tr>
                         <td colspan="8" class="text-center py-6">
                             <div class="flex justify-center items-center">
-                                <svg class="animate-spin h-5 w-5 mr-3 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                                <svg class="animate-spin h-5 w-5 mr-3 text-teal-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                     <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                                 </svg>
@@ -2276,7 +2288,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 participantsMobileList.innerHTML = `
                     <div class="p-6 text-center">
                         <div class="flex justify-center items-center">
-                            <svg class="animate-spin h-5 w-5 mr-3 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+                            <svg class="animate-spin h-5 w-5 mr-3 text-teal-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                             </svg>
@@ -4479,6 +4491,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Gắn listener cho các dòng SSR ngay khi khởi tạo
     addTableActionListeners();
     syncSelectionUI();
+    updateDashboardDocumentTitle(conferenceSelect ? conferenceSelect.value : '');
 
     // Initial fetch based on selected conference (if any)
     if (conferenceSelect && conferenceSelect.value) {

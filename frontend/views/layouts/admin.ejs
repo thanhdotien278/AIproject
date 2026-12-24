@@ -4,15 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
-  <title><%= typeof title !== 'undefined' ? title : 'Quản Trị - Đăng Ký Hội Nghị' %></title>
-
-  <!-- Favicon -->
   <%
     const layoutOrgBrand = (typeof orgBrand !== 'undefined' && orgBrand) ? orgBrand : {};
-    const orgBrandName = layoutOrgBrand.name || 'Quản Trị Hội Nghị VMMU';
+    const orgBrandName = layoutOrgBrand.name || layoutOrgBrand.shortName || 'Quản Trị Hội Nghị';
     const orgBrandLogo = layoutOrgBrand.logo || '/images/HVQYicon.png';
-    const orgBrandEmail = layoutOrgBrand.contactEmail || 'Thanhdt@vmmu.edu.vn';
+    const orgBrandEmail = layoutOrgBrand.contactEmail || '';
   %>
+  <title><%= typeof title !== 'undefined' ? title : orgBrandName %></title>
+
+  <!-- Favicon -->
   <link rel="icon" href="<%= orgBrandLogo %>">
 
   <!-- Attach CSRF token to same-origin mutating fetch requests -->
@@ -135,38 +135,40 @@
   <div class="flex min-h-screen">
     <!-- Sidebar (desktop) -->
     <aside id="desktop-sidebar" class="ux-shell-sidebar hidden md:flex md:flex-col md:w-64 shrink-0 border-r border-slate-200 bg-white">
-      <div class="ux-sidebar-header px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
-        <a href="/admin/dashboard" title="Quản Trị" class="flex items-center gap-2.5 text-xl font-bold text-slate-900 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 min-w-0">
-          <img src="<%= orgBrandLogo %>" alt="Logo <%= orgBrandName %>" class="h-7 w-7 shrink-0 object-contain rounded-md" />
-          <span class="ux-sidebar-brand-text ux-font-display truncate">Quản Trị</span>
-        </a>
-        <button type="button"
-                id="sidebar-collapse-btn"
-                aria-label="Thu gọn sidebar"
-                title="Thu gọn sidebar"
-                aria-expanded="true"
-                aria-controls="desktop-sidebar"
-                class="ux-sidebar-toggle-btn inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </button>
-      </div>
-      <nav class="flex-1 px-3 py-4 space-y-1.5" aria-label="Điều hướng quản trị">
-        <% navItems.filter((item) => item.href !== '/admin/logout').filter((item) => isAdmin || item.href !== '/admin/users').forEach((item) => {
-          const isActive = activePath === item.href;
-        %>
-          <a href="<%= item.href %>"
-             title="<%= item.label %>"
-             class="ux-nav-item flex items-center px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 <%= isActive ? 'bg-teal-50 text-teal-800 font-semibold rounded-xl ring-1 ring-teal-200/80' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 rounded-xl' %>"
-             <%= isActive ? 'aria-current="page"' : '' %>>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-              <%- item.icon %>
-            </svg>
-            <span><%= item.label %></span>
+      <div class="ux-sidebar-sticky flex flex-col flex-1 min-h-0">
+        <div class="ux-sidebar-header px-4 py-4 border-b border-slate-100 flex items-center justify-between gap-2 shrink-0">
+          <a href="/admin/dashboard" title="Quản Trị" class="flex items-center gap-2.5 text-xl font-bold text-slate-900 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 min-w-0">
+            <img src="<%= orgBrandLogo %>" alt="Logo <%= orgBrandName %>" class="h-7 w-7 shrink-0 object-contain rounded-md" />
+            <span class="ux-sidebar-brand-text ux-font-display truncate">Quản Trị</span>
           </a>
-        <% }) %>
-      </nav>
+          <button type="button"
+                  id="sidebar-collapse-btn"
+                  aria-label="Thu gọn sidebar"
+                  title="Thu gọn sidebar"
+                  aria-expanded="true"
+                  aria-controls="desktop-sidebar"
+                  class="ux-sidebar-toggle-btn inline-flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+        </div>
+        <nav class="flex-1 px-3 py-4 space-y-1.5" aria-label="Điều hướng quản trị">
+          <% navItems.filter((item) => item.href !== '/admin/logout').filter((item) => isAdmin || item.href !== '/admin/users').forEach((item) => {
+            const isActive = activePath === item.href;
+          %>
+            <a href="<%= item.href %>"
+               title="<%= item.label %>"
+               class="ux-nav-item flex items-center px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 <%= isActive ? 'bg-teal-50 text-teal-800 font-semibold rounded-xl ring-1 ring-teal-200/80' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 rounded-xl' %>"
+               <%= isActive ? 'aria-current="page"' : '' %>>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <%- item.icon %>
+              </svg>
+              <span><%= item.label %></span>
+            </a>
+          <% }) %>
+        </nav>
+      </div>
     </aside>
 
     <!-- Mobile Navigation Drawer -->
@@ -205,7 +207,7 @@
     <div class="flex-1 flex flex-col min-w-0">
       <!-- Header -->
       <header class="ux-shell-header bg-white/95 backdrop-blur shadow-sm sticky top-0 z-10 border-b border-slate-200">
-        <div class="w-full px-3 sm:px-6 py-2.5 sm:py-3 flex justify-between items-center gap-2 sm:gap-3">
+        <div class="w-full px-3 sm:px-6 md:pl-8 lg:pl-9 py-2.5 sm:py-3 flex justify-between items-center gap-2 sm:gap-3">
           <div class="flex items-center flex-1 min-w-0">
             <!-- Mobile menu toggle -->
             <button type="button" id="mobile-menu-toggle" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="mobile-drawer" class="mr-1.5 sm:mr-3 text-slate-700 hover:text-slate-900 hover:bg-slate-100 md:hidden rounded-lg min-w-[44px] min-h-[44px] flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
@@ -281,7 +283,7 @@
         success: 'bg-green-50 text-green-800 border-green-300',
         error: 'bg-red-50 text-red-800 border-red-300',
         warning: 'bg-amber-50 text-amber-800 border-amber-300',
-        info: 'bg-blue-50 text-blue-800 border-blue-300'
+        info: 'bg-teal-50 text-teal-800 border-teal-300'
       };
 
       const toast = document.createElement('div');
@@ -295,7 +297,7 @@
       const closeBtn = document.createElement('button');
       closeBtn.type = 'button';
       closeBtn.setAttribute('aria-label', 'Đóng thông báo');
-      closeBtn.className = 'shrink-0 rounded p-0.5 opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500';
+      closeBtn.className = 'shrink-0 rounded p-0.5 opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500';
       closeBtn.innerHTML = '<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" /></svg>';
 
       const removeToast = () => {
