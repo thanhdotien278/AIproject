@@ -165,14 +165,23 @@ describe('conferences modal wizard wiring', () => {
 
   test('loads conference-wizard.js and wires step controls, reset on add/edit, and early-submit guard', () => {
     expect(conferencesViewSrc).toContain('<script src="/js/conference-wizard.js"></script>');
-    expect(conferencesViewSrc).toContain('id="prev-conference-step-btn"');
+    expect(conferencesViewSrc).not.toContain('id="prev-conference-step-btn"');
+    expect(conferencesViewSrc).not.toContain('id="summary-backdrop"');
+    expect(conferencesViewSrc).not.toContain('id="summary-audience"');
+    expect(conferencesViewSrc).toContain('id="summary-code"');
+    expect(conferencesViewSrc).toContain('id="summary-dates"');
+    expect(conferencesViewSrc).toContain('id="summary-time"');
+    expect(conferencesViewSrc).toContain('id="summary-docs"');
+    expect(conferencesViewSrc).toContain('id="summary-speakers"');
     expect(conferencesViewSrc).toContain('id="next-conference-step-btn"');
     expect(conferencesViewSrc).toContain('id="optional-documents-step-btn"');
     expect(conferencesViewSrc).toContain('id="optional-speakers-step-btn"');
     expect(conferencesViewSrc).toContain('id="save-conference-btn"');
     expect(conferencesViewSrc).toContain('id="conference-step-indicator"');
-    expect(conferencesViewSrc).toContain('4. Tài liệu đính kèm (Tùy chọn)');
-    expect(conferencesViewSrc).toContain('5. Diễn giả (Tùy chọn)');
+    expect(conferencesViewSrc).not.toContain('1. Thông tin chung');
+    expect(conferencesViewSrc).not.toContain('4. Tài liệu đính kèm');
+    expect(conferencesViewSrc).toContain('Tài liệu đính kèm (Tùy chọn)');
+    expect(conferencesViewSrc).toContain('Diễn giả (Tùy chọn)');
     expect(conferencesViewSrc).toContain('id="conference-modal-conference-name"');
     expect(conferencesViewSrc).toContain('h-[90vh] sm:h-[85vh]');
     expect(conferencesViewSrc).toContain('id="speaker-full-name"');

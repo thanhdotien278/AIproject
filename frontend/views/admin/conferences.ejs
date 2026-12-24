@@ -119,7 +119,7 @@
                   class="conf-tab-btn w-full flex items-start gap-2.5 px-2.5 py-2.5 rounded-xl text-left transition-colors bg-white text-blue-700 shadow-sm ring-1 ring-slate-200/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
             <span class="conf-step-badge w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums bg-blue-600 text-white" data-step-number="1">1</span>
             <span class="min-w-0">
-              <span class="block text-xs sm:text-sm font-semibold leading-snug">1. Thông tin chung &amp; Địa điểm</span>
+              <span class="block text-xs sm:text-sm font-semibold leading-snug">Thông tin chung &amp; Địa điểm</span>
               <span class="hidden md:block text-xs text-slate-500 font-normal mt-0.5">Tên, lịch trình &amp; sức chứa</span>
             </span>
           </button>
@@ -128,7 +128,7 @@
                   class="conf-tab-btn w-full flex items-start gap-2.5 px-2.5 py-2.5 rounded-xl text-left transition-colors text-slate-600 hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
             <span class="conf-step-badge w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums bg-slate-100 border border-slate-200 text-slate-400" data-step-number="2">2</span>
             <span class="min-w-0">
-              <span class="block text-xs sm:text-sm font-medium leading-snug">2. Form đăng ký &amp; Đối tượng</span>
+              <span class="block text-xs sm:text-sm font-medium leading-snug">Form đăng ký &amp; Đối tượng</span>
               <span class="hidden md:block text-xs text-slate-500 font-normal mt-0.5">Đối tượng &amp; trường thông tin</span>
             </span>
           </button>
@@ -137,7 +137,7 @@
                   class="conf-tab-btn w-full flex items-start gap-2.5 px-2.5 py-2.5 rounded-xl text-left transition-colors text-slate-600 hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
             <span class="conf-step-badge w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums bg-slate-100 border border-slate-200 text-slate-400" data-step-number="3">3</span>
             <span class="min-w-0">
-              <span class="block text-xs sm:text-sm font-medium leading-snug">3. Cấu hình QR Check-in</span>
+              <span class="block text-xs sm:text-sm font-medium leading-snug">Cấu hình QR Check-in</span>
               <span class="hidden md:block text-xs text-slate-500 font-normal mt-0.5">Cửa sổ QR &amp; quy định WiFi</span>
             </span>
           </button>
@@ -146,7 +146,7 @@
                   class="conf-tab-btn w-full flex items-start gap-2.5 px-2.5 py-2.5 rounded-xl text-left transition-colors text-slate-600 hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
             <span class="conf-step-badge w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums bg-slate-100 border border-slate-200 text-slate-400" data-step-number="4">4</span>
             <span class="min-w-0">
-              <span class="block text-xs sm:text-sm font-medium leading-snug">4. Tài liệu đính kèm (Tùy chọn)</span>
+              <span class="block text-xs sm:text-sm font-medium leading-snug">Tài liệu đính kèm (Tùy chọn)</span>
               <span id="conf-tab-docs-hint" class="hidden md:block text-xs text-slate-500 font-normal mt-0.5">PDF, Word, PPT • &lt; 100MB</span>
             </span>
           </button>
@@ -155,7 +155,7 @@
                   class="conf-tab-btn col-span-2 md:col-span-1 w-full flex items-start gap-2.5 px-2.5 py-2.5 rounded-xl text-left transition-colors text-slate-600 hover:bg-white/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
             <span class="conf-step-badge w-6 h-6 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 tabular-nums bg-slate-100 border border-slate-200 text-slate-400" data-step-number="5">5</span>
             <span class="min-w-0">
-              <span class="block text-xs sm:text-sm font-medium leading-snug">5. Diễn giả (Tùy chọn)</span>
+              <span class="block text-xs sm:text-sm font-medium leading-snug">Diễn giả (Tùy chọn)</span>
               <span id="conf-tab-speakers-hint" class="hidden md:block text-xs text-slate-500 font-normal mt-0.5">Họ tên, bài phát biểu</span>
             </span>
           </button>
@@ -173,17 +173,9 @@
               <dt class="text-slate-500">Ngày</dt>
               <dd id="summary-dates" class="font-medium text-slate-800 tabular-nums truncate">Chưa chọn</dd>
             </div>
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
               <dt class="text-slate-500">Giờ</dt>
-              <dd id="summary-time" class="font-medium text-slate-800 tabular-nums truncate">—</dd>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <dt class="text-slate-500">Hình nền</dt>
-              <dd id="summary-backdrop" class="font-medium text-slate-800 truncate">Mặc định</dd>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-              <dt class="text-slate-500">Đối tượng</dt>
-              <dd id="summary-audience" class="font-medium text-slate-800 tabular-nums">0/5 nhóm</dd>
+              <dd id="summary-time" class="font-medium text-slate-800 tabular-nums text-right leading-snug">—</dd>
             </div>
             <div class="flex items-center justify-between gap-2">
               <dt class="text-slate-500">Tài liệu</dt>
@@ -251,17 +243,17 @@
 
                 <!-- Working Memory 1-tap session presets -->
                 <div class="flex flex-wrap gap-2" role="group" aria-label="Chọn nhanh khung giờ">
+                  <button type="button" class="ux-chip ux-time-preset-chip ux-btn-press" data-time-preset="full-day" aria-pressed="false">
+                    <span>Cả ngày (2 ca)</span>
+                    <span class="text-[11px] opacity-75 tabular-nums">08:00–11:30 &amp; 13:30–16:30</span>
+                  </button>
                   <button type="button" class="ux-chip ux-time-preset-chip ux-btn-press" data-time-preset="morning" aria-pressed="false">
-                    <span>Buổi sáng</span>
+                    <span>Ca sáng</span>
                     <span class="text-[11px] opacity-75 tabular-nums">08:00–11:30</span>
                   </button>
                   <button type="button" class="ux-chip ux-time-preset-chip ux-btn-press" data-time-preset="afternoon" aria-pressed="false">
-                    <span>Buổi chiều</span>
-                    <span class="text-[11px] opacity-75 tabular-nums">13:30–17:00</span>
-                  </button>
-                  <button type="button" class="ux-chip ux-time-preset-chip ux-btn-press" data-time-preset="full-day" aria-pressed="false">
-                    <span>Cả ngày</span>
-                    <span class="text-[11px] opacity-75 tabular-nums">08:00–17:00</span>
+                    <span>Ca chiều</span>
+                    <span class="text-[11px] opacity-75 tabular-nums">13:30–16:30</span>
                   </button>
                   <button type="button" class="ux-chip ux-time-preset-chip ux-btn-press" data-time-preset="early-morning" aria-pressed="false">
                     <span>Sáng sớm</span>
@@ -269,21 +261,51 @@
                   </button>
                 </div>
 
-                <!-- Structured Start / End Time Pickers -->
+                <!-- Structured 2-Shift Time Pickers -->
                 <input type="hidden" id="conference-time" name="time" value="">
-                <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-end gap-2.5">
-                  <div>
-                    <label for="conference-time-start" class="block text-sm font-medium text-slate-700 mb-1">Giờ bắt đầu <span class="text-red-600">*</span></label>
-                    <input type="time" id="conference-time-start" class="admin-input tabular-nums min-h-[44px]" required>
+                <div class="space-y-2.5">
+                  <div id="conference-morning-shift" class="rounded-lg border border-slate-200 bg-white p-3 space-y-2.5 transition-opacity">
+                    <div class="flex items-center justify-between gap-2">
+                      <label for="conference-morning-enabled" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+                        <input type="checkbox" id="conference-morning-enabled" class="form-checkbox h-4 w-4 text-blue-600 rounded border-slate-300 focus:ring-blue-600" checked>
+                        <span>Ca sáng</span>
+                      </label>
+                      <span id="conference-time-duration-pill" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 tabular-nums">
+                        —
+                      </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label for="conference-time-start" class="block text-xs font-medium text-slate-600 mb-1">Giờ bắt đầu</label>
+                        <input type="time" id="conference-time-start" class="admin-input tabular-nums min-h-[44px]" required>
+                      </div>
+                      <div>
+                        <label for="conference-time-end" class="block text-xs font-medium text-slate-600 mb-1">Giờ kết thúc</label>
+                        <input type="time" id="conference-time-end" class="admin-input tabular-nums min-h-[44px]" required>
+                      </div>
+                    </div>
                   </div>
-                  <div class="flex items-center justify-center sm:pb-2">
-                    <span id="conference-time-duration-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 tabular-nums shadow-sm">
-                      —
-                    </span>
-                  </div>
-                  <div>
-                    <label for="conference-time-end" class="block text-sm font-medium text-slate-700 mb-1">Giờ kết thúc <span class="text-red-600">*</span></label>
-                    <input type="time" id="conference-time-end" class="admin-input tabular-nums min-h-[44px]" required>
+
+                  <div id="conference-afternoon-shift" class="rounded-lg border border-slate-200 bg-white p-3 space-y-2.5 transition-opacity">
+                    <div class="flex items-center justify-between gap-2">
+                      <label for="conference-afternoon-enabled" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-800 cursor-pointer">
+                        <input type="checkbox" id="conference-afternoon-enabled" class="form-checkbox h-4 w-4 text-blue-600 rounded border-slate-300 focus:ring-blue-600" checked>
+                        <span>Ca chiều</span>
+                      </label>
+                      <span id="conference-afternoon-duration-pill" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-700 tabular-nums">
+                        —
+                      </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <div>
+                        <label for="conference-afternoon-start" class="block text-xs font-medium text-slate-600 mb-1">Giờ bắt đầu</label>
+                        <input type="time" id="conference-afternoon-start" class="admin-input tabular-nums min-h-[44px]" required>
+                      </div>
+                      <div>
+                        <label for="conference-afternoon-end" class="block text-xs font-medium text-slate-600 mb-1">Giờ kết thúc</label>
+                        <input type="time" id="conference-afternoon-end" class="admin-input tabular-nums min-h-[44px]" required>
+                      </div>
+                    </div>
                   </div>
                 </div>
 
@@ -291,6 +313,7 @@
                 <div class="space-y-1.5 pt-1">
                   <div class="ux-timeline-track" aria-hidden="true">
                     <div id="conference-timeline-fill" class="ux-timeline-fill"></div>
+                    <div id="conference-timeline-fill-afternoon" class="ux-timeline-fill"></div>
                   </div>
                   <div class="flex items-center justify-between text-[11px] text-slate-400 tabular-nums" aria-hidden="true">
                     <span>06:00</span>
@@ -746,7 +769,6 @@
     <!-- Modal Footer -->
     <div class="px-5 sm:px-6 py-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/90 shrink-0">
       <div class="flex items-center gap-2.5">
-        <button type="button" id="prev-conference-step-btn" class="admin-btn-secondary hidden">Quay lại</button>
         <span id="conference-step-indicator" class="text-xs font-medium text-slate-600 tabular-nums">Bước 1 / 3</span>
       </div>
       <div class="flex flex-wrap items-center gap-2">
@@ -783,7 +805,6 @@
     const regFieldsContainer = document.getElementById('registration-fields-container');
     const tabButtons = document.querySelectorAll('.conf-tab-btn');
     const tabPanels = document.querySelectorAll('[data-tab-panel]');
-    const prevStepBtn = document.getElementById('prev-conference-step-btn');
     const nextStepBtn = document.getElementById('next-conference-step-btn');
     const optionalDocumentsStepBtn = document.getElementById('optional-documents-step-btn');
     const optionalSpeakersStepBtn = document.getElementById('optional-speakers-step-btn');
@@ -809,8 +830,6 @@
     const summaryCodeEl = document.getElementById('summary-code');
     const summaryDatesEl = document.getElementById('summary-dates');
     const summaryTimeEl = document.getElementById('summary-time');
-    const summaryBackdropEl = document.getElementById('summary-backdrop');
-    const summaryAudienceEl = document.getElementById('summary-audience');
     const summaryDocsEl = document.getElementById('summary-docs');
     const summarySpeakersEl = document.getElementById('summary-speakers');
     const confTabDocsHint = document.getElementById('conf-tab-docs-hint');
@@ -899,7 +918,6 @@
         panel.classList.toggle('hidden', panel.dataset.tabPanel !== state.currentTab);
       });
 
-      if (prevStepBtn) prevStepBtn.classList.toggle('hidden', !state.canGoPrev);
       if (nextStepBtn) nextStepBtn.classList.toggle('hidden', !state.canGoNext);
       if (optionalDocumentsStepBtn) optionalDocumentsStepBtn.classList.toggle('hidden', !state.canOpenOptionalDocuments);
       if (optionalSpeakersStepBtn) optionalSpeakersStepBtn.classList.toggle('hidden', !state.canOpenOptionalSpeakers);
@@ -1046,11 +1064,19 @@
     const qrAllowedIpsInput = document.getElementById('qr-allowed-ips');
     const useCurrentIpBtn = document.getElementById('use-current-ip-btn');
     const conferenceTimeInput = document.getElementById('conference-time');
+    const conferenceMorningShiftEl = document.getElementById('conference-morning-shift');
+    const conferenceAfternoonShiftEl = document.getElementById('conference-afternoon-shift');
+    const conferenceMorningEnabledInput = document.getElementById('conference-morning-enabled');
+    const conferenceAfternoonEnabledInput = document.getElementById('conference-afternoon-enabled');
     const conferenceTimeStartInput = document.getElementById('conference-time-start');
     const conferenceTimeEndInput = document.getElementById('conference-time-end');
+    const conferenceAfternoonStartInput = document.getElementById('conference-afternoon-start');
+    const conferenceAfternoonEndInput = document.getElementById('conference-afternoon-end');
     const conferenceTimeCard = document.getElementById('conference-time-card');
     const conferenceTimeDurationPill = document.getElementById('conference-time-duration-pill');
+    const conferenceAfternoonDurationPill = document.getElementById('conference-afternoon-duration-pill');
     const conferenceTimelineFill = document.getElementById('conference-timeline-fill');
+    const conferenceTimelineFillAfternoon = document.getElementById('conference-timeline-fill-afternoon');
     const conferenceScheduleContextEl = document.getElementById('conference-schedule-context');
     const conferenceRelativeDateEl = document.getElementById('conference-relative-date');
     const conferenceQrPreviewEl = document.getElementById('conference-qr-preview');
@@ -1170,20 +1196,6 @@
       }
       if (summaryTimeEl) {
         summaryTimeEl.textContent = (conferenceTimeInput && conferenceTimeInput.value) || '—';
-      }
-      if (summaryBackdropEl) {
-        if (pendingBackgroundFile) {
-          summaryBackdropEl.textContent = 'Ảnh mới';
-        } else if (existingBackgroundUrl && !removeBackgroundImage) {
-          summaryBackdropEl.textContent = 'Tùy chỉnh';
-        } else {
-          summaryBackdropEl.textContent = 'Mặc định';
-        }
-      }
-      if (summaryAudienceEl) {
-        const audienceChecked = document.querySelectorAll('input[name="targetAudience"]:checked').length;
-        const audienceTotal = document.querySelectorAll('input[name="targetAudience"]').length;
-        summaryAudienceEl.textContent = `${audienceChecked}/${audienceTotal} nhóm`;
       }
       const activeExistingCount = existingDocuments.filter((d) => !removedDocumentIds.has(String(d._id || ''))).length;
       const totalDocsCount = activeExistingCount + pendingDocumentFiles.length;
@@ -1841,47 +1853,89 @@
         el.classList.add('ux-shake-error');
       };
 
+      const getSessionsState = () => ({
+        morning: {
+          enabled: conferenceMorningEnabledInput ? conferenceMorningEnabledInput.checked : true,
+          start: conferenceTimeStartInput ? conferenceTimeStartInput.value : '',
+          end: conferenceTimeEndInput ? conferenceTimeEndInput.value : ''
+        },
+        afternoon: {
+          enabled: conferenceAfternoonEnabledInput ? conferenceAfternoonEnabledInput.checked : true,
+          start: conferenceAfternoonStartInput ? conferenceAfternoonStartInput.value : '',
+          end: conferenceAfternoonEndInput ? conferenceAfternoonEndInput.value : ''
+        }
+      });
+
+      const syncShiftInputsState = (sessions) => {
+        const morningOn = Boolean(sessions.morning.enabled);
+        const afternoonOn = Boolean(sessions.afternoon.enabled);
+        [conferenceTimeStartInput, conferenceTimeEndInput].forEach((input) => {
+          if (!input) return;
+          input.disabled = !morningOn;
+          input.required = morningOn;
+        });
+        [conferenceAfternoonStartInput, conferenceAfternoonEndInput].forEach((input) => {
+          if (!input) return;
+          input.disabled = !afternoonOn;
+          input.required = afternoonOn;
+        });
+        if (conferenceMorningShiftEl) conferenceMorningShiftEl.classList.toggle('opacity-50', !morningOn);
+        if (conferenceAfternoonShiftEl) conferenceAfternoonShiftEl.classList.toggle('opacity-50', !afternoonOn);
+      };
+
+      const renderTimelineFill = (el, timeline) => {
+        if (!el) return;
+        if (timeline && timeline.valid) {
+          el.style.opacity = '1';
+          el.style.transform = `translateX(${timeline.leftPct}%) scaleX(${timeline.widthPct / 100})`;
+        } else {
+          el.style.opacity = '0';
+          el.style.transform = 'translateX(0%) scaleX(0)';
+        }
+      };
+
       const syncTimeUxUI = ({ syncQr = false } = {}) => {
-        const startTime = conferenceTimeStartInput ? conferenceTimeStartInput.value : '';
-        const endTime = conferenceTimeEndInput ? conferenceTimeEndInput.value : '';
+        const sessions = getSessionsState();
+        syncShiftInputsState(sessions);
+
         const startDate = startDateInput ? startDateInput.value : '';
         const endDate = endDateInput ? endDateInput.value : '';
 
-        const formatted = timeUx.formatTimeRange(startTime, endTime);
+        const formatted = timeUx.formatSessionRanges(sessions);
         if (conferenceTimeInput) {
           conferenceTimeInput.value = formatted;
         }
 
-        const matchedPresetId = timeUx.findMatchingPresetId(startTime, endTime);
+        const matchedPresetId = timeUx.findMatchingSessionPresetId(sessions);
         timePresetButtons.forEach((btn) => {
           const isMatch = btn.dataset.timePreset === matchedPresetId;
           btn.classList.toggle('is-active', isMatch);
           btn.setAttribute('aria-pressed', String(isMatch));
         });
 
-        const ctx = timeUx.describeScheduleContext({
+        const ctx = timeUx.describeSessionsContext({
           startDate,
           endDate,
-          startTime,
-          endTime
+          morning: sessions.morning,
+          afternoon: sessions.afternoon
         });
 
         if (conferenceTimeDurationPill) {
-          conferenceTimeDurationPill.textContent = ctx.duration.valid ? ctx.duration.shortLabel : '—';
+          conferenceTimeDurationPill.textContent = sessions.morning.enabled
+            ? (ctx.morningDuration.valid ? ctx.morningDuration.shortLabel : '—')
+            : 'Nghỉ';
+        }
+        if (conferenceAfternoonDurationPill) {
+          conferenceAfternoonDurationPill.textContent = sessions.afternoon.enabled
+            ? (ctx.afternoonDuration.valid ? ctx.afternoonDuration.shortLabel : '—')
+            : 'Nghỉ';
         }
 
-        if (conferenceTimelineFill) {
-          if (ctx.timeline.valid) {
-            conferenceTimelineFill.style.opacity = '1';
-            conferenceTimelineFill.style.transform = `translateX(${ctx.timeline.leftPct}%) scaleX(${ctx.timeline.widthPct / 100})`;
-          } else {
-            conferenceTimelineFill.style.opacity = '0';
-            conferenceTimelineFill.style.transform = 'translateX(0%) scaleX(0)';
-          }
-        }
+        renderTimelineFill(conferenceTimelineFill, ctx.morningTimeline);
+        renderTimelineFill(conferenceTimelineFillAfternoon, ctx.afternoonTimeline);
 
         if (conferenceScheduleContextEl) {
-          conferenceScheduleContextEl.textContent = ctx.contextLabel || 'Chọn giờ bắt đầu và kết thúc';
+          conferenceScheduleContextEl.textContent = ctx.contextLabel || 'Chọn ít nhất 1 ca làm việc';
         }
 
         if (conferenceRelativeDateEl) {
@@ -1898,7 +1952,7 @@
           conferenceQrPreviewEl.textContent = ctx.qrOpenTime ? `QR mở từ ${ctx.qrOpenTime}` : '';
         }
 
-        if (conferenceTimeCard && !ctx.dateError && (!startTime || !endTime || !ctx.timeError)) {
+        if (conferenceTimeCard && !ctx.dateError && !ctx.timeError) {
           conferenceTimeCard.classList.remove('has-error');
           if (timeErrorEl) {
             timeErrorEl.textContent = '';
@@ -1916,26 +1970,26 @@
         }
       };
 
-      const applyTimeRangeValues = (startTime, endTime, { syncQr = true } = {}) => {
-        if (conferenceTimeStartInput) conferenceTimeStartInput.value = startTime || '';
-        if (conferenceTimeEndInput) conferenceTimeEndInput.value = endTime || '';
+      const applySessionsValues = ({ morning, afternoon }, { syncQr = true } = {}) => {
+        if (conferenceMorningEnabledInput) conferenceMorningEnabledInput.checked = Boolean(morning?.enabled);
+        if (conferenceTimeStartInput) conferenceTimeStartInput.value = morning?.start || '';
+        if (conferenceTimeEndInput) conferenceTimeEndInput.value = morning?.end || '';
+        if (conferenceAfternoonEnabledInput) conferenceAfternoonEnabledInput.checked = Boolean(afternoon?.enabled);
+        if (conferenceAfternoonStartInput) conferenceAfternoonStartInput.value = afternoon?.start || '';
+        if (conferenceAfternoonEndInput) conferenceAfternoonEndInput.value = afternoon?.end || '';
         syncTimeUxUI({ syncQr });
       };
 
       const hydrateTimeRangeFromRaw = (rawTime) => {
-        const parsed = timeUx.parseTimeRange(rawTime);
-        if (parsed.start || parsed.end) {
-          applyTimeRangeValues(parsed.start, parsed.end, { syncQr: false });
-        } else {
-          applyTimeRangeValues('', '', { syncQr: false });
-        }
+        const parsed = timeUx.parseSessionRanges(rawTime);
+        applySessionsValues(parsed, { syncQr: false });
       };
 
       timePresetButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
           const preset = timeUx.TIME_PRESETS.find((p) => p.id === btn.dataset.timePreset);
           if (!preset) return;
-          applyTimeRangeValues(preset.start, preset.end, { syncQr: true });
+          applySessionsValues({ morning: preset.morning, afternoon: preset.afternoon }, { syncQr: true });
         });
       });
 
@@ -1956,7 +2010,17 @@
         });
       });
 
-      [conferenceTimeStartInput, conferenceTimeEndInput].forEach((input) => {
+      [conferenceMorningEnabledInput, conferenceAfternoonEnabledInput].forEach((checkbox) => {
+        if (!checkbox) return;
+        checkbox.addEventListener('change', () => syncTimeUxUI({ syncQr: true }));
+      });
+
+      [
+        conferenceTimeStartInput,
+        conferenceTimeEndInput,
+        conferenceAfternoonStartInput,
+        conferenceAfternoonEndInput
+      ].forEach((input) => {
         if (!input) return;
         input.addEventListener('input', () => syncTimeUxUI({ syncQr: true }));
         input.addEventListener('change', () => syncTimeUxUI({ syncQr: true }));
@@ -2095,7 +2159,8 @@
 
       if (timeMatches.length >= 2) {
         const endDateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(endVal) || dateMatch;
-        const endMinutes = Number(timeMatches[1][1]) * 60 + Number(timeMatches[1][2]);
+        const lastMatch = timeMatches[timeMatches.length - 1];
+        const endMinutes = Number(lastMatch[1]) * 60 + Number(lastMatch[2]);
         const untilUtcMs = Date.UTC(Number(endDateMatch[1]), Number(endDateMatch[2]) - 1, Number(endDateMatch[3]), 0, endMinutes);
         const diffMinutes = Math.round((untilUtcMs - fromUtcMs) / 60000);
         if (diffMinutes > 0) {
@@ -2217,7 +2282,7 @@
       setQrConfigFields();
       qrConfigTouched = false;
       const defaultPreset = timeUx.TIME_PRESETS.find((p) => p.id === timeUx.DEFAULT_TIME_PRESET_ID) || timeUx.TIME_PRESETS[0];
-      applyTimeRangeValues(defaultPreset.start, defaultPreset.end, { syncQr: false });
+      applySessionsValues({ morning: defaultPreset.morning, afternoon: defaultPreset.afternoon }, { syncQr: false });
       resetBackgroundState('');
       resetDocumentsState('', []);
       resetSpeakersState([]);
@@ -2291,13 +2356,22 @@
           endDateInput,
           conferenceTimeStartInput,
           conferenceTimeEndInput,
+          conferenceAfternoonStartInput,
+          conferenceAfternoonEndInput,
           locationSelect
         ];
         for (const field of generalRequiredFields) {
           if (field && !field.disabled && !field.checkValidity()) {
             focusStep('general');
             field.reportValidity();
-            if (field === conferenceTimeStartInput || field === conferenceTimeEndInput || field === startDateInput || field === endDateInput) {
+            if (
+              field === conferenceTimeStartInput
+              || field === conferenceTimeEndInput
+              || field === conferenceAfternoonStartInput
+              || field === conferenceAfternoonEndInput
+              || field === startDateInput
+              || field === endDateInput
+            ) {
               if (conferenceTimeCard) conferenceTimeCard.classList.add('has-error');
               triggerShakeError(conferenceTimeCard);
             }
@@ -2305,11 +2379,12 @@
             return false;
           }
         }
-        const scheduleCtx = timeUx.describeScheduleContext({
+        const sessionsState = getSessionsState();
+        const scheduleCtx = timeUx.describeSessionsContext({
           startDate: startDateInput ? startDateInput.value : '',
           endDate: endDateInput ? endDateInput.value : '',
-          startTime: conferenceTimeStartInput ? conferenceTimeStartInput.value : '',
-          endTime: conferenceTimeEndInput ? conferenceTimeEndInput.value : ''
+          morning: sessionsState.morning,
+          afternoon: sessionsState.afternoon
         });
         if (scheduleCtx.dateError) {
           focusStep('general');
@@ -2330,15 +2405,11 @@
           }
           if (conferenceTimeCard) conferenceTimeCard.classList.add('has-error');
           triggerShakeError(conferenceTimeCard);
-          if (conferenceTimeEndInput) conferenceTimeEndInput.focus();
           notify(scheduleCtx.timeError, 'error');
           return false;
         }
         if (conferenceTimeInput) {
-          conferenceTimeInput.value = timeUx.formatTimeRange(
-            conferenceTimeStartInput ? conferenceTimeStartInput.value : '',
-            conferenceTimeEndInput ? conferenceTimeEndInput.value : ''
-          );
+          conferenceTimeInput.value = timeUx.formatSessionRanges(sessionsState);
         }
         return true;
       }
@@ -2389,15 +2460,6 @@
         renderWizardState({ resetScroll: true });
       }
     };
-
-    if (prevStepBtn) {
-      prevStepBtn.addEventListener('click', () => {
-        const result = conferenceWizard.goPrev();
-        if (result.ok) {
-          renderWizardState({ resetScroll: true });
-        }
-      });
-    }
 
     if (nextStepBtn) {
       nextStepBtn.addEventListener('click', handleNextStep);

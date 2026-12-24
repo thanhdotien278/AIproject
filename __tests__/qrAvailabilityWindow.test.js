@@ -106,4 +106,11 @@ describe('QR availability state helper', () => {
     expect(derived.availableFromAt.toISOString()).toBe(vietnamTime(2026, 12, 16, 7, 15).toISOString());
     expect(derived.availableDurationMinutes).toBe(2325);
   });
+
+  test('uses last end time for two-shift conference schedule in deriveScheduleQrWindow', () => {
+    const startDate = new Date('2026-12-21T00:00:00.000Z');
+    const derived = deriveScheduleQrWindow(startDate, startDate, 'Sáng 08:00 - 11:30 | Chiều 13:30 - 16:30');
+    expect(derived.availableFromAt.toISOString()).toBe(vietnamTime(2026, 12, 21, 7, 45).toISOString());
+    expect(derived.availableDurationMinutes).toBe(525);
+  });
 });

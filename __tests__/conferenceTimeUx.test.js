@@ -93,6 +93,61 @@ describe('Conference Time UX helper', () => {
     expect(invalidDates.valid).toBe(false);
     expect(invalidDates.dateError).toContain('Ngày kết thúc');
   });
+
+  test('supports two-shift sessions (morning 08:00-11:30, afternoon 13:30-16:30)', () => {
+    const now = new Date('2026-12-18T02:00:00Z');
+    const twoShifts = {
+      morning: { enabled: true, start: '08:00', end: '11:30' },
+      afternoon: { enabled: true, start: '13:30', end: '16:30' }
+    };
+
+    expect(timeUx.formatSessionRanges(twoShifts)).toBe('Sáng 08:00 - 11:30 | Chiều 13:30 - 16:30');
+    expect(timeUx.parseSessionRanges('Sáng 08:00 - 11:30 | Chiều 13:30 - 16:30')).toMatchObject(twoShifts);
+    expect(timeUx.parseSessionRanges('Chiều 13:30 - 16:30')).toMatchObject({
+      morning: { enabled: false },
+      afternoon: { enabled: true, start: '13:30', end: '16:30' }
+    });
+    expect(timeUx.findMatchingSessionPresetId(twoShifts)).toBe('full-day');
+    expect(timeUx.findMatchingSessionPresetId({
+      morning: { enabled: true, start: '08:00', end: '11:30' },
+      afternoon: { enabled: false, start: '13:30', end: '16:30' }
+    })).toBe('morning');
+
+    const validCtx = timeUx.describeSessionsContext({
+      startDate: '2026-12-19',
+      endDate: '2026-12-19',
+      ...twoShifts,
+      now
+    });
+    expect(validCtx.valid).toBe(true);
+    expect(validCtx.activeShiftCount).toBe(2);
+    expect(validCtx.morningDuration.shortLabel).toBe('3g 30p');
+    expect(validCtx.afternoonDuration.shortLabel).toBe('3g');
+    expect(validCtx.totalDuration.minutes).toBe(390);
+    expect(validCtx.qrOpenTime).toBe('07:45');
+    expect(validCtx.lastEndTime).toBe('16:30');
+    expect(validCtx.contextLabel).toBe('6 giờ 30 phút (2 ca) • 1 ngày');
+
+    const noneEnabled = timeUx.describeSessionsContext({
+      startDate: '2026-12-19',
+      endDate: '2026-12-19',
+      morning: { enabled: false, start: '08:00', end: '11:30' },
+      afternoon: { enabled: false, start: '13:30', end: '16:30' },
+      now
+    });
+    expect(noneEnabled.valid).toBe(false);
+    expect(noneEnabled.timeError).toContain('ít nhất 1 ca');
+
+    const overlap = timeUx.describeSessionsContext({
+      startDate: '2026-12-19',
+      endDate: '2026-12-19',
+      morning: { enabled: true, start: '08:00', end: '12:00' },
+      afternoon: { enabled: true, start: '11:30', end: '16:30' },
+      now
+    });
+    expect(overlap.valid).toBe(false);
+    expect(overlap.timeError).toContain('ca chiều');
+  });
 });
 
 describe('Conference Modal Premium UX & Background Upload DOM Contracts', () => {
@@ -102,11 +157,17 @@ describe('Conference Modal Premium UX & Background Upload DOM Contracts', () => 
   test('renders Premium UX time presets, dual time pickers, timeline bar, and background upload controls', () => {
     expect(conferencesSrc).toContain('<script src="/js/conference-time-ux.js"></script>');
     expect(conferencesSrc).toContain('id="conference-time-card"');
+    expect(conferencesSrc).toContain('id="conference-morning-enabled"');
+    expect(conferencesSrc).toContain('id="conference-afternoon-enabled"');
     expect(conferencesSrc).toContain('id="conference-time-start"');
     expect(conferencesSrc).toContain('id="conference-time-end"');
+    expect(conferencesSrc).toContain('id="conference-afternoon-start"');
+    expect(conferencesSrc).toContain('id="conference-afternoon-end"');
     expect(conferencesSrc).toContain('id="conference-time"');
     expect(conferencesSrc).toContain('id="conference-timeline-fill"');
+    expect(conferencesSrc).toContain('id="conference-timeline-fill-afternoon"');
     expect(conferencesSrc).toContain('id="conference-time-duration-pill"');
+    expect(conferencesSrc).toContain('id="conference-afternoon-duration-pill"');
     expect(conferencesSrc).toContain('data-time-preset="morning"');
     expect(conferencesSrc).toContain('data-quick-date="today"');
     expect(conferencesSrc).toContain('id="conference-background-input"');

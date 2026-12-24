@@ -45,7 +45,8 @@ function deriveScheduleQrWindow(startDate, endDate, conferenceTime) {
   let availableDurationMinutes = DEFAULT_QR_DURATION_MINUTES;
 
   if (matches.length >= 2) {
-    const endMinutes = Number(matches[1][1]) * 60 + Number(matches[1][2]);
+    const lastMatch = matches[matches.length - 1];
+    const endMinutes = Number(lastMatch[1]) * 60 + Number(lastMatch[2]);
     const endParts = getConferenceDateParts(endDate) || startParts;
     const availableUntilAt = vietnamDateTimeToDate(endParts, endMinutes);
     const diffMinutes = Math.round((availableUntilAt.getTime() - availableFromAt.getTime()) / 60000);
