@@ -431,7 +431,7 @@
         <span id="kpi-capacity-summary" title="<%= initialCapTitle %>" class="truncate font-medium"><%= initialCapSummary %></span>
         <span id="kpi-capacity-overflow" class="font-semibold text-amber-700 whitespace-nowrap shrink-0 <%= initialCapOverflow ? '' : 'hidden' %>"><%= initialCapOverflowLabel %></span>
       </div>
-      <div class="h-1 w-full rounded-full bg-slate-200/70 overflow-hidden">
+      <div class="ux-kpi-track h-1 w-full rounded-full bg-slate-200/70 overflow-hidden">
         <div id="kpi-capacity-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialCapBarPct %>" aria-label="Tiến độ đăng ký so với sức chứa hội trường" class="h-full rounded-full transition-all duration-500 <%= initialCapOverflow ? 'bg-amber-500' : 'bg-emerald-600' %>" style="width: <%= initialCapBarPct %>%"></div>
       </div>
     </div>
@@ -442,7 +442,7 @@
           Chờ gửi: <span id="kpi-pending-email-count"><%= initialPendingEmail %></span>
         </button>
       </div>
-      <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+      <div class="ux-kpi-track h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
         <div id="kpi-email-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialEmailPct %>" aria-label="Tỷ lệ đã gửi email xác nhận" class="h-full rounded-full bg-teal-600 transition-all duration-500" style="width: <%= initialEmailPct %>%"></div>
       </div>
     </div>
@@ -451,7 +451,7 @@
   <!-- Secondary KPIs -->
   <div id="kpi-secondary-strip" class="ux-kpi-strip col-span-2 md:col-span-6 xl:col-span-9 flex overflow-x-auto snap-x snap-mandatory gap-2 pt-0.5 pb-1 -mx-1 px-1 sm:mx-0 sm:px-0 sm:pt-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-3 xl:grid-cols-5">
     <!-- Lunch -->
-    <button type="button" data-kpi-filter="lunch" aria-pressed="false" class="ux-surface-card ux-kpi-card ux-btn-press min-w-[144px] shrink-0 snap-start min-h-[44px] sm:min-w-0 sm:shrink text-left rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-col justify-between gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+    <button type="button" data-kpi-filter="lunch" aria-pressed="false" title="Nhấn để lọc đại biểu đăng ký ăn trưa" class="ux-surface-card ux-kpi-card ux-btn-press min-w-[144px] shrink-0 snap-start min-h-[44px] sm:min-w-0 sm:shrink text-left rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-col justify-between gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
       <div class="w-full flex-1 flex flex-col justify-between gap-1">
         <p class="text-slate-600 text-xs font-medium leading-tight">Đăng ký ăn trưa</p>
         <div class="flex items-center justify-between gap-1.5 mt-auto">
@@ -465,17 +465,22 @@
       </div>
       <div class="w-full">
         <div class="flex items-center justify-between text-xs leading-tight text-slate-500 tabular-nums mb-1">
-          <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
+          <span class="ux-kpi-cta" data-kpi-cta>
+            <svg class="ux-kpi-filter-icon h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            <span class="ux-kpi-cta-hint" aria-hidden="true">Lọc</span>
+          </span>
           <span id="lunch-ratio"><%= initialLunchPct %>%</span>
         </div>
-        <div class="h-1 rounded-full bg-slate-100 overflow-hidden">
+        <div class="ux-kpi-track h-1 rounded-full bg-slate-100 overflow-hidden">
           <div id="lunch-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialLunchPct %>" aria-label="Tỷ lệ đăng ký ăn trưa" class="h-full rounded-full bg-teal-600/80 transition-all duration-500" style="width: <%= initialLunchPct %>%"></div>
         </div>
       </div>
     </button>
 
     <!-- Dinner -->
-    <button type="button" data-kpi-filter="dinner" aria-pressed="false" class="ux-surface-card ux-kpi-card ux-btn-press min-w-[144px] shrink-0 snap-start min-h-[44px] sm:min-w-0 sm:shrink text-left rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-col justify-between gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+    <button type="button" data-kpi-filter="dinner" aria-pressed="false" title="Nhấn để lọc đại biểu đăng ký ăn tối" class="ux-surface-card ux-kpi-card ux-btn-press min-w-[144px] shrink-0 snap-start min-h-[44px] sm:min-w-0 sm:shrink text-left rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-col justify-between gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
       <div class="w-full flex-1 flex flex-col justify-between gap-1">
         <p class="text-slate-600 text-xs font-medium leading-tight">Đăng ký ăn tối</p>
         <div class="flex items-center justify-between gap-1.5 mt-auto">
@@ -487,17 +492,22 @@
       </div>
       <div class="w-full">
         <div class="flex items-center justify-between text-xs leading-tight text-slate-500 tabular-nums mb-1">
-          <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
+          <span class="ux-kpi-cta" data-kpi-cta>
+            <svg class="ux-kpi-filter-icon h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            <span class="ux-kpi-cta-hint" aria-hidden="true">Lọc</span>
+          </span>
           <span id="dinner-ratio"><%= initialDinnerPct %>%</span>
         </div>
-        <div class="h-1 rounded-full bg-slate-100 overflow-hidden">
-          <div id="dinner-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialDinnerPct %>" aria-label="Tỷ lệ đăng ký ăn tối" class="h-full rounded-full bg-amber-500/80 transition-all duration-500" style="width: <%= initialDinnerPct %>%"></div>
+        <div class="ux-kpi-track h-1 rounded-full bg-slate-100 overflow-hidden">
+          <div id="dinner-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialDinnerPct %>" aria-label="Tỷ lệ đăng ký ăn tối" class="h-full rounded-full bg-teal-500/80 transition-all duration-500" style="width: <%= initialDinnerPct %>%"></div>
         </div>
       </div>
     </button>
 
     <!-- Transport -->
-    <button type="button" data-kpi-filter="transport" aria-pressed="false" class="ux-surface-card ux-kpi-card ux-btn-press min-w-[144px] shrink-0 snap-start min-h-[44px] sm:min-w-0 sm:shrink text-left rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-col justify-between gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+    <button type="button" data-kpi-filter="transport" aria-pressed="false" title="Nhấn để lọc đại biểu đăng ký xe đưa đón" class="ux-surface-card ux-kpi-card ux-btn-press min-w-[144px] shrink-0 snap-start min-h-[44px] sm:min-w-0 sm:shrink text-left rounded-xl px-2.5 sm:px-3 py-1.5 sm:py-2 flex flex-col justify-between gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
       <div class="w-full flex-1 flex flex-col justify-between gap-1">
         <p class="text-slate-600 text-xs font-medium leading-tight">Đăng ký xe đưa đón</p>
         <div class="flex items-center justify-between gap-1.5 mt-auto">
@@ -511,11 +521,16 @@
       </div>
       <div class="w-full">
         <div class="flex items-center justify-between text-xs leading-tight text-slate-500 tabular-nums mb-1">
-          <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
+          <span class="ux-kpi-cta" data-kpi-cta>
+            <svg class="ux-kpi-filter-icon h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            <span class="ux-kpi-cta-hint" aria-hidden="true">Lọc</span>
+          </span>
           <span id="transport-ratio"><%= initialTransportPct %>%</span>
         </div>
-        <div class="h-1 rounded-full bg-slate-100 overflow-hidden">
-          <div id="transport-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialTransportPct %>" aria-label="Tỷ lệ đăng ký xe đưa đón" class="h-full rounded-full bg-sky-600/80 transition-all duration-500" style="width: <%= initialTransportPct %>%"></div>
+        <div class="ux-kpi-track h-1 rounded-full bg-slate-100 overflow-hidden">
+          <div id="transport-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialTransportPct %>" aria-label="Tỷ lệ đăng ký xe đưa đón" class="h-full rounded-full bg-slate-500/80 transition-all duration-500" style="width: <%= initialTransportPct %>%"></div>
         </div>
       </div>
     </button>
@@ -533,11 +548,16 @@
       </div>
       <div class="w-full">
         <div class="flex items-center justify-between text-xs leading-tight text-slate-500 tabular-nums mb-1">
-          <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
+          <span class="ux-kpi-cta" data-kpi-cta>
+            <svg class="ux-kpi-filter-icon h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            <span class="ux-kpi-cta-hint" aria-hidden="true">Lọc</span>
+          </span>
           <span id="hocvien-ratio"><%= initialHocVienPct %>%</span>
         </div>
-        <div class="h-1 rounded-full bg-slate-100 overflow-hidden">
-          <div id="hocvien-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialHocVienPct %>" aria-label="Tỷ lệ <%= orgInternalLabel %>" class="h-full rounded-full bg-emerald-600/80 transition-all duration-500" style="width: <%= initialHocVienPct %>%"></div>
+        <div class="ux-kpi-track h-1 rounded-full bg-slate-100 overflow-hidden">
+          <div id="hocvien-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialHocVienPct %>" aria-label="Tỷ lệ <%= orgInternalLabel %>" class="h-full rounded-full bg-teal-700/80 transition-all duration-500" style="width: <%= initialHocVienPct %>%"></div>
         </div>
       </div>
     </button>
@@ -555,11 +575,16 @@
       </div>
       <div class="w-full">
         <div class="flex items-center justify-between text-xs leading-tight text-slate-500 tabular-nums mb-1">
-          <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
+          <span class="ux-kpi-cta" data-kpi-cta>
+            <svg class="ux-kpi-filter-icon h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            <span class="ux-kpi-cta-hint" aria-hidden="true">Lọc</span>
+          </span>
           <span id="donvingoai-ratio"><%= initialDonViNgoaiPct %>%</span>
         </div>
-        <div class="h-1 rounded-full bg-slate-100 overflow-hidden">
-          <div id="donvingoai-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialDonViNgoaiPct %>" aria-label="Tỷ lệ đơn vị ngoài" class="h-full rounded-full bg-indigo-600/80 transition-all duration-500" style="width: <%= initialDonViNgoaiPct %>%"></div>
+        <div class="ux-kpi-track h-1 rounded-full bg-slate-100 overflow-hidden">
+          <div id="donvingoai-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialDonViNgoaiPct %>" aria-label="Tỷ lệ đơn vị ngoài" class="h-full rounded-full bg-slate-600/80 transition-all duration-500" style="width: <%= initialDonViNgoaiPct %>%"></div>
         </div>
       </div>
     </button>
@@ -3582,6 +3607,9 @@ document.addEventListener('DOMContentLoaded', function() {
         activeKpiFilterPill.classList.remove('hidden');
     }
 
+    const KPI_RESTING_CTA_HTML = '<svg class="ux-kpi-filter-icon h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg><span class="ux-kpi-cta-hint" aria-hidden="true">Lọc</span>';
+    const KPI_ACTIVE_CTA_HTML = '<span>Đang lọc</span><svg class="h-3 w-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>';
+
     function syncKpiCardsUI(activeKey) {
         document.querySelectorAll('[data-kpi-filter]').forEach((btn) => {
             const isActive = btn.dataset.kpiFilter === activeKey;
@@ -3589,9 +3617,7 @@ document.addEventListener('DOMContentLoaded', function() {
             btn.setAttribute('aria-pressed', String(isActive));
             const ctaEl = btn.querySelector('[data-kpi-cta]');
             if (ctaEl) {
-                ctaEl.innerHTML = isActive
-                    ? 'Đang lọc <span aria-hidden="true">×</span>'
-                    : 'Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span>';
+                ctaEl.innerHTML = isActive ? KPI_ACTIVE_CTA_HTML : KPI_RESTING_CTA_HTML;
             }
         });
         syncActiveKpiFilterPill(activeKey);
