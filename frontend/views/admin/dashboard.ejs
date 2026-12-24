@@ -35,152 +35,153 @@
   const orgInternalShortLabel = dashboardOrgBrand.internalShortLabel || 'Học viện';
   const orgInternalKeyword = String(dashboardOrgBrand.internalKeyword || 'học viện').toLowerCase();
 %>
-<div class="mb-5">
-  <div class="flex flex-wrap items-center gap-3 mb-2">
-    <h1 class="admin-page-title ux-font-display text-2xl sm:text-3xl tracking-tight">Bảng Điều Khiển</h1>
-    <span id="realtime-sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-      <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
-      <span>Trực tuyến</span>
-    </span>
-    <button type="button"
-            id="dashboard-help-btn"
-            aria-label="Hướng dẫn vận hành & phím tắt"
-            class="ux-btn-press inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-      <svg class="h-4 w-4 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <span class="hidden sm:inline">Hướng dẫn</span>
-    </button>
-  </div>
-  <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
-    <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-      <label for="conference-select" class="text-slate-700 text-sm font-medium sm:mr-2 shrink-0">Chọn hội nghị:</label>
-      <div class="relative flex-1 min-w-0">
-        <select id="conference-select" class="block w-full sm:min-w-[260px] h-10 appearance-none rounded-xl border border-slate-200 bg-white px-4 py-2 pr-10 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500/60 focus:ring-4 focus:ring-teal-500/15">
-          <% if (typeof conferences !== 'undefined' && conferences.length > 0) { %>
-            <% conferences.forEach((conference) => { %>
-              <option value="<%= conference.code %>"
-                      data-is-active="<%= conference.isActive ? 'true' : 'false' %>"
-                      <%= conference.code === activeConfCode ? 'selected' : '' %>>
-                <%= conference.name %><%= conference.isActive ? ' (Đang mở)' : '' %>
-              </option>
-            <% }); %>
-          <% } else { %>
-            <option value="" disabled>Chưa có hội nghị nào</option>
-          <% } %>
-        </select>
-        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
-          <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
-          </svg>
+<div class="mb-3 space-y-2">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div class="flex flex-wrap items-center gap-2 min-w-0">
+      <h1 class="admin-page-title ux-font-display text-xl sm:text-2xl tracking-tight whitespace-nowrap">Bảng Điều Khiển</h1>
+      <span id="realtime-sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true"></span>
+        <span>Trực tuyến</span>
+      </span>
+      <button type="button"
+              id="dashboard-help-btn"
+              aria-label="Hướng dẫn vận hành & phím tắt"
+              class="ux-btn-press inline-flex items-center gap-1.5 min-h-[36px] px-2.5 py-1 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 shrink-0">
+        <svg class="h-4 w-4 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span class="hidden sm:inline">Hướng dẫn</span>
+      </button>
+    </div>
+
+    <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto flex-wrap min-w-0">
+      <div class="flex items-center gap-2 w-full sm:w-auto min-w-0">
+        <label for="conference-select" class="sr-only">Chọn hội nghị</label>
+        <div class="relative flex-1 sm:flex-none min-w-0">
+          <select id="conference-select" class="block w-full sm:w-[240px] h-10 appearance-none rounded-xl border border-slate-200 bg-white px-3 py-1.5 pr-9 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500/60 focus:ring-4 focus:ring-teal-500/15 truncate">
+            <% if (typeof conferences !== 'undefined' && conferences.length > 0) { %>
+              <% conferences.forEach((conference) => { %>
+                <option value="<%= conference.code %>"
+                        data-is-active="<%= conference.isActive ? 'true' : 'false' %>"
+                        <%= conference.code === activeConfCode ? 'selected' : '' %>>
+                  <%= conference.name %><%= conference.isActive ? ' (Đang mở)' : '' %>
+                </option>
+              <% }); %>
+            <% } else { %>
+              <option value="" disabled>Chưa có hội nghị nào</option>
+            <% } %>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2.5 text-slate-400">
+            <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+            </svg>
+          </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Contextual Toggle Action Button -->
-    <% if (isAdmin) { %>
-    <div class="flex flex-wrap items-center gap-2.5">
-      <button type="button"
-              id="toggle-conference-btn"
-              data-active="<%= initialIsActive ? 'true' : 'false' %>"
-              class="ux-btn-press h-10 inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 <%= initialIsActive ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-500' : 'bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500' %> <%= initialConf ? '' : 'hidden' %>">
-        <%= initialIsActive ? 'Đóng đăng ký hội nghị' : 'Mở đăng ký hội nghị' %>
-      </button>
-    </div>
-
-    <div class="flex items-center sm:justify-end ml-auto">
-      <!-- New Conference Button -->
-      <button type="button" id="new-conference-btn" class="ux-btn-press h-10 inline-flex items-center justify-center rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-900 shadow-sm transition hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-        </svg>
-        Tạo Hội Nghị Mới
-      </button>
-    </div>
-    <% } %>
-  </div>
-</div>
-
-<!-- Conference Information -->
-<div id="conference-info" class="ux-surface-card rounded-xl px-4 py-3 mb-5 <%= initialConf ? '' : 'hidden' %>">
-  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-700 min-w-0">
-      <span id="conf-name" class="sr-only"><%= initialConf ? (initialConf.name || '-') : '-' %></span>
-      <span id="conf-code"
-            title="<%= initialIsActive ? 'Đang mở đăng ký' : 'Đã đóng đăng ký' %>"
-            class="ux-font-mono inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border tabular-nums <%= initialIsActive ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-red-100 text-red-800 border-red-200' %>"><%= initialConf ? initialConf.code : '' %></span>
-      <span id="conf-registration-status"
-            class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border <%= initialIsActive ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-800 border-red-200' %>">
-        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-          <% if (initialIsActive) { %>
-            <circle cx="8" cy="8" r="4" />
-          <% } else { %>
-            <path fill-rule="evenodd" d="M8 1a7 7 0 100 14A7 7 0 008 1zM4.75 7.25a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5z" clip-rule="evenodd" />
-          <% } %>
-        </svg>
-        <span><%= initialIsActive ? 'Đang mở' : 'Đã đóng' %></span>
-      </span>
-      <span class="inline-flex items-center gap-1.5 min-w-0">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-        <span id="conf-location" class="truncate"><%= initialLocation %></span>
-      </span>
-      <span class="inline-flex items-center gap-1.5 tabular-nums">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-        <span id="conf-dates"><%= initialDates %></span>
-      </span>
-      <span class="inline-flex items-center gap-1.5 tabular-nums">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span id="conf-time"><%= initialConf ? (initialConf.time || '-') : '-' %></span>
-      </span>
-    </div>
-    <div class="flex flex-wrap items-center gap-2 shrink-0">
-      <button type="button"
-              id="copy-register-link-btn"
-              data-code="<%= initialConf ? initialConf.code : '' %>"
-              class="ux-btn-press inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">
-        <span data-copy-icon class="inline-flex items-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        <span id="conf-registration-status"
+              class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 <%= initialConf ? '' : 'hidden' %> <%= initialIsActive ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-800 border-red-200' %>">
+          <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+            <% if (initialIsActive) { %>
+              <circle cx="8" cy="8" r="4" />
+            <% } else { %>
+              <path fill-rule="evenodd" d="M8 1a7 7 0 100 14A7 7 0 008 1zM4.75 7.25a.75.75 0 000 1.5h6.5a.75.75 0 000-1.5h-6.5z" clip-rule="evenodd" />
+            <% } %>
           </svg>
+          <span><%= initialIsActive ? 'Đang mở' : 'Đã đóng' %></span>
         </span>
-        <span data-copy-label>Sao chép link ĐK</span>
-      </button>
-      <a id="open-qrcode-link"
-         href="/qrcode<%= initialConf && initialConf.code ? '?code=' + encodeURIComponent(initialConf.code) : '' %>"
-         target="_blank"
-         rel="noopener noreferrer"
-         class="ux-btn-press inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-xs font-semibold text-teal-800 hover:bg-teal-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-teal-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-        </svg>
-        Mở mã QR
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-teal-600/80 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-        </svg>
-        <span class="sr-only">(mở tab mới)</span>
-      </a>
-      <a id="open-dashboard-link"
-         href="/dashboard"
-         title="<%= initialIsActive ? 'Mở bảng thống kê công khai' : 'Mở bảng thống kê công khai (mặc định hiển thị hội nghị đang mở)' %>"
-         target="_blank"
-         rel="noopener noreferrer"
-         class="ux-btn-press inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-[36px] px-3 py-1.5 rounded-lg border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-800 hover:bg-blue-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-blue-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-        <span data-dashboard-link-label><%= initialIsActive ? 'Xem thống kê' : 'Thống kê hội nghị đang mở' %></span>
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-blue-600/80 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-        </svg>
-        <span class="sr-only">(mở tab mới)</span>
-      </a>
+      </div>
+
+      <!-- Contextual Toggle Action Button -->
+      <% if (isAdmin) { %>
+      <div class="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0">
+        <button type="button"
+                id="toggle-conference-btn"
+                data-active="<%= initialIsActive ? 'true' : 'false' %>"
+                class="ux-btn-press h-10 inline-flex items-center justify-center rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white shadow-sm whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 <%= initialIsActive ? 'bg-red-600 hover:bg-red-700 focus-visible:ring-red-500' : 'bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500' %> <%= initialConf ? '' : 'hidden' %>">
+          <%= initialIsActive ? 'Đóng đăng ký hội nghị' : 'Mở đăng ký hội nghị' %>
+        </button>
+
+        <!-- New Conference Button -->
+        <button type="button" id="new-conference-btn" class="ux-btn-press h-10 inline-flex items-center justify-center rounded-xl border border-teal-200 bg-teal-50 px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-teal-900 shadow-sm whitespace-nowrap transition hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-teal-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+          Tạo Hội Nghị Mới
+        </button>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Conference Information -->
+  <div id="conference-info" class="ux-surface-card rounded-xl px-3.5 py-2 <%= initialConf ? '' : 'hidden' %>">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-700 min-w-0">
+        <span id="conf-name" class="sr-only"><%= initialConf ? (initialConf.name || '-') : '-' %></span>
+        <span id="conf-code"
+              title="<%= initialIsActive ? 'Đang mở đăng ký' : 'Đã đóng đăng ký' %>"
+              class="ux-font-mono inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border tabular-nums shrink-0 <%= initialIsActive ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-red-100 text-red-800 border-red-200' %>"><%= initialConf ? initialConf.code : '' %></span>
+        <span class="inline-flex items-center gap-1.5 min-w-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span id="conf-location" class="truncate"><%= initialLocation %></span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 tabular-nums whitespace-nowrap">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span id="conf-dates"><%= initialDates %></span>
+        </span>
+        <span class="inline-flex items-center gap-1.5 tabular-nums whitespace-nowrap">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span id="conf-time"><%= initialConf ? (initialConf.time || '-') : '-' %></span>
+        </span>
+      </div>
+      <div class="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-1.5 shrink-0">
+        <button type="button"
+                id="copy-register-link-btn"
+                data-code="<%= initialConf ? initialConf.code : '' %>"
+                class="ux-btn-press inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] sm:min-h-[36px] px-1.5 sm:px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] sm:text-xs font-semibold leading-tight text-center text-slate-700 hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 sm:whitespace-nowrap">
+          <span data-copy-icon class="inline-flex items-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-slate-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+          </span>
+          <span data-copy-label>Sao chép link ĐK</span>
+        </button>
+        <a id="open-qrcode-link"
+           href="/qrcode<%= initialConf && initialConf.code ? '?code=' + encodeURIComponent(initialConf.code) : '' %>"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="ux-btn-press inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] sm:min-h-[36px] px-1.5 sm:px-2.5 py-1 rounded-lg border border-teal-200 bg-teal-50 text-[11px] sm:text-xs font-semibold leading-tight text-center text-teal-800 hover:bg-teal-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1 sm:whitespace-nowrap">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-teal-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+          </svg>
+          <span>Mở mã QR</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="hidden sm:block h-3 w-3 text-teal-600/80 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+          <span class="sr-only">(mở tab mới)</span>
+        </a>
+        <a id="open-dashboard-link"
+           href="/dashboard"
+           title="<%= initialIsActive ? 'Mở bảng thống kê công khai' : 'Mở bảng thống kê công khai (mặc định hiển thị hội nghị đang mở)' %>"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="ux-btn-press inline-flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px] sm:min-h-[36px] px-1.5 sm:px-2.5 py-1 rounded-lg border border-blue-200 bg-blue-50 text-[11px] sm:text-xs font-semibold leading-tight text-center text-blue-800 hover:bg-blue-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 sm:whitespace-nowrap">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-blue-700 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          <span data-dashboard-link-label><%= initialIsActive ? 'Xem thống kê' : 'Thống kê hội nghị đang mở' %></span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="hidden sm:block h-3 w-3 text-blue-600/80 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+          <span class="sr-only">(mở tab mới)</span>
+        </a>
+      </div>
     </div>
   </div>
 </div>
@@ -204,148 +205,148 @@
 </div>
 
 <!-- Dashboard Stats (Asymmetric Bento KPI Grid) -->
-<div id="kpi-grid" class="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-4 mb-6 <%= initialConf ? '' : 'hidden' %>">
+<div id="kpi-grid" class="grid grid-cols-2 md:grid-cols-6 xl:grid-cols-12 gap-2.5 mb-3 <%= initialConf ? '' : 'hidden' %>">
   <h2 id="kpi-section-heading" class="sr-only">Tổng quan số liệu hội nghị</h2>
   <!-- Hero Card: Total Registrations + Email Coverage Context -->
-  <div class="ux-surface-card ux-kpi-hero col-span-2 md:col-span-6 xl:col-span-4 rounded-2xl p-5 flex flex-col justify-between gap-4">
-    <div class="flex justify-between items-start gap-3">
+  <div class="ux-surface-card ux-kpi-hero col-span-2 md:col-span-6 xl:col-span-3 rounded-xl px-3.5 py-2 flex flex-col justify-between gap-1">
+    <div class="flex justify-between items-start gap-2">
       <div class="min-w-0">
-        <p class="text-slate-600 text-xs font-semibold uppercase tracking-wider">Tổng đại biểu</p>
-        <div class="flex items-baseline gap-2.5 mt-1.5">
-          <p class="text-3xl lg:text-4xl font-bold text-slate-900 tabular-nums" id="total-registrations"><%= stats.totalParticipants %></p>
-          <span class="text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200/80 px-2 py-0.5 rounded-full tabular-nums" id="kpi-email-coverage-pct"><%= initialEmailPct %>% đã gửi email</span>
+        <p class="text-slate-600 text-xs font-semibold uppercase tracking-wider truncate">Tổng đại biểu</p>
+        <div class="flex items-baseline gap-2 mt-1 min-w-0">
+          <p class="text-2xl font-bold leading-none text-slate-900 tabular-nums" id="total-registrations"><%= stats.totalParticipants %></p>
+          <span class="text-[11px] font-medium text-teal-700 bg-teal-50 border border-teal-200/80 px-1.5 py-0.5 rounded-full tabular-nums whitespace-nowrap" id="kpi-email-coverage-pct"><%= initialEmailPct %>% đã gửi email</span>
         </div>
       </div>
-      <div class="bg-teal-50 text-teal-700 p-2.5 rounded-xl shrink-0 border border-teal-200/60">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+      <div class="bg-teal-50 text-teal-700 p-1.5 rounded-lg shrink-0 border border-teal-200/60">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
         </svg>
       </div>
     </div>
     <div>
-      <div class="flex items-center justify-between text-xs text-slate-600 mb-1.5 tabular-nums">
+      <div class="flex items-center justify-between text-xs text-slate-600 mb-0.5 tabular-nums">
         <span id="kpi-email-coverage-text">Đã gửi: <%= initialEmailSent %> / <%= initialTotal %></span>
-        <button type="button" id="kpi-pending-email-btn" class="font-semibold text-amber-700 hover:underline py-1.5 px-1.5 -my-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded">
+        <button type="button" id="kpi-pending-email-btn" class="font-semibold text-amber-700 hover:underline py-1.5 px-1.5 -my-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
           Chờ gửi: <span id="kpi-pending-email-count"><%= initialPendingEmail %></span>
         </button>
       </div>
-      <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+      <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
         <div id="kpi-email-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialEmailPct %>" aria-label="Tỷ lệ đã gửi email xác nhận" class="h-full rounded-full bg-teal-600 transition-all duration-500" style="width: <%= initialEmailPct %>%"></div>
       </div>
     </div>
   </div>
 
   <!-- Secondary KPIs -->
-  <div class="col-span-2 md:col-span-6 xl:col-span-8 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5">
+  <div class="col-span-2 md:col-span-6 xl:col-span-9 grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-2">
     <!-- Lunch -->
-    <button type="button" data-kpi-filter="lunch" aria-pressed="false" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-2xl p-4 flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-      <div class="flex justify-between items-start gap-2 w-full">
-        <div class="min-w-0">
-          <p class="text-slate-600 text-xs font-medium">Đăng ký ăn trưa</p>
-          <p class="text-2xl font-bold text-slate-900 tabular-nums mt-1" id="lunch-count"><%= stats.lunchCount %></p>
-        </div>
-        <div class="ux-kpi-icon bg-slate-100 text-slate-600 p-2 rounded-lg shrink-0">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M5 10v7a4 4 0 004 4h6a4 4 0 004-4v-7M8 6V4m4 2V3m4 3V4" />
-          </svg>
+    <button type="button" data-kpi-filter="lunch" aria-pressed="false" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-xl px-2.5 sm:px-3 py-2 flex flex-col justify-between gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+      <div class="w-full flex-1 flex flex-col justify-between gap-1">
+        <p class="text-slate-600 text-xs font-medium leading-tight">Đăng ký ăn trưa</p>
+        <div class="flex items-center justify-between gap-1.5 mt-auto">
+          <p class="text-xl font-bold leading-none text-slate-900 tabular-nums" id="lunch-count"><%= stats.lunchCount %></p>
+          <div class="ux-kpi-icon bg-slate-100 text-slate-600 p-1.5 rounded-lg shrink-0">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M5 10v7a4 4 0 004 4h6a4 4 0 004-4v-7M8 6V4m4 2V3m4 3V4" />
+            </svg>
+          </div>
         </div>
       </div>
       <div class="w-full">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 tabular-nums mb-1">
+        <div class="flex items-center justify-between text-[11px] leading-tight text-slate-500 tabular-nums mb-1">
           <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
           <span id="lunch-ratio"><%= initialLunchPct %>%</span>
         </div>
-        <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+        <div class="h-1 rounded-full bg-slate-100 overflow-hidden">
           <div id="lunch-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialLunchPct %>" aria-label="Tỷ lệ đăng ký ăn trưa" class="h-full rounded-full bg-teal-600/80 transition-all duration-500" style="width: <%= initialLunchPct %>%"></div>
         </div>
       </div>
     </button>
 
     <!-- Dinner -->
-    <button type="button" data-kpi-filter="dinner" aria-pressed="false" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-2xl p-4 flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-      <div class="flex justify-between items-start gap-2 w-full">
-        <div class="min-w-0">
-          <p class="text-slate-600 text-xs font-medium">Đăng ký ăn tối</p>
-          <p class="text-2xl font-bold text-slate-900 tabular-nums mt-1" id="dinner-count"><%= stats.dinnerCount %></p>
-        </div>
-        <div class="ux-kpi-icon bg-slate-100 text-slate-600 p-2 rounded-lg shrink-0">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+    <button type="button" data-kpi-filter="dinner" aria-pressed="false" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-xl px-2.5 sm:px-3 py-2 flex flex-col justify-between gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+      <div class="w-full flex-1 flex flex-col justify-between gap-1">
+        <p class="text-slate-600 text-xs font-medium leading-tight">Đăng ký ăn tối</p>
+        <div class="flex items-center justify-between gap-1.5 mt-auto">
+          <p class="text-xl font-bold leading-none text-slate-900 tabular-nums" id="dinner-count"><%= stats.dinnerCount %></p>
+          <div class="ux-kpi-icon bg-slate-100 text-slate-600 p-1.5 rounded-lg shrink-0">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+          </div>
         </div>
       </div>
       <div class="w-full">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 tabular-nums mb-1">
+        <div class="flex items-center justify-between text-[11px] leading-tight text-slate-500 tabular-nums mb-1">
           <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
           <span id="dinner-ratio"><%= initialDinnerPct %>%</span>
         </div>
-        <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+        <div class="h-1 rounded-full bg-slate-100 overflow-hidden">
           <div id="dinner-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialDinnerPct %>" aria-label="Tỷ lệ đăng ký ăn tối" class="h-full rounded-full bg-amber-500/80 transition-all duration-500" style="width: <%= initialDinnerPct %>%"></div>
         </div>
       </div>
     </button>
 
     <!-- Transport -->
-    <button type="button" data-kpi-filter="transport" aria-pressed="false" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-2xl p-4 flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-      <div class="flex justify-between items-start gap-2 w-full">
-        <div class="min-w-0">
-          <p class="text-slate-600 text-xs font-medium">Đăng ký xe đưa đón</p>
-          <p class="text-2xl font-bold text-slate-900 tabular-nums mt-1" id="transport-count"><%= stats.transportCount %></p>
-        </div>
-        <div class="ux-kpi-icon bg-slate-100 text-slate-600 p-2 rounded-lg shrink-0">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17h8m-8 0a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 104 0 2 2 0 00-4 0zM5 17H4a1 1 0 01-1-1v-4.5a2 2 0 011.2-1.83l2.3-1.15A2 2 0 017.4 8h9.2a2 2 0 011.8 1.13l1.3 2.6A2 2 0 0121 13v3a1 1 0 01-1 1h-1" />
-          </svg>
+    <button type="button" data-kpi-filter="transport" aria-pressed="false" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-xl px-2.5 sm:px-3 py-2 flex flex-col justify-between gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+      <div class="w-full flex-1 flex flex-col justify-between gap-1">
+        <p class="text-slate-600 text-xs font-medium leading-tight">Đăng ký xe đưa đón</p>
+        <div class="flex items-center justify-between gap-1.5 mt-auto">
+          <p class="text-xl font-bold leading-none text-slate-900 tabular-nums" id="transport-count"><%= stats.transportCount %></p>
+          <div class="ux-kpi-icon bg-slate-100 text-slate-600 p-1.5 rounded-lg shrink-0">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17h8m-8 0a2 2 0 11-4 0 2 2 0 014 0zm8 0a2 2 0 104 0 2 2 0 00-4 0zM5 17H4a1 1 0 01-1-1v-4.5a2 2 0 011.2-1.83l2.3-1.15A2 2 0 017.4 8h9.2a2 2 0 011.8 1.13l1.3 2.6A2 2 0 0121 13v3a1 1 0 01-1 1h-1" />
+            </svg>
+          </div>
         </div>
       </div>
       <div class="w-full">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 tabular-nums mb-1">
+        <div class="flex items-center justify-between text-[11px] leading-tight text-slate-500 tabular-nums mb-1">
           <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
           <span id="transport-ratio"><%= initialTransportPct %>%</span>
         </div>
-        <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+        <div class="h-1 rounded-full bg-slate-100 overflow-hidden">
           <div id="transport-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialTransportPct %>" aria-label="Tỷ lệ đăng ký xe đưa đón" class="h-full rounded-full bg-sky-600/80 transition-all duration-500" style="width: <%= initialTransportPct %>%"></div>
         </div>
       </div>
     </button>
 
     <!-- Hoc Vien -->
-    <button type="button" data-kpi-filter="hocvien" aria-pressed="false" title="Tính các đại biểu có đơn vị công tác chứa '<%= orgInternalKeyword %>'" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-2xl p-4 flex flex-col justify-between gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-      <div class="flex justify-between items-start gap-2 w-full">
-        <div class="min-w-0">
-          <p class="text-slate-600 text-xs font-medium"><%= orgInternalLabel %></p>
-          <p class="text-2xl font-bold text-slate-900 tabular-nums mt-1" id="hocvien-count"><%= stats.hocVienCount %></p>
-        </div>
-        <div class="ux-kpi-icon bg-slate-100 text-slate-600 p-2 rounded-lg shrink-0">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+    <button type="button" data-kpi-filter="hocvien" aria-pressed="false" title="Tính các đại biểu có đơn vị công tác chứa '<%= orgInternalKeyword %>'" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-xl px-2.5 sm:px-3 py-2 flex flex-col justify-between gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+      <div class="w-full flex-1 flex flex-col justify-between gap-1">
+        <p class="text-slate-600 text-xs font-medium leading-tight"><%= orgInternalLabel %></p>
+        <div class="flex items-center justify-between gap-1.5 mt-auto">
+          <p class="text-xl font-bold leading-none text-slate-900 tabular-nums" id="hocvien-count"><%= stats.hocVienCount %></p>
+          <div class="ux-kpi-icon bg-slate-100 text-slate-600 p-1.5 rounded-lg shrink-0">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+          </div>
         </div>
       </div>
       <div class="w-full">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 tabular-nums mb-1">
+        <div class="flex items-center justify-between text-[11px] leading-tight text-slate-500 tabular-nums mb-1">
           <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
           <span id="hocvien-ratio"><%= initialHocVienPct %>%</span>
         </div>
-        <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+        <div class="h-1 rounded-full bg-slate-100 overflow-hidden">
           <div id="hocvien-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialHocVienPct %>" aria-label="Tỷ lệ <%= orgInternalLabel %>" class="h-full rounded-full bg-emerald-600/80 transition-all duration-500" style="width: <%= initialHocVienPct %>%"></div>
         </div>
       </div>
     </button>
 
     <!-- Don Vi Ngoai -->
-    <button type="button" data-kpi-filter="donvingoai" aria-pressed="false" title="Tính các đại biểu có đơn vị công tác không chứa '<%= orgInternalKeyword %>'" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-2xl p-4 flex flex-col justify-between gap-2.5 col-span-2 sm:col-span-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-      <div class="flex justify-between items-start gap-2 w-full">
-        <div class="min-w-0">
-          <p class="text-slate-600 text-xs font-medium">Đơn vị ngoài</p>
-          <p class="text-2xl font-bold text-slate-900 tabular-nums mt-1" id="donvingoai-count"><%= stats.donViNgoaiCount %></p>
-        </div>
-        <div class="ux-kpi-icon bg-slate-100 text-slate-600 p-2 rounded-lg shrink-0">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+    <button type="button" data-kpi-filter="donvingoai" aria-pressed="false" title="Tính các đại biểu có đơn vị công tác không chứa '<%= orgInternalKeyword %>'" class="ux-surface-card ux-kpi-card ux-btn-press text-left rounded-xl px-2.5 sm:px-3 py-2 flex flex-col justify-between gap-1 col-span-2 sm:col-span-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+      <div class="w-full flex-1 flex flex-col justify-between gap-1">
+        <p class="text-slate-600 text-xs font-medium leading-tight">Đơn vị ngoài</p>
+        <div class="flex items-center justify-between gap-1.5 mt-auto">
+          <p class="text-xl font-bold leading-none text-slate-900 tabular-nums" id="donvingoai-count"><%= stats.donViNgoaiCount %></p>
+          <div class="ux-kpi-icon bg-slate-100 text-slate-600 p-1.5 rounded-lg shrink-0">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+          </div>
         </div>
       </div>
       <div class="w-full">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 tabular-nums mb-1">
+        <div class="flex items-center justify-between text-[11px] leading-tight text-slate-500 tabular-nums mb-1">
           <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
           <span id="donvingoai-ratio"><%= initialDonViNgoaiPct %>%</span>
         </div>
-        <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+        <div class="h-1 rounded-full bg-slate-100 overflow-hidden">
           <div id="donvingoai-ratio-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<%= initialDonViNgoaiPct %>" aria-label="Tỷ lệ đơn vị ngoài" class="h-full rounded-full bg-indigo-600/80 transition-all duration-500" style="width: <%= initialDonViNgoaiPct %>%"></div>
         </div>
       </div>
@@ -355,15 +356,10 @@
 
 <!-- Registered Participants Table -->
 <div id="participants-card" class="ux-surface-card rounded-2xl <%= initialConf ? '' : 'hidden' %>">
-  <div class="px-6 py-4 border-b border-slate-200 space-y-4">
-    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-      <div>
-        <h2 class="ux-font-display text-xl font-semibold text-slate-900">Danh Sách Đại Biểu Đăng Ký</h2>
-        <p class="text-sm text-slate-600 mt-0.5">
-          Mã đại biểu được đánh số riêng theo từng hội nghị, bắt đầu từ "0001".
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2.5">
+  <div class="px-3 py-2 sm:px-4 sm:py-2.5 border-b border-slate-200 space-y-2">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="ux-font-display text-lg font-semibold text-slate-900">Danh Sách Đại Biểu Đăng Ký</h2>
+      <div class="flex flex-wrap items-center gap-2">
         <button type="button"
                 id="privacy-mask-toggle"
                 role="switch"
@@ -399,9 +395,9 @@
       </div>
     </div>
 
-    <!-- Search & Filters Toolbar -->
-    <div class="flex flex-col lg:flex-row lg:items-center gap-3 pt-1">
-      <div class="relative flex-1 min-w-0">
+    <!-- Search & Filters Toolbar (single compact row on desktop) -->
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="relative flex-1 min-w-[200px] lg:max-w-sm">
         <label for="participant-search" class="sr-only">Tìm kiếm đại biểu</label>
         <input type="search"
                id="participant-search"
@@ -412,16 +408,29 @@
         </svg>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2.5">
-        <!-- Sliding-Pill Email Filter Tabs -->
-        <div id="email-filter-tabs" class="ux-tab-track" role="tablist" aria-label="Lọc trạng thái email">
-          <div id="email-filter-pill" class="ux-tab-pill" aria-hidden="true"></div>
-          <button type="button" role="tab" tabindex="0" aria-selected="true" data-email-tab="all" class="ux-tab-btn">Tất cả (<span id="tab-count-all"><%= initialTotal %></span>)</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" data-email-tab="sent" class="ux-tab-btn">Đã gửi (<span id="tab-count-sent"><%= initialEmailSent %></span>)</button>
-          <button type="button" role="tab" tabindex="-1" aria-selected="false" data-email-tab="unsent" class="ux-tab-btn">Chưa gửi (<span id="tab-count-unsent"><%= initialPendingEmail %></span>)</button>
-        </div>
+      <!-- Sliding-Pill Email Filter Tabs -->
+      <div id="email-filter-tabs" class="ux-tab-track shrink-0" role="tablist" aria-label="Lọc trạng thái email">
+        <div id="email-filter-pill" class="ux-tab-pill" aria-hidden="true"></div>
+        <button type="button" role="tab" tabindex="0" aria-selected="true" data-email-tab="all" class="ux-tab-btn">Tất cả (<span id="tab-count-all"><%= initialTotal %></span>)</button>
+        <button type="button" role="tab" tabindex="-1" aria-selected="false" data-email-tab="sent" class="ux-tab-btn">Đã gửi (<span id="tab-count-sent"><%= initialEmailSent %></span>)</button>
+        <button type="button" role="tab" tabindex="-1" aria-selected="false" data-email-tab="unsent" class="ux-tab-btn">Chưa gửi (<span id="tab-count-unsent"><%= initialPendingEmail %></span>)</button>
+      </div>
 
-        <span id="participants-count-summary" class="text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap px-1">
+      <!-- Inline Quick Filter Chips (no standalone 44px row) -->
+      <div id="quick-filter-chips" class="inline-flex flex-wrap items-center gap-1.5 shrink-0 lg:border-l lg:border-slate-200 lg:pl-2.5" aria-label="Bộ lọc nhanh">
+        <button type="button" data-quick-chip="all" class="ux-chip is-active">Tất cả</button>
+        <button type="button" data-quick-chip="speech" class="ux-chip">Có phát biểu</button>
+        <button type="button"
+                id="active-kpi-filter-pill"
+                class="hidden ux-chip is-active inline-flex items-center gap-1"
+                aria-label="Bỏ lọc KPI đang bật">
+          <span id="active-kpi-filter-label"></span>
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 lg:ml-auto shrink-0">
+        <span id="participants-count-summary" class="text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap px-0.5">
           <%= initialParticipantsList.length === 0 ? 'Hiển thị 0 / 0 đại biểu' : 'Hiển thị 1–' + Math.min(25, initialParticipantsList.length) + ' / ' + initialParticipantsList.length + ' đại biểu' %>
         </span>
         <button type="button"
@@ -430,20 +439,6 @@
           Xóa bộ lọc
         </button>
       </div>
-    </div>
-
-    <!-- Working Memory Quick Filter Chips -->
-    <div id="quick-filter-chips" class="flex flex-wrap items-center gap-2 pt-0.5" aria-label="Bộ lọc nhanh">
-      <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mr-1">Lọc nhanh:</span>
-      <button type="button" data-quick-chip="all" class="ux-chip is-active">Tất cả</button>
-      <button type="button" data-quick-chip="speech" class="ux-chip">Có phát biểu</button>
-      <button type="button"
-              id="active-kpi-filter-pill"
-              class="hidden ux-chip is-active inline-flex items-center gap-1"
-              aria-label="Bỏ lọc KPI đang bật">
-        <span id="active-kpi-filter-label"></span>
-        <span aria-hidden="true">×</span>
-      </button>
     </div>
   </div>
 
@@ -473,7 +468,7 @@
         <% if (participant.dinner) logistics.push('Tối'); %>
         <% if (participant.transport) logistics.push('Xe'); %>
         <% if (participant.speech) logistics.push('Phát biểu'); %>
-        <div class="p-4 bg-white space-y-2.5" data-id="<%= participant._id %>" data-conference="<%= participant.conferenceCode || 'CONF' %>">
+        <div class="p-3 bg-white space-y-2" data-id="<%= participant._id %>" data-conference="<%= participant.conferenceCode || 'CONF' %>">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex-1">
               <span class="ux-font-mono inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-800 tabular-nums"><%= participantIdToDisplay %></span>
@@ -521,23 +516,23 @@
     <table class="min-w-full divide-y divide-slate-200">
       <thead class="bg-slate-50 sticky top-0 z-[5]">
         <tr>
-          <th scope="col" aria-sort="none" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
-            <button type="button" data-sort-by="displayId" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded">
+          <th scope="col" aria-sort="none" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
+            <button type="button" data-sort-by="displayId" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
               <span>Mã ĐB</span>
               <span data-sort-icon class="text-[10px] text-slate-400" aria-hidden="true">↕</span>
             </button>
           </th>
-          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Đại biểu</th>
-          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Đơn vị / Đối tượng</th>
-          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Hậu cần</th>
-          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Email</th>
-          <th scope="col" aria-sort="none" class="min-w-[118px] px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
-            <button type="button" data-sort-by="registrationTime" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded">
+          <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Đại biểu</th>
+          <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Đơn vị / Đối tượng</th>
+          <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Hậu cần</th>
+          <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Email</th>
+          <th scope="col" aria-sort="none" class="min-w-[118px] px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
+            <button type="button" data-sort-by="registrationTime" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
               <span>Ngày ĐK</span>
               <span data-sort-icon class="text-[10px] text-slate-400" aria-hidden="true">↕</span>
             </button>
           </th>
-          <th scope="col" class="px-4 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">Thao tác</th>
+          <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Thao tác</th>
         </tr>
       </thead>
       <tbody class="bg-white divide-y divide-slate-200" id="participants-table-body">
@@ -560,18 +555,18 @@
             <% if (participant.transport) logistics.push('Xe'); %>
             <% if (participant.speech) logistics.push('Phát biểu'); %>
             <tr data-id="<%= participant._id %>" data-conference="<%= participant.conferenceCode || 'CONF' %>">
-              <td class="ux-font-mono px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-900 tabular-nums">
+              <td class="ux-font-mono px-3 py-2 whitespace-nowrap text-sm font-medium text-slate-900 tabular-nums">
                 <%= participantIdToDisplay %>
               </td>
-              <td class="px-4 py-3.5 text-sm">
+              <td class="px-3 py-2 text-sm leading-snug">
                 <div class="font-medium text-slate-900"><%= participant.name %></div>
-                <div class="ux-sensitive text-xs text-slate-600 mt-0.5"><%= participant.email %> · <span class="tabular-nums"><%= participant.phone || '-' %></span></div>
+                <div class="ux-sensitive text-xs text-slate-600"><%= participant.email %> · <span class="tabular-nums"><%= participant.phone || '-' %></span></div>
               </td>
-              <td class="px-4 py-3.5 text-sm">
+              <td class="px-3 py-2 text-sm leading-snug">
                 <div class="text-slate-700"><%= participant.workunit || '-' %></div>
-                <div class="text-xs text-slate-600 mt-0.5"><%= participant.targetAudience || '-' %></div>
+                <div class="text-xs text-slate-600"><%= participant.targetAudience || '-' %></div>
               </td>
-              <td class="px-4 py-3.5 text-sm">
+              <td class="px-3 py-2 text-sm">
                 <% if (logistics.length > 0) { %>
                   <div class="flex flex-wrap gap-1">
                     <% logistics.forEach(item => { %>
@@ -582,7 +577,7 @@
                   <span class="text-slate-400 text-xs">-</span>
                 <% } %>
               </td>
-              <td class="px-4 py-3.5 whitespace-nowrap text-sm">
+              <td class="px-3 py-2 whitespace-nowrap text-sm">
                 <% if (participant.emailSent) { %>
                   <span class="email-status-<%= participant._id %> px-2.5 py-0.5 inline-flex items-center gap-1.5 text-xs leading-5 font-semibold rounded-full bg-emerald-100 text-emerald-800">
                     Đã gửi
@@ -595,10 +590,10 @@
               </td>
               <% const ssrDesktopRegTime = participant.registrationTime || participant.registrationDate || participant.createdAt; %>
               <% const ssrDesktopRegIso = ssrDesktopRegTime && !Number.isNaN(new Date(ssrDesktopRegTime).getTime()) ? new Date(ssrDesktopRegTime).toISOString() : ''; %>
-              <td class="min-w-[118px] px-4 py-3.5 whitespace-nowrap text-xs text-slate-600 tabular-nums" <% if (ssrDesktopRegIso) { %>data-timestamp="<%= ssrDesktopRegIso %>"<% } %>>
+              <td class="min-w-[118px] px-3 py-2 whitespace-nowrap text-xs text-slate-600 tabular-nums" <% if (ssrDesktopRegIso) { %>data-timestamp="<%= ssrDesktopRegIso %>"<% } %>>
                 <%= new Date(participant.registrationTime).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
               </td>
-              <td class="px-4 py-3.5 whitespace-nowrap text-sm font-medium">
+              <td class="px-3 py-2 whitespace-nowrap text-sm font-medium">
                 <div class="flex items-center gap-1.5">
                   <button type="button" class="edit-participant-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-600 hover:text-indigo-900 hover:bg-indigo-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
                   <button type="button" class="send-email-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 <%= participant.emailSent ? 'text-slate-600 hover:text-blue-700 hover:bg-blue-50' : 'text-blue-600 hover:text-blue-800 hover:bg-blue-50' %>" data-email-sent="<%= participant.emailSent ? 'true' : 'false' %>" data-name="<%= participant.name %>">
@@ -900,6 +895,10 @@
     </div>
     <div class="px-6 py-4 space-y-3.5 text-sm text-slate-700">
       <div>
+        <h4 class="font-semibold text-slate-900">Đánh số mã đại biểu</h4>
+        <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Mã đại biểu được đánh số riêng theo từng hội nghị, bắt đầu từ "0001".</p>
+      </div>
+      <div>
         <h4 class="font-semibold text-slate-900">Phân loại đơn vị nội bộ vs đơn vị ngoài</h4>
         <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Hệ thống xếp đại biểu vào nhóm nội bộ (<strong><%= orgInternalLabel %></strong>) nếu tên đơn vị công tác chứa từ khóa <code><%= orgInternalKeyword %></code>; các trường hợp còn lại được tính vào <strong>Đơn vị ngoài</strong>.</p>
       </div>
@@ -1142,20 +1141,20 @@ document.addEventListener('DOMContentLoaded', function() {
             if (isActive) {
                 toggleConferenceBtn.textContent = 'Đóng đăng ký hội nghị';
                 toggleConferenceBtn.dataset.active = 'true';
-                toggleConferenceBtn.className = 'ux-btn-press h-10 inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-red-600 hover:bg-red-700 focus-visible:ring-red-500';
+                toggleConferenceBtn.className = 'ux-btn-press h-10 inline-flex items-center justify-center rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white shadow-sm whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-red-600 hover:bg-red-700 focus-visible:ring-red-500';
             } else {
                 toggleConferenceBtn.textContent = 'Mở đăng ký hội nghị';
                 toggleConferenceBtn.dataset.active = 'false';
-                toggleConferenceBtn.className = 'ux-btn-press h-10 inline-flex items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500';
+                toggleConferenceBtn.className = 'ux-btn-press h-10 inline-flex items-center justify-center rounded-xl px-2.5 sm:px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-white shadow-sm whitespace-nowrap transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-blue-600 hover:bg-blue-700 focus-visible:ring-blue-500';
             }
         }
         if (confCodeEl) {
             confCodeEl.title = isActive ? 'Đang mở đăng ký' : 'Đã đóng đăng ký';
-            confCodeEl.className = 'ux-font-mono inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border tabular-nums '
+            confCodeEl.className = 'ux-font-mono inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border tabular-nums shrink-0 '
                 + (isActive ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-red-100 text-red-800 border-red-200');
         }
         if (confRegistrationStatusEl) {
-            confRegistrationStatusEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border '
+            confRegistrationStatusEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 '
                 + (isActive ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-800 border-red-200');
             confRegistrationStatusEl.innerHTML = isActive
                 ? '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="4" /></svg><span>Đang mở</span>'
@@ -1994,23 +1993,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const row = `
                 <tr class="${staggerClass}" ${staggerStyle} data-id="${escapedId}" data-conference="${escapedConf}">
-                    <td class="ux-font-mono px-4 py-3.5 whitespace-nowrap text-sm font-medium text-slate-900 tabular-nums">${participantIdToDisplay}</td>
-                    <td class="px-4 py-3.5 text-sm">
+                    <td class="ux-font-mono px-3 py-2 whitespace-nowrap text-sm font-medium text-slate-900 tabular-nums">${participantIdToDisplay}</td>
+                    <td class="px-3 py-2 text-sm leading-snug">
                         <div class="font-medium text-slate-900">${highlightedName}</div>
-                        <div class="ux-sensitive text-xs text-slate-500 mt-0.5">${highlightedEmail} · <span class="tabular-nums">${highlightedPhone}</span></div>
+                        <div class="ux-sensitive text-xs text-slate-500">${highlightedEmail} · <span class="tabular-nums">${highlightedPhone}</span></div>
                     </td>
-                    <td class="px-4 py-3.5 text-sm">
+                    <td class="px-3 py-2 text-sm leading-snug">
                         <div class="text-slate-700">${highlightedWorkunit}</div>
-                        <div class="text-xs text-slate-500 mt-0.5">${escapedAudience || '-'}</div>
+                        <div class="text-xs text-slate-500">${escapedAudience || '-'}</div>
                     </td>
-                    <td class="px-4 py-3.5 text-sm">${logisticsHtml}</td>
-                    <td class="px-4 py-3.5 whitespace-nowrap text-sm">
+                    <td class="px-3 py-2 text-sm">${logisticsHtml}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm">
                         <span class="email-status-${escapedId} px-2.5 py-0.5 inline-flex items-center gap-1.5 text-xs leading-5 font-semibold rounded-full ${statusBadgeClass}">
                             ${statusBadgeContent}
                         </span>
                     </td>
-                    <td class="min-w-[118px] px-4 py-3.5 whitespace-nowrap text-xs text-slate-600 tabular-nums" title="${escapeHtml(dateMeta.full)}" ${timestampAttr}>${escapeHtml(dateMeta.primary)}</td>
-                    <td class="px-4 py-3.5 whitespace-nowrap text-sm font-medium">
+                    <td class="min-w-[118px] px-3 py-2 whitespace-nowrap text-xs text-slate-600 tabular-nums" title="${escapeHtml(dateMeta.full)}" ${timestampAttr}>${escapeHtml(dateMeta.primary)}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm font-medium">
                         <div class="flex items-center gap-1.5">
                             <button type="button" class="ux-btn-press edit-participant-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium text-indigo-600 hover:text-indigo-900 hover:bg-indigo-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1">Chi tiết / Sửa</button>
                             <button type="button" class="ux-btn-press send-email-btn inline-flex items-center justify-center min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-medium disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 ${participant.emailSent ? 'text-slate-600 hover:text-blue-700 hover:bg-blue-50' : 'text-blue-600 hover:text-blue-800 hover:bg-blue-50'}" data-email-sent="${participant.emailSent ? 'true' : 'false'}" data-name="${escapedName}">
@@ -2028,7 +2027,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     ? `<div class="flex flex-wrap gap-1.5">${logistics.map(item => `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">${item}</span>`).join('')}</div>`
                     : '';
                 const mobileCard = `
-                    <div class="${staggerClass} p-4 bg-white space-y-2.5" ${staggerStyle} data-id="${escapedId}" data-conference="${escapedConf}">
+                    <div class="${staggerClass} p-3 bg-white space-y-2" ${staggerStyle} data-id="${escapedId}" data-conference="${escapedConf}">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0 flex-1">
                                 <span class="ux-font-mono inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-800 tabular-nums">${participantIdToDisplay}</span>

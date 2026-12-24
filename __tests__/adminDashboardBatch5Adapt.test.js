@@ -63,7 +63,7 @@ describe('Admin Dashboard Batch 5 Adapt & Layout (F11, F14, F16, F17, F20)', () 
     expect(dashboardSrc).toContain("th.setAttribute('aria-sort', 'descending')");
     expect(dashboardSrc).toContain("th.setAttribute('aria-sort', 'none')");
     expect(dashboardSrc).toContain('function syncSortHeadersUI()');
-    expect(dashboardSrc).toContain("if (conferenceChanged) {\n            clearParticipantFiltersState();\n            sortBy = null;\n            sortDir = null;\n            syncSortHeadersUI();\n        }");
+    expect(dashboardSrc).toMatch(/if \(conferenceChanged\) \{[\s\S]*?clearParticipantFiltersState\(\);\s*sortBy = null;\s*sortDir = null;\s*syncSortHeadersUI\(\);/);
 
     expect(dashboardSrc).toContain("if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey)");
     expect(dashboardSrc).toContain("if (document.querySelector('[role=\"dialog\"]:not(.hidden)'))");
