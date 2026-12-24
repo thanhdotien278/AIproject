@@ -456,7 +456,8 @@ body.admin-shell {
 }
 
 [data-theme="dark"] .bg-slate-50,
-[data-theme="dark"] .bg-slate-50\/50 {
+[data-theme="dark"] .bg-slate-50\/50,
+[data-theme="dark"] #participants-card thead {
   background-color: var(--ux-bg-subtle) !important;
 }
 
@@ -850,7 +851,9 @@ body.admin-shell {
   .ux-chip,
   #prev-page-btn,
   #next-page-btn,
-  #participants-page-size {
+  #participants-page-size,
+  #reset-filters-btn,
+  #kpi-pending-email-btn {
     min-height: 44px;
   }
 }
