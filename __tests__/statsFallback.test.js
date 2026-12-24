@@ -192,11 +192,11 @@ describe('stats API participant/manual fallback', () => {
       participants: [
         {
           _id: 'p10',
-          name: 'Nguyen anh',
+          name: 'Đại biểu Demo A',
           rank: '3//',
           academic: 'TS, PGS',
-          position: 'PGĐ',
-          workunit: 'Bệnh viện Trung ương',
+          position: 'Chức vụ Demo A',
+          workunit: 'Đơn vị Demo A',
           conferenceCode: 'CONF',
           registrationDate: new Date('2026-01-10T08:00:00.000Z'),
         },
@@ -213,8 +213,8 @@ describe('stats API participant/manual fallback', () => {
       id: 'p10',
       rank: 'Thượng tá',
       academic: 'PGS. TS.',
-      workunit: 'Bệnh viện Trung ương',
-      fullName: 'Nguyen anh',
+      workunit: 'Đơn vị Demo A',
+      fullName: 'Đại biểu Demo A',
     });
   });
 
@@ -223,27 +223,27 @@ describe('stats API participant/manual fallback', () => {
       lean: jest.fn().mockResolvedValue([
         {
           _id: 'p1',
-          name: 'Lê Bá Huấn',
+          name: 'Đại biểu Demo B',
           rank: '3//',
           academic: 'Cử nhân',
-          position: 'Phó hệ trưởng hệ 1',
-          workunit: 'Học viện Quân y',
+          position: 'Chức vụ Demo B',
+          workunit: 'Đơn vị Demo B',
           conferenceCode: 'CONF',
           registrationDate: new Date('2026-01-01T08:00:00.000Z'),
-          email: 'secret@example.com',
-          phone: '0900000001',
+          email: 'demo-1@example.com',
+          phone: '0000000001',
         },
         {
           _id: 'p2',
-          name: 'Nguyễn Anh',
+          name: 'Đại biểu Demo C',
           rank: '3//',
           academic: 'TS, PGS',
-          position: 'PGĐ',
-          workunit: 'Bệnh viện Trung ương',
+          position: 'Chức vụ Demo A',
+          workunit: 'Đơn vị Demo A',
           conferenceCode: 'CONF',
           registrationDate: new Date('2026-01-02T08:00:00.000Z'),
-          email: 'secret2@example.com',
-          phone: '0900000002',
+          email: 'demo-2@example.com',
+          phone: '0000000002',
         },
       ]),
     });
@@ -266,11 +266,11 @@ describe('stats API participant/manual fallback', () => {
     expect(payload.participants[0]).toMatchObject({
       rank: 'Thượng tá',
       academic: 'PGS. TS.',
-      workunit: 'Bệnh viện Trung ương',
+      workunit: 'Đơn vị Demo A',
       type: 'Khách ngoài Học viện',
     });
-    expect(JSON.stringify(payload.participants)).not.toContain('secret@example.com');
-    expect(JSON.stringify(payload.participants)).not.toContain('0900000001');
+    expect(JSON.stringify(payload.participants)).not.toContain('demo-1@example.com');
+    expect(JSON.stringify(payload.participants)).not.toContain('0000000001');
   });
 
   test('defaults stats API to the active conference', async () => {

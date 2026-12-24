@@ -70,13 +70,13 @@ describe('rank normalization helper', () => {
   });
 
   test.each([
-    [{ rank: 'Đại tá', academic: 'PGS. TS.', fullName: 'Nguyễn Văn A' }, 'Đại tá, PGS. TS. Nguyễn Văn A'],
-    [{ rank: '3//', academic: 'PGS. TS.', fullName: 'Nguyen anh' }, 'Thượng tá, PGS. TS. Nguyen anh'],
-    [{ rank: '3/', academic: 'Khác', fullName: 'Nguyễn Lê Thanh Thư' }, 'Thượng úy Nguyễn Lê Thanh Thư'],
-    [{ rank: 'Thượng tá', academic: 'Cử nhân', fullName: 'Lê Bá Huấn' }, 'Thượng tá Lê Bá Huấn'],
-    [{ rank: 'Đại úy', academic: 'ThS', fullName: 'TẠ VĂN PHƯƠNG' }, 'Đại úy, ThS. TẠ VĂN PHƯƠNG'],
-    [{ rank: '1*', academic: '', fullName: 'Trần Văn C' }, 'Thiếu tướng Trần Văn C'],
-    [{ rank: '', academic: 'PGS. TS.', fullName: 'Lê Văn D' }, 'PGS. TS. Lê Văn D'],
+    [{ rank: 'Đại tá', academic: 'PGS. TS.', fullName: 'Đại biểu Demo A' }, 'Đại tá, PGS. TS. Đại biểu Demo A'],
+    [{ rank: '3//', academic: 'PGS. TS.', fullName: 'Đại biểu Demo B' }, 'Thượng tá, PGS. TS. Đại biểu Demo B'],
+    [{ rank: '3/', academic: 'Khác', fullName: 'Đại biểu Demo C' }, 'Thượng úy Đại biểu Demo C'],
+    [{ rank: 'Thượng tá', academic: 'Cử nhân', fullName: 'Đại biểu Demo D' }, 'Thượng tá Đại biểu Demo D'],
+    [{ rank: 'Đại úy', academic: 'ThS', fullName: 'ĐẠI BIỂU DEMO E' }, 'Đại úy, ThS. ĐẠI BIỂU DEMO E'],
+    [{ rank: '1*', academic: '', fullName: 'Đại biểu Demo F' }, 'Thiếu tướng Đại biểu Demo F'],
+    [{ rank: '', academic: 'PGS. TS.', fullName: 'Đại biểu Demo G' }, 'PGS. TS. Đại biểu Demo G'],
     [{ rank: '', academic: '', fullName: '' }, '—'],
   ])('formats participant display name for %p', (participant, expected) => {
     expect(formatParticipantDisplayName(participant, { formatAcademic: formatAcademicSelection }))
