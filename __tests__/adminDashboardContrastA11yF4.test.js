@@ -58,4 +58,14 @@ describe('Admin Dashboard Contrast & Core A11y Session 5 (F4, F5, F12, F14, F15,
     expect(grouped.actions[0].id).toBe('action-copy-link');
     expect(grouped.actions[grouped.actions.length - 1].id).toBe('action-bulk-email');
   });
+
+  test('Polish: removes resting will-change and debug console.log, enforces 32px sort buttons and 44px mobile controls', () => {
+    expect(cssSrc).not.toContain('will-change: transform;');
+    expect(cssSrc).toContain('#dashboard-help-btn');
+    expect(cssSrc).toContain('#conference-select');
+    expect(cssSrc).toContain('header a[href="/admin/logout"]');
+    expect(dashboardSrc).toContain('data-sort-by="displayId" class="inline-flex items-center gap-1 min-h-[32px]');
+    expect(dashboardSrc).toContain('data-sort-by="registrationTime" class="inline-flex items-center gap-1 min-h-[32px]');
+    expect(dashboardSrc).not.toContain('console.log(');
+  });
 });

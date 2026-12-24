@@ -39,7 +39,7 @@
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex flex-wrap items-center gap-2 min-w-0">
       <h1 class="admin-page-title ux-font-display text-xl sm:text-2xl tracking-tight whitespace-nowrap">Bảng Điều Khiển</h1>
-      <span id="realtime-sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
+      <span id="realtime-sync-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
         <span id="realtime-sync-dot" class="h-1.5 w-1.5 rounded-full bg-emerald-500 shrink-0" aria-hidden="true"></span>
         <span>Trực tuyến</span>
       </span>
@@ -214,7 +214,7 @@
         <p class="text-slate-600 text-xs font-semibold uppercase tracking-wider truncate">Tổng đại biểu</p>
         <div class="flex items-baseline gap-2 mt-1 min-w-0">
           <p class="text-2xl font-bold leading-none text-slate-900 tabular-nums" id="total-registrations"><%= stats.totalParticipants %></p>
-          <span class="text-[11px] font-medium text-teal-700 bg-teal-50 border border-teal-200/80 px-1.5 py-0.5 rounded-full tabular-nums whitespace-nowrap" id="kpi-email-coverage-pct"><%= initialEmailPct %>% đã gửi email</span>
+          <span class="text-xs font-medium text-teal-700 bg-teal-50 border border-teal-200/80 px-1.5 py-0.5 rounded-full tabular-nums whitespace-nowrap" id="kpi-email-coverage-pct"><%= initialEmailPct %>% đã gửi email</span>
         </div>
       </div>
       <div class="bg-teal-50 text-teal-700 p-1.5 rounded-lg shrink-0 border border-teal-200/60">
@@ -252,7 +252,7 @@
         </div>
       </div>
       <div class="w-full">
-        <div class="flex items-center justify-between text-[11px] leading-tight text-slate-500 tabular-nums mb-1">
+        <div class="flex items-center justify-between text-xs leading-tight text-slate-500 tabular-nums mb-1">
           <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
           <span id="lunch-ratio"><%= initialLunchPct %>%</span>
         </div>
@@ -274,7 +274,7 @@
         </div>
       </div>
       <div class="w-full">
-        <div class="flex items-center justify-between text-[11px] leading-tight text-slate-500 tabular-nums mb-1">
+        <div class="flex items-center justify-between text-xs leading-tight text-slate-500 tabular-nums mb-1">
           <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
           <span id="dinner-ratio"><%= initialDinnerPct %>%</span>
         </div>
@@ -298,7 +298,7 @@
         </div>
       </div>
       <div class="w-full">
-        <div class="flex items-center justify-between text-[11px] leading-tight text-slate-500 tabular-nums mb-1">
+        <div class="flex items-center justify-between text-xs leading-tight text-slate-500 tabular-nums mb-1">
           <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
           <span id="transport-ratio"><%= initialTransportPct %>%</span>
         </div>
@@ -320,7 +320,7 @@
         </div>
       </div>
       <div class="w-full">
-        <div class="flex items-center justify-between text-[11px] leading-tight text-slate-500 tabular-nums mb-1">
+        <div class="flex items-center justify-between text-xs leading-tight text-slate-500 tabular-nums mb-1">
           <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
           <span id="hocvien-ratio"><%= initialHocVienPct %>%</span>
         </div>
@@ -342,7 +342,7 @@
         </div>
       </div>
       <div class="w-full">
-        <div class="flex items-center justify-between text-[11px] leading-tight text-slate-500 tabular-nums mb-1">
+        <div class="flex items-center justify-between text-xs leading-tight text-slate-500 tabular-nums mb-1">
           <span class="ux-kpi-cta" data-kpi-cta>Lọc nhanh <span class="ux-kpi-arrow" aria-hidden="true">→</span></span>
           <span id="donvingoai-ratio"><%= initialDonViNgoaiPct %>%</span>
         </div>
@@ -516,20 +516,20 @@
     <table class="min-w-full divide-y divide-slate-200">
       <thead class="bg-slate-50 sticky top-0 z-[5]">
         <tr>
-          <th scope="col" aria-sort="none" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
-            <button type="button" data-sort-by="displayId" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
+          <th scope="col" aria-sort="none" class="px-3 py-1 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
+            <button type="button" data-sort-by="displayId" class="inline-flex items-center gap-1 min-h-[32px] px-1.5 -ml-1.5 py-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
               <span>Mã ĐB</span>
-              <span data-sort-icon class="text-[10px] text-slate-400" aria-hidden="true">↕</span>
+              <span data-sort-icon class="text-xs text-slate-400" aria-hidden="true">↕</span>
             </button>
           </th>
           <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Đại biểu</th>
           <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Đơn vị / Đối tượng</th>
           <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Hậu cần</th>
           <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Email</th>
-          <th scope="col" aria-sort="none" class="min-w-[118px] px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
-            <button type="button" data-sort-by="registrationTime" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
+          <th scope="col" aria-sort="none" class="min-w-[118px] px-3 py-1 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">
+            <button type="button" data-sort-by="registrationTime" class="inline-flex items-center gap-1 min-h-[32px] px-1.5 -ml-1.5 py-1 uppercase tracking-wider hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded whitespace-nowrap">
               <span>Ngày ĐK</span>
-              <span data-sort-icon class="text-[10px] text-slate-400" aria-hidden="true">↕</span>
+              <span data-sort-icon class="text-xs text-slate-400" aria-hidden="true">↕</span>
             </button>
           </th>
           <th scope="col" class="px-3 py-2 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Thao tác</th>
@@ -1286,7 +1286,6 @@ document.addEventListener('DOMContentLoaded', function() {
     let hasConnectedOnce = false;
 
     socket.on('connect', () => {
-        console.log('Connected to Socket.IO server from admin dashboard');
         if (realtimeSyncPill) {
             realtimeSyncPill.classList.remove('bg-amber-50', 'text-amber-800', 'border-amber-200');
             realtimeSyncPill.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
@@ -1377,7 +1376,6 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     socket.on('statsUpdated', (updatedStats) => {
-        console.log('Received statsUpdated event:', updatedStats);
         const currentSelectedConference = conferenceSelect.value;
         // Update only if the payload matches the currently selected conference (including 'all')
         if (updatedStats && updatedStats.conferenceCode === currentSelectedConference) {
@@ -2884,16 +2882,6 @@ document.addEventListener('DOMContentLoaded', function() {
     if (conferenceSelect) {
         conferenceSelect.addEventListener('change', function() {
             const selectedConferenceCode = this.value;
-            console.log('Conference selection changed to:', selectedConferenceCode);
-
-            // Update UI elements to show which conference is selected
-            document.querySelectorAll('#conference-select option').forEach(option => {
-                if (option.value === selectedConferenceCode) {
-                    console.log(`Selected conference: ${option.text}`);
-                }
-            });
-
-            // Call the fetch function to update the dashboard with the new selection
             fetchDashboardData(selectedConferenceCode);
         });
     } else {
