@@ -491,9 +491,13 @@ exports.logout = (req, res) => {
 // Show dashboard
 exports.showDashboard = async (req, res) => {
   try {
-    // Fetch conferences and default to the active conference (or first available)
+    // Fetch conferences and honor ?conferenceCode=... if valid, otherwise default to active (or first)
     const conferences = await Conference.find().populate('location').sort({ createdAt: -1 });
-    const selectedConference = conferences.find(c => c.isActive) || conferences[0] || null;
+    const requestedCode = String(req.query?.conferenceCode || '').trim().toUpperCase();
+    const requestedConference = requestedCode
+      ? conferences.find(c => String(c.code || '').toUpperCase() === requestedCode)
+      : null;
+    const selectedConference = requestedConference || conferences.find(c => c.isActive) || conferences[0] || null;
     const selectedConferenceCode = selectedConference ? selectedConference.code : null;
     const participantQuery = selectedConferenceCode ? { conferenceCode: selectedConferenceCode } : {};
     const participants = await Participant.find(participantQuery).sort({ registrationDate: -1 });
@@ -1358,6 +1362,7 @@ exports.showConferencesPage = async (req, res) => {
     res.render('admin/conferences', {
       layout: 'layouts/admin',
       username: req.session.username,
+      userRole: req.currentUser?.userRole || req.session?.userRole || 'user',
       currentPath: '/admin/conferences',
       conferences: conferences,
       participantCountByCode: participantCountByCode,

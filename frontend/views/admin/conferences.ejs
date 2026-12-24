@@ -35,25 +35,103 @@
   const countByCode = (typeof participantCountByCode !== 'undefined' && participantCountByCode)
     ? participantCountByCode
     : {};
+  const canManageRegistration = typeof userRole === 'undefined' || userRole === 'admin';
   const conferenceRows = (typeof conferences !== 'undefined' && Array.isArray(conferences))
     ? conferences.map((conference) => {
         const docCount = Array.isArray(conference.documents) ? conference.documents.length : 0;
         const speakerCount = Array.isArray(conference.speakers) ? conference.speakers.length : 0;
+        const isActive = Boolean(conference.isActive);
+        const locationLabel = conference.location ? conference.location.name : 'Chưa có';
+        const codeParam = encodeURIComponent(conference.code || '');
+        const searchText = [conference.name || '', conference.code || '', locationLabel]
+          .join(' ')
+          .toLowerCase();
         return {
           conference,
+          isActive,
+          statusKey: isActive ? 'active' : 'closed',
+          searchText,
+          dashboardUrl: `/admin/dashboard?conferenceCode=${codeParam}`,
+          qrUrl: `/qrcode?code=${codeParam}`,
           scheduleDateLabel: formatConferenceDateRange(conference.startDate, conference.endDate),
           registeredCount: Number(countByCode[conference.code] ?? conference.registeredCount ?? 0),
           expectedCount: Number(conference.expectedParticipants || 0),
           docCount,
           speakerCount,
-          locationLabel: conference.location ? conference.location.name : 'Chưa có',
-          hasMetaPills: Boolean(conference.isActive || docCount > 0 || speakerCount > 0 || conference.backgroundImageUrl)
+          locationLabel
         };
       })
     : [];
+  const totalConferencesCount = conferenceRows.length;
+  const activeConferencesCount = conferenceRows.filter((row) => row.isActive).length;
+  const closedConferencesCount = totalConferencesCount - activeConferencesCount;
 %>
 
 <% if (conferenceRows.length > 0) { %>
+  <div id="conferences-toolbar" class="bg-white rounded-lg border border-slate-200 shadow-sm p-3 sm:p-4 mb-4">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="relative flex-1 max-w-md">
+        <label for="conference-search-input" class="sr-only">Tìm hội nghị theo tên, mã hoặc địa điểm</label>
+        <svg class="pointer-events-none h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input
+          type="text"
+          id="conference-search-input"
+          class="admin-input pl-9 pr-9 min-h-[40px]"
+          placeholder="Tìm theo tên, mã hoặc địa điểm..."
+          autocomplete="off"
+        >
+        <button
+          type="button"
+          id="conference-search-clear-btn"
+          aria-label="Xóa từ khóa tìm kiếm"
+          class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 inline-flex items-center justify-center rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Lọc theo trạng thái đăng ký">
+          <button type="button"
+                  class="conference-status-filter-btn ux-chip is-active inline-flex items-center gap-1.5 min-h-[36px] px-3 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                  data-status-filter="all"
+                  aria-pressed="true">
+            <span>Tất cả</span>
+            <span class="tabular-nums text-[11px] opacity-80" data-filter-count="all"><%= totalConferencesCount %></span>
+          </button>
+          <button type="button"
+                  class="conference-status-filter-btn ux-chip inline-flex items-center gap-1.5 min-h-[36px] px-3 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                  data-status-filter="active"
+                  aria-pressed="false">
+            <span>Đang mở</span>
+            <span class="tabular-nums text-[11px] opacity-80" data-filter-count="active"><%= activeConferencesCount %></span>
+          </button>
+          <button type="button"
+                  class="conference-status-filter-btn ux-chip inline-flex items-center gap-1.5 min-h-[36px] px-3 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                  data-status-filter="closed"
+                  aria-pressed="false">
+            <span>Đã đóng</span>
+            <span class="tabular-nums text-[11px] opacity-80" data-filter-count="closed"><%= closedConferencesCount %></span>
+          </button>
+        </div>
+        <p id="conferences-filter-summary" class="text-xs font-medium text-slate-600 tabular-nums whitespace-nowrap" aria-live="polite">
+          Hiển thị <%= totalConferencesCount %> / <%= totalConferencesCount %> hội nghị
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div id="conferences-filter-empty" class="hidden bg-white rounded-lg border border-slate-200 shadow-sm p-8 text-center mb-4">
+    <p class="text-base font-medium text-slate-800">Không tìm thấy hội nghị phù hợp.</p>
+    <p class="text-sm text-slate-600 mt-1">Thử từ khóa khác hoặc đặt lại bộ lọc trạng thái để xem toàn bộ danh sách.</p>
+    <button type="button" id="conferences-reset-filters-btn" class="mt-4 admin-btn-secondary min-h-[44px] sm:min-h-0">
+      Xóa bộ lọc
+    </button>
+  </div>
+
   <div class="hidden lg:block bg-white rounded-lg shadow">
     <div class="overflow-x-auto w-full">
       <table id="conferences-table" class="w-full table-auto divide-y divide-gray-200">
@@ -68,43 +146,45 @@
           </tr>
         </thead>
         <tbody class="bg-white divide-y divide-gray-200">
-          <% conferenceRows.forEach(({ conference, scheduleDateLabel, registeredCount, expectedCount, docCount, speakerCount, locationLabel, hasMetaPills }) => { %>
-            <tr data-conference-id="<%= conference._id %>" data-conference-name="<%= conference.name %>">
-              <td class="px-4 py-3.5 align-top whitespace-normal break-words min-w-[220px] text-sm">
+          <% conferenceRows.forEach(({ conference, isActive, statusKey, searchText, dashboardUrl, qrUrl, scheduleDateLabel, registeredCount, expectedCount, docCount, speakerCount, locationLabel }) => { %>
+            <tr data-conference-id="<%= conference._id %>"
+                data-conference-code="<%= conference.code %>"
+                data-conference-name="<%= conference.name %>"
+                data-conference-status="<%= statusKey %>"
+                data-conference-search="<%= searchText %>">
+              <td class="px-4 py-3.5 align-top whitespace-normal break-words min-w-[200px] text-sm">
                 <div class="font-medium text-gray-900 leading-snug"><%= conference.name %></div>
-                <% if (hasMetaPills) { %>
-                  <div class="flex flex-wrap gap-1.5 mt-1.5">
-                    <% if (conference.isActive) { %>
-                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                        Đang mở
-                      </span>
-                    <% } %>
-                    <% if (docCount > 0) { %>
-                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                        <%= docCount %> tài liệu
-                      </span>
-                    <% } %>
-                    <% if (speakerCount > 0) { %>
-                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        <%= speakerCount %> diễn giả
-                      </span>
-                    <% } %>
-                    <% if (conference.backgroundImageUrl) { %>
-                      <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
-                        Có hình nền
-                      </span>
-                    <% } %>
-                  </div>
-                <% } %>
+                <div class="flex flex-wrap gap-1.5 mt-1.5">
+                  <span data-status-badge
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold border <%= isActive ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-slate-100 text-slate-600 border-slate-200' %>">
+                    <span data-status-dot class="h-1.5 w-1.5 rounded-full shrink-0 <%= isActive ? 'bg-teal-600' : 'bg-slate-400' %>" aria-hidden="true"></span>
+                    <span data-status-badge-label><%= isActive ? 'Đang mở' : 'Đã đóng' %></span>
+                  </span>
+                  <% if (docCount > 0) { %>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                      <%= docCount %> tài liệu
+                    </span>
+                  <% } %>
+                  <% if (speakerCount > 0) { %>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <%= speakerCount %> diễn giả
+                    </span>
+                  <% } %>
+                  <% if (conference.backgroundImageUrl) { %>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      Có hình nền
+                    </span>
+                  <% } %>
+                </div>
               </td>
               <td class="px-4 py-3.5 align-top w-[1%] whitespace-nowrap text-sm">
                 <span class="ux-font-mono font-semibold text-slate-700 tracking-wide"><%= conference.code %></span>
               </td>
               <td class="px-4 py-3.5 align-top whitespace-normal text-sm">
                 <div class="font-medium text-slate-800 tabular-nums whitespace-nowrap"><%= scheduleDateLabel %></div>
-                <div class="text-xs text-slate-500 tabular-nums mt-0.5 leading-snug max-w-[190px]"><%= conference.time || '—' %></div>
+                <div class="text-xs text-slate-500 tabular-nums mt-0.5 leading-snug max-w-[180px]"><%= conference.time || '—' %></div>
               </td>
-              <td class="px-4 py-3.5 align-top whitespace-normal break-words text-sm text-slate-600 max-w-[200px]">
+              <td class="px-4 py-3.5 align-top whitespace-normal break-words text-sm text-slate-600 max-w-[180px]">
                 <div class="leading-snug"><%= locationLabel %></div>
               </td>
               <td class="px-4 py-3.5 align-top whitespace-nowrap text-right text-sm tabular-nums">
@@ -116,9 +196,37 @@
                 <% } %>
               </td>
               <td class="px-4 py-3.5 align-top w-[1%] whitespace-nowrap text-right text-sm font-medium">
-                <div class="inline-flex items-center justify-end gap-3">
-                  <button type="button" class="text-indigo-600 hover:text-indigo-900 edit-conference-btn" data-id="<%= conference._id %>" data-conference-name="<%= conference.name %>">Sửa</button>
-                  <button type="button" class="text-red-600 hover:text-red-900 delete-conference-btn" data-id="<%= conference._id %>" data-conference-name="<%= conference.name %>">Xóa</button>
+                <div class="flex flex-col items-end gap-1.5">
+                  <div class="inline-flex items-center justify-end gap-1.5">
+                    <% if (canManageRegistration) { %>
+                      <button type="button"
+                              class="toggle-registration-btn inline-flex items-center justify-center px-2.5 py-1 rounded-md text-xs font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed <%= isActive ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100' %>"
+                              data-code="<%= conference.code %>"
+                              data-conference-name="<%= conference.name %>"
+                              data-active="<%= isActive ? 'true' : 'false' %>"
+                              aria-label="<%= isActive ? 'Đóng đăng ký' : 'Mở đăng ký' %> hội nghị <%= conference.name %>">
+                        <%= isActive ? 'Đóng đăng ký' : 'Mở đăng ký' %>
+                      </button>
+                    <% } %>
+                    <a href="<%= qrUrl %>"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="conference-qr-link inline-flex items-center justify-center px-2 py-1 rounded-md text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                       title="Mở màn hình QR check-in (mở tab mới)"
+                       aria-label="Mở màn hình QR hội nghị <%= conference.name %> (mở tab mới)">
+                      QR
+                    </a>
+                  </div>
+                  <div class="inline-flex items-center justify-end gap-2.5 text-xs">
+                    <a href="<%= dashboardUrl %>"
+                       class="conference-dashboard-link text-teal-700 hover:text-teal-900 font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 rounded"
+                       aria-label="Mở bảng điều khiển hội nghị <%= conference.name %>">
+                      Dashboard
+                    </a>
+                    <span class="text-slate-300" aria-hidden="true">·</span>
+                    <button type="button" class="text-indigo-600 hover:text-indigo-900 edit-conference-btn" data-id="<%= conference._id %>" data-conference-name="<%= conference.name %>">Sửa</button>
+                    <button type="button" class="text-red-600 hover:text-red-900 delete-conference-btn" data-id="<%= conference._id %>" data-conference-name="<%= conference.name %>">Xóa</button>
+                  </div>
                 </div>
               </td>
             </tr>
@@ -129,39 +237,40 @@
   </div>
 
   <div id="conferences-mobile-list" class="lg:hidden space-y-3" aria-label="Danh sách hội nghị">
-    <% conferenceRows.forEach(({ conference, scheduleDateLabel, registeredCount, expectedCount, docCount, speakerCount, locationLabel, hasMetaPills }) => { %>
+    <% conferenceRows.forEach(({ conference, isActive, statusKey, searchText, dashboardUrl, qrUrl, scheduleDateLabel, registeredCount, expectedCount, docCount, speakerCount, locationLabel }) => { %>
       <article class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-3"
                data-conference-id="<%= conference._id %>"
-               data-conference-name="<%= conference.name %>">
+               data-conference-code="<%= conference.code %>"
+               data-conference-name="<%= conference.name %>"
+               data-conference-status="<%= statusKey %>"
+               data-conference-search="<%= searchText %>">
         <div class="flex items-start justify-between gap-2.5">
           <h2 class="min-w-0 flex-1 text-base font-semibold text-slate-900 leading-snug break-words"><%= conference.name %></h2>
           <span class="ux-font-mono shrink-0 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 tracking-wide"><%= conference.code %></span>
         </div>
 
-        <% if (hasMetaPills) { %>
-          <div class="flex flex-wrap gap-1.5">
-            <% if (conference.isActive) { %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
-                Đang mở
-              </span>
-            <% } %>
-            <% if (docCount > 0) { %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                <%= docCount %> tài liệu
-              </span>
-            <% } %>
-            <% if (speakerCount > 0) { %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <%= speakerCount %> diễn giả
-              </span>
-            <% } %>
-            <% if (conference.backgroundImageUrl) { %>
-              <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
-                Có hình nền
-              </span>
-            <% } %>
-          </div>
-        <% } %>
+        <div class="flex flex-wrap gap-1.5">
+          <span data-status-badge
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold border <%= isActive ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-slate-100 text-slate-600 border-slate-200' %>">
+            <span data-status-dot class="h-1.5 w-1.5 rounded-full shrink-0 <%= isActive ? 'bg-teal-600' : 'bg-slate-400' %>" aria-hidden="true"></span>
+            <span data-status-badge-label><%= isActive ? 'Đang mở' : 'Đã đóng' %></span>
+          </span>
+          <% if (docCount > 0) { %>
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+              <%= docCount %> tài liệu
+            </span>
+          <% } %>
+          <% if (speakerCount > 0) { %>
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <%= speakerCount %> diễn giả
+            </span>
+          <% } %>
+          <% if (conference.backgroundImageUrl) { %>
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+              Có hình nền
+            </span>
+          <% } %>
+        </div>
 
         <dl class="grid grid-cols-2 sm:grid-cols-3 gap-x-3 gap-y-2.5 pt-2.5 border-t border-slate-100 text-sm">
           <div class="min-w-0">
@@ -188,21 +297,47 @@
           </div>
         </dl>
 
-        <div class="pt-3 border-t border-slate-100 flex items-center gap-2.5">
-          <button type="button"
-                  class="edit-conference-btn ux-row-action-edit ux-row-action-card min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1"
-                  data-id="<%= conference._id %>"
-                  data-conference-name="<%= conference.name %>"
-                  aria-label="Sửa hội nghị <%= conference.name %>">
-            Sửa
-          </button>
-          <button type="button"
-                  class="delete-conference-btn ux-row-action-delete min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
-                  data-id="<%= conference._id %>"
-                  data-conference-name="<%= conference.name %>"
-                  aria-label="Xóa hội nghị <%= conference.name %>">
-            Xóa
-          </button>
+        <div class="pt-3 border-t border-slate-100 space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <% if (canManageRegistration) { %>
+              <button type="button"
+                      class="toggle-registration-btn min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-semibold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 disabled:opacity-50 disabled:cursor-not-allowed <%= isActive ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100' : 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100' %>"
+                      data-code="<%= conference.code %>"
+                      data-conference-name="<%= conference.name %>"
+                      data-active="<%= isActive ? 'true' : 'false' %>"
+                      aria-label="<%= isActive ? 'Đóng đăng ký' : 'Mở đăng ký' %> hội nghị <%= conference.name %>">
+                <%= isActive ? 'Đóng đăng ký' : 'Mở đăng ký' %>
+              </button>
+            <% } %>
+            <a href="<%= dashboardUrl %>"
+               class="conference-dashboard-link min-h-[44px] inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+               aria-label="Mở bảng điều khiển hội nghị <%= conference.name %>">
+              Dashboard
+            </a>
+            <a href="<%= qrUrl %>"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="conference-qr-link min-h-[44px] inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium border border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+               aria-label="Mở màn hình QR hội nghị <%= conference.name %> (mở tab mới)">
+              Mở QR
+            </a>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button type="button"
+                    class="edit-conference-btn ux-row-action-edit ux-row-action-card min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1"
+                    data-id="<%= conference._id %>"
+                    data-conference-name="<%= conference.name %>"
+                    aria-label="Sửa hội nghị <%= conference.name %>">
+              Sửa
+            </button>
+            <button type="button"
+                    class="delete-conference-btn ux-row-action-delete min-h-[44px] flex-1 inline-flex items-center justify-center px-3 py-2 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-1"
+                    data-id="<%= conference._id %>"
+                    data-conference-name="<%= conference.name %>"
+                    aria-label="Xóa hội nghị <%= conference.name %>">
+              Xóa
+            </button>
+          </div>
         </div>
       </article>
     <% }); %>
@@ -2764,6 +2899,258 @@
           saveConferenceBtn.disabled = false;
           saveConferenceBtn.textContent = conferenceWizard.getState().isEditMode ? 'Lưu Thay Đổi' : 'Lưu Hội Nghị';
       }
+    });
+
+    // --- Search, Status Filter & Quick Registration Toggle (F4) ---
+    const searchInput = document.getElementById('conference-search-input');
+    const searchClearBtn = document.getElementById('conference-search-clear-btn');
+    const statusFilterBtns = Array.from(document.querySelectorAll('.conference-status-filter-btn'));
+    const filterSummaryEl = document.getElementById('conferences-filter-summary');
+    const filterEmptyEl = document.getElementById('conferences-filter-empty');
+    const resetFiltersBtn = document.getElementById('conferences-reset-filters-btn');
+    const conferencesTableEl = document.getElementById('conferences-table');
+    const desktopWrapperEl = conferencesTableEl ? conferencesTableEl.parentElement?.parentElement : null;
+    const mobileListEl = document.getElementById('conferences-mobile-list');
+    const desktopRows = Array.from(document.querySelectorAll('#conferences-table tbody tr[data-conference-id]'));
+    const mobileCards = Array.from(document.querySelectorAll('#conferences-mobile-list article[data-conference-id]'));
+    const allConferenceItems = [...desktopRows, ...mobileCards];
+    const toggleRegButtons = Array.from(document.querySelectorAll('.toggle-registration-btn'));
+
+    let activeStatusFilter = 'all';
+    let isTogglingConference = false;
+
+    const normalizeSearchText = (value) => String(value || '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/\s+/g, ' ');
+
+    const updateStatusFilterCounts = () => {
+      const sourceItems = desktopRows.length > 0 ? desktopRows : mobileCards;
+      const totalCount = sourceItems.length;
+      const activeCount = sourceItems.filter((el) => el.dataset.conferenceStatus === 'active').length;
+      const closedCount = totalCount - activeCount;
+      const counts = { all: totalCount, active: activeCount, closed: closedCount };
+
+      Object.entries(counts).forEach(([key, count]) => {
+        const countEl = document.querySelector(`[data-filter-count="${key}"]`);
+        if (countEl) countEl.textContent = String(count);
+      });
+    };
+
+    const syncStatusFilterButtons = () => {
+      statusFilterBtns.forEach((btn) => {
+        const isSelected = btn.dataset.statusFilter === activeStatusFilter;
+        btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        btn.classList.toggle('is-active', isSelected);
+        btn.classList.toggle('font-semibold', isSelected);
+        btn.classList.toggle('font-medium', !isSelected);
+      });
+    };
+
+    const applyConferenceFilters = () => {
+      const rawQuery = searchInput ? searchInput.value : '';
+      const normalizedQuery = normalizeSearchText(rawQuery);
+      if (searchClearBtn) {
+        searchClearBtn.classList.toggle('hidden', rawQuery.trim().length === 0);
+      }
+
+      const matchesItem = (item) => {
+        const status = item.dataset.conferenceStatus || 'closed';
+        const statusOk = activeStatusFilter === 'all' || status === activeStatusFilter;
+        if (!statusOk) return false;
+        if (!normalizedQuery) return true;
+        return normalizeSearchText(item.dataset.conferenceSearch || '').includes(normalizedQuery);
+      };
+
+      let visibleCount = 0;
+      desktopRows.forEach((row) => {
+        const isMatch = matchesItem(row);
+        row.classList.toggle('hidden', !isMatch);
+        if (isMatch) visibleCount += 1;
+      });
+
+      let mobileVisibleCount = 0;
+      mobileCards.forEach((card) => {
+        const isMatch = matchesItem(card);
+        card.classList.toggle('hidden', !isMatch);
+        if (isMatch) mobileVisibleCount += 1;
+      });
+
+      const totalCount = desktopRows.length > 0 ? desktopRows.length : mobileCards.length;
+      const matchedCount = desktopRows.length > 0 ? visibleCount : mobileVisibleCount;
+
+      if (filterSummaryEl) {
+        filterSummaryEl.textContent = `Hiển thị ${matchedCount} / ${totalCount} hội nghị`;
+      }
+
+      const isEmptyResult = totalCount > 0 && matchedCount === 0;
+      if (filterEmptyEl) {
+        filterEmptyEl.classList.toggle('hidden', !isEmptyResult);
+      }
+      if (desktopWrapperEl) {
+        desktopWrapperEl.classList.toggle('lg:block', !isEmptyResult);
+      }
+      if (mobileListEl) {
+        mobileListEl.classList.toggle('hidden', isEmptyResult);
+      }
+    };
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyConferenceFilters);
+    }
+
+    if (searchClearBtn && searchInput) {
+      searchClearBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        applyConferenceFilters();
+        searchInput.focus();
+      });
+    }
+
+    statusFilterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeStatusFilter = btn.dataset.statusFilter || 'all';
+        syncStatusFilterButtons();
+        applyConferenceFilters();
+      });
+    });
+
+    if (resetFiltersBtn) {
+      resetFiltersBtn.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        activeStatusFilter = 'all';
+        syncStatusFilterButtons();
+        applyConferenceFilters();
+        searchInput?.focus();
+      });
+    }
+
+    const applyRowStatusAppearance = (item, nextIsActive) => {
+      item.dataset.conferenceStatus = nextIsActive ? 'active' : 'closed';
+
+      const badge = item.querySelector('[data-status-badge]');
+      const dot = item.querySelector('[data-status-dot]');
+      const badgeLabel = item.querySelector('[data-status-badge-label]');
+      if (badge) {
+        badge.classList.toggle('bg-teal-50', nextIsActive);
+        badge.classList.toggle('text-teal-700', nextIsActive);
+        badge.classList.toggle('border-teal-200', nextIsActive);
+        badge.classList.toggle('bg-slate-100', !nextIsActive);
+        badge.classList.toggle('text-slate-600', !nextIsActive);
+        badge.classList.toggle('border-slate-200', !nextIsActive);
+      }
+      if (dot) {
+        dot.classList.toggle('bg-teal-600', nextIsActive);
+        dot.classList.toggle('bg-slate-400', !nextIsActive);
+      }
+      if (badgeLabel) {
+        badgeLabel.textContent = nextIsActive ? 'Đang mở' : 'Đã đóng';
+      }
+
+      const toggleBtn = item.querySelector('.toggle-registration-btn');
+      if (toggleBtn) {
+        const confName = toggleBtn.dataset.conferenceName || item.dataset.conferenceName || '';
+        const nextLabel = nextIsActive ? 'Đóng đăng ký' : 'Mở đăng ký';
+        toggleBtn.dataset.active = nextIsActive ? 'true' : 'false';
+        toggleBtn.textContent = nextLabel;
+        toggleBtn.setAttribute('aria-label', `${nextLabel} hội nghị ${confName}`.trim());
+        toggleBtn.classList.toggle('border-amber-300', nextIsActive);
+        toggleBtn.classList.toggle('bg-amber-50', nextIsActive);
+        toggleBtn.classList.toggle('text-amber-800', nextIsActive);
+        toggleBtn.classList.toggle('hover:bg-amber-100', nextIsActive);
+        toggleBtn.classList.toggle('border-teal-200', !nextIsActive);
+        toggleBtn.classList.toggle('bg-teal-50', !nextIsActive);
+        toggleBtn.classList.toggle('text-teal-800', !nextIsActive);
+        toggleBtn.classList.toggle('hover:bg-teal-100', !nextIsActive);
+      }
+    };
+
+    const syncConferenceStatusInDom = (targetCode, nextIsActive) => {
+      allConferenceItems.forEach((item) => {
+        const itemCode = item.dataset.conferenceCode;
+        if (nextIsActive) {
+          // Backend invariant: activating one conference automatically closes all others
+          applyRowStatusAppearance(item, itemCode === targetCode);
+        } else if (itemCode === targetCode) {
+          applyRowStatusAppearance(item, false);
+        }
+      });
+      updateStatusFilterCounts();
+      applyConferenceFilters();
+    };
+
+    toggleRegButtons.forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (isTogglingConference) return;
+        const code = button.dataset.code;
+        if (!code) return;
+
+        const isCurrentlyActive = button.dataset.active === 'true';
+        const nextIsActive = !isCurrentlyActive;
+        const action = nextIsActive ? 'activate' : 'deactivate';
+        const confName = button.dataset.conferenceName || code;
+        const prevActiveItem = nextIsActive
+          ? (desktopRows.length > 0 ? desktopRows : mobileCards).find(
+              (el) => el.dataset.conferenceStatus === 'active' && el.dataset.conferenceCode !== code
+            )
+          : null;
+        const prevActiveName = prevActiveItem?.dataset?.conferenceName || '';
+
+        const matchingButtons = toggleRegButtons.filter((btn) => btn.dataset.code === code);
+        isTogglingConference = true;
+        matchingButtons.forEach((btn) => {
+          btn.disabled = true;
+          btn.setAttribute('aria-busy', 'true');
+          btn.textContent = 'Đang xử lý...';
+        });
+
+        let authExpired = false;
+        let succeeded = false;
+        try {
+          const response = await fetch(`/admin/api/conferences/${encodeURIComponent(code)}/${action}`, {
+            method: 'POST',
+            headers: { Accept: 'application/json' }
+          });
+          const parsed = await readAdminJsonResponse(response);
+          if (parsed.authExpired) {
+            authExpired = true;
+            return;
+          }
+
+          if (response.ok && parsed.data?.success) {
+            succeeded = true;
+            syncConferenceStatusInDom(code, nextIsActive);
+            if (nextIsActive) {
+              const message = prevActiveName
+                ? `Đã mở đăng ký cho "${confName}" (đã tự động đóng "${prevActiveName}").`
+                : (parsed.data.message || `Đã mở đăng ký cho hội nghị "${confName}" thành công.`);
+              notify(message, 'success');
+            } else {
+              notify(parsed.data.message || `Đã đóng đăng ký cho hội nghị "${confName}" thành công.`, 'warning');
+            }
+          } else {
+            const errorData = parsed.data || {};
+            notify(errorData.message || 'Không thể cập nhật trạng thái đăng ký hội nghị.', 'error');
+          }
+        } catch (error) {
+          console.error('Error toggling conference registration status:', error);
+          notify('Không thể kết nối máy chủ để cập nhật trạng thái hội nghị.', 'error');
+        } finally {
+          if (!authExpired) {
+            matchingButtons.forEach((btn) => {
+              btn.disabled = false;
+              btn.removeAttribute('aria-busy');
+              if (!succeeded) {
+                btn.textContent = isCurrentlyActive ? 'Đóng đăng ký' : 'Mở đăng ký';
+              }
+            });
+          }
+          isTogglingConference = false;
+        }
+      });
     });
 
     // --- Edit Conference --- 
