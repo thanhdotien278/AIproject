@@ -4479,8 +4479,8 @@ body {
     width: 200px;
   }
 
-  .sm\:w-\[240px\] {
-    width: 240px;
+  .sm\:w-\[300px\] {
+    width: 300px;
   }
 
   .sm\:w-auto {
@@ -4864,6 +4864,10 @@ body {
 
   .lg\:hidden {
     display: none;
+  }
+
+  .lg\:w-\[320px\] {
+    width: 320px;
   }
 
   .lg\:max-w-sm {

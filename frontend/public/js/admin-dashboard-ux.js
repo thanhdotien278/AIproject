@@ -140,7 +140,7 @@
         id: 'action-copy-link',
         kind: 'action',
         label: 'Sao chép đường dẫn đăng ký công khai',
-        subtitle: 'Copy URL /register kèm mã hội nghị',
+        subtitle: 'Sao chép đường dẫn /register kèm mã hội nghị',
         shortcut: '',
       },
       {
@@ -154,14 +154,14 @@
         id: 'action-toggle-theme',
         kind: 'action',
         label: theme === 'dark' ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối',
-        subtitle: 'Đổi bảng màu Light / Dark',
+        subtitle: 'Chuyển giao diện Sáng / Tối',
         shortcut: '',
       },
       {
         id: 'action-export-excel',
         kind: 'action',
         label: 'Xuất danh sách đại biểu ra Excel',
-        subtitle: 'Tải xuống tệp .xlsx của hội nghị hiện tại',
+        subtitle: 'Tải tệp Excel (.xlsx) toàn bộ đại biểu hội nghị đang chọn',
         shortcut: '',
       },
       {

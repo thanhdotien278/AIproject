@@ -74,7 +74,7 @@
       <div class="flex items-center gap-2 w-full sm:w-auto min-w-0">
         <label for="conference-select" class="sr-only">Chọn hội nghị</label>
         <div class="relative flex-1 sm:flex-none min-w-0">
-          <select id="conference-select" class="block w-full sm:w-[240px] h-10 appearance-none rounded-xl border border-slate-200 bg-white px-3 py-1.5 pr-9 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500/60 focus:ring-4 focus:ring-teal-500/15 truncate">
+          <select id="conference-select" class="block w-full sm:w-[300px] lg:w-[320px] h-10 appearance-none rounded-xl border border-slate-200 bg-white px-3 py-1.5 pr-9 text-sm text-slate-900 shadow-sm outline-none transition focus:border-teal-500/60 focus:ring-4 focus:ring-teal-500/15 truncate">
             <% if (typeof conferences !== 'undefined' && conferences.length > 0) { %>
               <% conferences.forEach((conference) => { %>
                 <option value="<%= conference.code %>"
@@ -131,30 +131,36 @@
   <!-- Conference Information -->
   <div id="conference-info" class="ux-surface-card rounded-xl px-3.5 py-2 <%= initialConf ? '' : 'hidden' %>">
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-700 min-w-0">
-        <span id="conf-name" class="sr-only"><%= initialConf ? (initialConf.name || '-') : '-' %></span>
-        <span id="conf-code"
-              title="<%= initialIsActive ? 'Đang mở đăng ký' : 'Đã đóng đăng ký' %>"
-              class="ux-font-mono inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border tabular-nums shrink-0 <%= initialIsActive ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-red-100 text-red-800 border-red-200' %>"><%= initialConf ? initialConf.code : '' %></span>
-        <span class="inline-flex items-center gap-1.5 min-w-0">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span id="conf-location" class="truncate"><%= initialLocation %></span>
-        </span>
-        <span class="inline-flex items-center gap-1.5 tabular-nums whitespace-nowrap">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          <span id="conf-dates"><%= initialDates %></span>
-        </span>
-        <span class="inline-flex items-center gap-1.5 tabular-nums whitespace-nowrap">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span id="conf-time"><%= initialConf ? (initialConf.time || '-') : '-' %></span>
-        </span>
+      <div class="min-w-0 space-y-1">
+        <div class="flex items-start gap-2 min-w-0">
+          <span id="conf-code"
+                title="<%= initialIsActive ? 'Đang mở đăng ký' : 'Đã đóng đăng ký' %>"
+                class="ux-font-mono mt-0.5 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border tabular-nums shrink-0 <%= initialIsActive ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-red-100 text-red-800 border-red-200' %>"><%= initialConf ? initialConf.code : '' %></span>
+          <p id="conf-name"
+             title="<%= initialConf ? (initialConf.name || '-') : '-' %>"
+             class="text-sm font-semibold text-slate-900 leading-snug line-clamp-2 break-words"><%= initialConf ? (initialConf.name || '-') : '-' %></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-600 min-w-0">
+          <span class="inline-flex items-center gap-1.5 min-w-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span id="conf-location" class="truncate"><%= initialLocation %></span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 tabular-nums whitespace-nowrap">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span id="conf-dates"><%= initialDates %></span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 tabular-nums whitespace-nowrap">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="conf-time"><%= initialConf ? (initialConf.time || '-') : '-' %></span>
+          </span>
+        </div>
       </div>
       <div class="grid grid-cols-3 sm:flex sm:flex-wrap sm:items-center gap-1.5 shrink-0">
         <button type="button"
@@ -392,14 +398,17 @@
           <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          <span>Lệnh</span>
+          <span>Tìm nhanh</span>
         </button>
         <% if (isAdmin) { %>
-        <a href="/admin/export<%= activeConfCode ? '?conferenceCode=' + encodeURIComponent(activeConfCode) : '' %>" class="ux-btn-press admin-btn-secondary">
+        <a id="export-excel-btn"
+           href="/admin/export<%= activeConfCode ? '?conferenceCode=' + encodeURIComponent(activeConfCode) : '' %>"
+           title="Xuất tệp Excel gồm toàn bộ đại biểu của hội nghị đang chọn (không áp dụng bộ lọc hiện tại)"
+           class="ux-btn-press admin-btn-secondary">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5 text-teal-700" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          Xuất Excel
+          <span data-export-excel-label>Xuất Excel (toàn bộ)</span>
         </a>
         <button type="button" id="send-bulk-emails" class="ux-btn-press admin-btn-primary">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
@@ -920,8 +929,8 @@
 
 <!-- Dashboard Quick Help Modal -->
 <div id="dashboard-help-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="dashboard-help-modal-title">
-  <div class="ux-modal-panel bg-white rounded-2xl max-w-lg w-full mx-4 shadow-2xl">
-    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+  <div class="ux-modal-panel bg-white rounded-2xl max-w-lg w-full mx-4 max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center shrink-0">
       <h3 class="text-lg font-semibold text-gray-900" id="dashboard-help-modal-title">Hướng dẫn vận hành &amp; phím tắt</h3>
       <button type="button" id="close-dashboard-help-btn" data-modal-close data-initial-focus aria-label="Đóng" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-700 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
         <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
@@ -929,10 +938,14 @@
         </svg>
       </button>
     </div>
-    <div class="px-6 py-4 space-y-3.5 text-sm text-slate-700">
+    <div class="px-6 py-4 space-y-3.5 text-sm text-slate-700 overflow-y-auto flex-1 min-h-0">
       <div>
         <h4 class="font-semibold text-slate-900">Đánh số mã đại biểu</h4>
         <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Mã đại biểu được đánh số riêng theo từng hội nghị, bắt đầu từ "0001".</p>
+      </div>
+      <div>
+        <h4 class="font-semibold text-slate-900">Vận hành mã QR động &amp; cổng đăng ký</h4>
+        <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Mã QR tại màn chiếu <code>/qrcode</code> tự xoay vòng mỗi 30 giây để hạn chế điểm danh hộ từ xa. Trước giờ đón tiếp, kiểm tra trạng thái <strong>Đang mở</strong> / <strong>Đã đóng</strong> của hội nghị để đảm bảo đại biểu quét đúng cổng đăng ký.</p>
       </div>
       <div>
         <h4 class="font-semibold text-slate-900">Phân loại đơn vị nội bộ vs đơn vị ngoài</h4>
@@ -944,10 +957,10 @@
       </div>
       <div>
         <h4 class="font-semibold text-slate-900">Gửi Email hàng loạt</h4>
-        <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Chỉ gửi tới các đại biểu chưa nhận email của hội nghị đang chọn. Thao tác không thể hoàn tác giữa chừng — vui lòng giữ nguyên trang cho đến khi hoàn tất.</p>
+        <p class="mt-0.5 text-xs text-slate-600 leading-relaxed">Chỉ gửi tới các đại biểu chưa nhận email của hội nghị đang chọn, xử lý theo từng lô 5 người. Mỗi email đã gửi không thể thu hồi, nhưng bạn có thể bấm <strong>Dừng gửi</strong> để tạm dừng các lô còn lại và dùng <strong>Gửi lại nhóm lỗi</strong> nếu có email thất bại.</p>
       </div>
       <div>
-        <h4 class="font-semibold text-slate-900">Phím tắt Command Palette</h4>
+        <h4 class="font-semibold text-slate-900">Phím tắt bảng lệnh nhanh</h4>
         <p class="mt-1 text-xs text-slate-600 leading-relaxed flex flex-wrap items-center gap-1.5">
           <kbd class="ux-font-mono px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50">⌘K / Ctrl+K</kbd> mở bảng lệnh,
           <kbd class="ux-font-mono px-1.5 py-0.5 rounded border border-slate-200 bg-slate-50">/</kbd> tìm nhanh đại biểu,
@@ -957,7 +970,7 @@
         </p>
       </div>
     </div>
-    <div class="px-6 py-4 border-t border-gray-200 flex justify-end">
+    <div class="px-6 py-4 border-t border-gray-200 flex justify-end shrink-0">
       <button type="button" id="dashboard-help-close-footer" data-modal-close class="admin-btn-secondary">Đóng</button>
     </div>
   </div>
@@ -991,7 +1004,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const openDashboardLink = document.getElementById('open-dashboard-link');
 
     const newConferenceBtn = document.getElementById('new-conference-btn');
-    const exportExcelBtn = document.querySelector('a[href^="/admin/export"]');
+    const exportExcelBtn = document.getElementById('export-excel-btn') || document.querySelector('a[href^="/admin/export"]');
     const participantModal = document.getElementById('participant-modal');
     const modalTitle = document.getElementById('modal-title');
     const editParticipantForm = document.getElementById('edit-participant-form');
@@ -1195,7 +1208,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         if (confCodeEl) {
             confCodeEl.title = isActive ? 'Đang mở đăng ký' : 'Đã đóng đăng ký';
-            confCodeEl.className = 'ux-font-mono inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border tabular-nums shrink-0 '
+            confCodeEl.className = 'ux-font-mono mt-0.5 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold border tabular-nums shrink-0 '
                 + (isActive ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-red-100 text-red-800 border-red-200');
         }
         if (confRegistrationStatusEl) {
@@ -1585,7 +1598,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function updateConferenceInfoDisplay(conference) {
         if (conference) {
-            if (confNameEl) confNameEl.textContent = conference.name || '-';
+            if (confNameEl) {
+                const displayName = conference.name || '-';
+                confNameEl.textContent = displayName;
+                confNameEl.title = displayName;
+            }
             if (confCodeEl) confCodeEl.textContent = conference.code || '';
             if (confLocationEl) confLocationEl.textContent = conference.location ? conference.location.name : (conference.locationName || '-');
             if (confTimeEl) confTimeEl.textContent = conference.time || '-';
@@ -3130,6 +3147,11 @@ document.addEventListener('DOMContentLoaded', function() {
     if (emptyStateNewConfBtn) {
         emptyStateNewConfBtn.addEventListener('click', goToNewConference);
     }
+    if (exportExcelBtn) {
+        exportExcelBtn.addEventListener('click', () => {
+            showAdminAlert('Đang chuẩn bị tệp Excel toàn bộ hội nghị...', 'info', 4000);
+        });
+    }
 
     // --- Premium UX Wiring: Sliding-Pill Tabs, Working Memory Chips, Privacy Mask, Command Palette ---
     function positionEmailFilterPill() {
@@ -3315,7 +3337,7 @@ document.addEventListener('DOMContentLoaded', function() {
             btn.setAttribute('aria-selected', String(isActive));
             const badge = btn.querySelector('[data-cmd-shortcut]');
             if (badge && cmdFlatItems[idx]) {
-                const nextText = isActive ? '↵ ready' : (cmdFlatItems[idx].shortcut || '');
+                const nextText = isActive ? '↵ Chọn' : (cmdFlatItems[idx].shortcut || '');
                 badge.textContent = nextText;
                 badge.classList.toggle('hidden', !nextText);
             }
@@ -3370,7 +3392,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             <div class="text-xs text-slate-500 truncate">${hl(item.subtitle, query)}</div>
                         </div>
                         <span data-cmd-shortcut class="ux-font-mono text-[11px] px-2 py-0.5 rounded border border-slate-200 bg-slate-50 text-slate-600 shrink-0 ${isActive || item.shortcut ? '' : 'hidden'}">
-                            ${isActive ? '↵ ready' : escapeHtml(item.shortcut || '')}
+                            ${isActive ? '↵ Chọn' : escapeHtml(item.shortcut || '')}
                         </span>
                     </button>
                 `;
@@ -3452,6 +3474,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (item.id === 'action-bulk-email') {
             sendBulkEmailsBtn?.click();
         } else if (item.id === 'action-export-excel' && exportExcelBtn) {
+            showAdminAlert('Đang chuẩn bị tệp Excel toàn bộ hội nghị...', 'info', 4000);
             window.location.href = exportExcelBtn.href;
         } else if (item.id === 'action-copy-link') {
             copyRegisterLinkBtn?.click();
