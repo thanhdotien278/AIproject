@@ -60,6 +60,20 @@ A mobile-friendly conference registration, dynamic QR check-in, admin management
 - Real-time analytics dashboard: `http://localhost:3100/dashboard`
 - Admin login: `http://localhost:3100/admin/login`
 
+### Docker self-hosting
+
+Docker Compose builds the CSS and React dashboard, starts the Express app and MongoDB, and stores MongoDB data in a named volume.
+
+1. Copy `.env.example` to `.env` and set a unique `SESSION_SECRET` (and any optional email settings). In PowerShell, run `Copy-Item .env.example .env`.
+2. Start the app and database:
+   ```bash
+   docker compose up --build
+   ```
+3. Open `http://localhost:3100`, `/register`, `/dashboard/`, or `/admin/login`.
+4. Press `Ctrl+C` to stop the foreground services. Run `docker compose down` to remove the containers; the `mongodb_data` volume keeps database data for the next start.
+
+The app connects to the Compose `mongo` service automatically, so the local `MONGODB_URI` value in `.env` does not need to change. To create the first admin account, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env`, then run `docker compose exec app npm run seed` while the services are running. Avoid `docker compose down -v` when you want to keep MongoDB data.
+
 ## Environment Variables
 
 | Variable | Description | Default / Example |
