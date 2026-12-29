@@ -62,7 +62,7 @@ A mobile-friendly conference registration, dynamic QR check-in, admin management
 
 ### Docker self-hosting
 
-Docker Compose builds the CSS and React dashboard, starts the Express app and MongoDB, and stores MongoDB data in a named volume.
+Docker Compose builds the CSS and React dashboard, starts the Express app and MongoDB, and stores database data and uploads in named volumes. Docker Compose 2.24.0 or newer is required for the optional .env file.
 
 1. Copy `.env.example` to `.env` and set a unique `SESSION_SECRET` (and any optional email settings). In PowerShell, run `Copy-Item .env.example .env`.
 2. Start the app and database:
@@ -72,7 +72,9 @@ Docker Compose builds the CSS and React dashboard, starts the Express app and Mo
 3. Open `http://localhost:3100`, `/register`, `/dashboard/`, or `/admin/login`.
 4. Press `Ctrl+C` to stop the foreground services. Run `docker compose down` to remove the containers; the `mongodb_data` volume keeps database data for the next start.
 
-The app connects to the Compose `mongo` service automatically, so the local `MONGODB_URI` value in `.env` does not need to change. To create the first admin account, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env`, then run `docker compose exec app npm run seed` while the services are running. Avoid `docker compose down -v` when you want to keep MongoDB data.
+The `app_uploads` and `public_uploads` volumes preserve conference documents and public uploads across container recreation. Running `docker compose down -v` removes these volumes as well as the database volume.
+
+The app connects to the Compose `mongo` service automatically, so the local `MONGODB_URI` value in `.env` does not need to change. To create the first admin account, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `.env`, then run `docker compose exec app npm run seed` while the services are running. Avoid `docker compose down -v` when you want to keep database data or uploads.
 
 ## Environment Variables
 

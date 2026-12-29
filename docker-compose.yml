@@ -5,14 +5,18 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       NODE_ENV: production
       PORT: 3100
-      BASE_URL: ${BASE_URL:-http://localhost:3100}
+      BASE_URL: ${BASE_URL:-http://localhost:${PORT:-3100}}
       MONGODB_URI: mongodb://mongo:27017/conference-registration
     ports:
       - "${PORT:-3100}:3100"
+    volumes:
+      - app_uploads:/app/uploads
+      - public_uploads:/app/frontend/public/uploads
     depends_on:
       mongo:
         condition: service_healthy
@@ -46,3 +50,5 @@ services:
 
 volumes:
   mongodb_data:
+  app_uploads:
+  public_uploads:
